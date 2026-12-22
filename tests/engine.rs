@@ -194,7 +194,7 @@ fn any_sound_follows_any_other_without_memory_faults_or_clicks() {
         // Two sounds may overlap, and pieces of 640 are not of 64 x 640.
         // The margin is a step of 0.0001, 80 dB below full scale. When both do
         // not fit at once the new one starts cold, after a silence.
-        let together = load + loads < 0.6;
+        let together = load + loads < 0.45;
         let limit = 1.5 * (calm[last] + calm[next]) + if together { 3e-4 } else { 1e-3 };
         if worst >= limit {
             for (side, y) in y.iter().enumerate() {

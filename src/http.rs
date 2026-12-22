@@ -278,6 +278,7 @@ pub fn serve(
             .name("web".into())
             .spawn(move || {
                 let _seat = seat;
+                crate::rt::give_way();
                 let answer = match read_request(&mut stream, &shared.0) {
                     Ok(mut q) => shared.1(&mut q),
                     Err(r) => r,

@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Install SUTGE Amp as the amplifier that starts with the Pi, or go back.
-#   tools/install.sh        build, install and start SUTGE Amp
+#   tools/install.sh        build, check on the real card, install and start
 #   tools/install.sh back   stop it and return to the previous SUTGE
 # Run it as your normal user; it asks for sudo. The previous SUTGE is only
 # switched off: nothing of it is changed or removed.
 set -euo pipefail
 [[ $EUID != 0 ]] || { echo "Ejecútalo como usuario normal, sin sudo"; exit 1; }
 cd "$(dirname "$0")/.."
+bin=/usr/local/bin/sutge-amp
 unit=/etc/systemd/system/sutge-amp.service
-old=$(systemctl list-unit-files --no-legend sutge.service | wc -l)
+exists() { [[ $(systemctl list-unit-files --no-legend "$1" | wc -l) != 0 ]]; }
 
 back() {
   sudo systemctl disable --now sutge-amp.service 2>/dev/null || true
-  if [[ $old != 0 ]]; then
+  if exists sutge.service; then
     sudo systemctl enable --now sutge.service
     echo "Has vuelto al SUTGE anterior."
   fi
@@ -21,11 +22,28 @@ if [[ ${1:-} == back ]]; then back; exit; fi
 [[ $# == 0 ]] || { echo "Uso: tools/install.sh [back]"; exit 1; }
 
 if [[ -x ~/.cargo/bin/cargo ]]; then ~/.cargo/bin/cargo build --release; fi
-sudo install -m 755 target/release/sutge /usr/local/bin/sutge-amp.new
-sudo mv /usr/local/bin/sutge-amp.new /usr/local/bin/sutge-amp
+sudo install -m 755 target/release/sutge "$bin.new"
+
+# Try it on the real card, muted, with the same rights that it will have.
+# Whatever was running comes back if it fails.
+running=""
+for s in sutge-amp sutge; do
+  if systemctl is-active --quiet "$s"; then running=$s; sudo systemctl stop "$s"; fi
+done
+echo "Comprobando el audio en silencio, alrededor de un minuto..."
+if ! sudo systemd-run --quiet --wait --pipe --collect -p "User=$(id -un)" \
+  -p SupplementaryGroups=audio -p LimitRTPRIO=80 -p LimitMEMLOCK=infinity -p UMask=0077 \
+  "$bin.new" check; then
+  echo "No supera la comprobación: no se instala y todo queda como estaba."
+  sudo rm -f "$bin.new"
+  [[ -z $running ]] || sudo systemctl start "$running"
+  exit 1
+fi
+
+sudo mv "$bin.new" "$bin"
 sed "s/@USER@/$(id -un)/" tools/sutge-amp.service | sudo tee "$unit" >/dev/null
 sudo systemctl daemon-reload
-if [[ $old != 0 ]]; then sudo systemctl disable --now sutge.service; fi
+if exists sutge.service; then sudo systemctl disable --now sutge.service; fi
 sudo systemctl enable sutge-amp.service
 sudo systemctl restart sutge-amp.service
 

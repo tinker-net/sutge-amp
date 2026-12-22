@@ -12,6 +12,7 @@ use sutge_amp::{
 };
 
 const USAGE: &str = "sutge serve  [--port N] [--data DIR] [--adopt DIR] [--device NAME] [--mute]
+sutge check  [--data DIR] [--device NAME]   play every sound, muted, and count cuts
              the amplifier, with its web page and the Pisound button
 sutge info   FILE.nam...
 sutge render IN.f32 OUT.f32 STAGES   mono float32 at 48 kHz, no level change
@@ -290,6 +291,9 @@ fn level(a: &Args) -> Result<(), String> {
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (command, rest) = args.split_first().ok_or(USAGE)?;
+    if command == "check" {
+        return sutge_amp::serve::check(rest);
+    }
     if command == "serve" {
         catch_signals();
         return sutge_amp::serve::run(rest, &STOP);

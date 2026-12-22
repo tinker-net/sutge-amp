@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex};
 use std::thread::{sleep, JoinHandle};
 use std::time::{Duration, Instant};
 
-/// Periods that the card can work in, in frames.
-pub const BLOCKS: [usize; 5] = [32, 64, 128, 256, 512];
+/// Sizes that can be asked for, in frames. See `pieces` for what the card gets.
+pub const BLOCKS: [usize; 4] = [64, 128, 256, 512];
 
 #[derive(Clone, PartialEq)]
 pub struct Config {
@@ -31,8 +31,9 @@ pub struct Device {
     pub waiting: [AtomicI32; 2],
     /// Advances while the thread is alive, sounding or not.
     pub beat: AtomicU32,
-    /// What was asked for. The buffer in use may be larger: see `periods`.
+    /// What was asked for. The buffer in use is `block` times `periods`.
     pub config: Mutex<Config>,
+    pub block: AtomicU32,
     pub periods: AtomicU32,
     /// Why there is no sound. Only touched while there is none.
     pub error: Mutex<String>,
@@ -53,7 +54,8 @@ pub fn spawn(
         late: AtomicU32::new(0),
         waiting: [AtomicI32::new(-1), AtomicI32::new(-1)],
         beat: AtomicU32::new(0),
-        periods: AtomicU32::new(config.periods as u32),
+        block: AtomicU32::new(0),
+        periods: AtomicU32::new(0),
         config: Mutex::new(config),
         error: Mutex::new(String::new()),
     });
@@ -62,6 +64,15 @@ pub fn spawn(
         .name("audio".into())
         .spawn(move || run(engine, &shared))?;
     Ok((device, handle))
+}
+
+/// How a buffer is shared out with the card. The driver takes about two periods
+/// for itself, so the same delay in more and smaller pieces leaves far more
+/// time: 6 of 32 give 2.2 ms for each block, and 3 of 64 only 0.9 ms.
+fn pieces(c: &Config) -> (usize, usize) {
+    let total = c.block * c.periods;
+    let block = if total <= 256 { 32 } else { 64 };
+    (block, total / block)
 }
 
 fn run(mut engine: Engine, d: &Device) {
@@ -77,7 +88,8 @@ fn run(mut engine: Engine, d: &Device) {
         }
     };
     let asked = || d.config.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    let (mut from, mut config) = (asked(), asked());
+    let mut from = asked();
+    let (mut block, mut periods) = pieces(&from);
     loop {
         d.beat.fetch_add(1, Relaxed);
         if !d.on.load(Relaxed) {
@@ -87,16 +99,18 @@ fn run(mut engine: Engine, d: &Device) {
         }
         let now = asked();
         if now != from {
-            (from, config) = (now.clone(), now);
+            from = now;
+            (block, periods) = pieces(&from);
         }
-        d.periods.store(config.periods as u32, Relaxed);
+        d.block.store(block as u32, Relaxed);
+        d.periods.store(periods as u32, Relaxed);
         engine.restart();
-        match Duplex::open(&config.name, config.block, config.periods) {
-            Ok(mut pcm) => match stream(&mut engine, &mut pcm, config.block, d, &report) {
+        match Duplex::open(&from.name, block, periods) {
+            Ok(mut pcm) => match stream(&mut engine, &mut pcm, block, d, &report) {
                 Ok(()) => {}
-                Err(End::Overrun) if config.periods < 8 => {
-                    config.periods += 1;
-                    eprintln!("audio: buffer raised to {} periods", config.periods);
+                Err(End::Overrun) if periods < 32 => {
+                    periods += 1;
+                    eprintln!("audio: buffer raised to {periods} of {block}");
                 }
                 Err(End::Overrun) => report("the largest buffer is not enough".into()),
                 Err(End::Failed(e)) => report(e),

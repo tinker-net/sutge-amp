@@ -42,3 +42,13 @@ pub fn thread_time() -> std::time::Duration {
     unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut t) };
     std::time::Duration::new(t.tv_sec as u64, t.tv_nsec as u32)
 }
+
+/// Let every other thread go first. For the web and for loading sounds.
+pub fn give_way() {
+    // SAFETY: plain system call with a valid structure; zero is this thread.
+    unsafe {
+        let mut p: libc::sched_param = std::mem::zeroed();
+        p.sched_priority = 0;
+        libc::sched_setscheduler(0, libc::SCHED_IDLE, &p);
+    }
+}

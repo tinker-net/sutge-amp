@@ -672,14 +672,19 @@ impl Amp {
         };
         let xruns = d.xruns.load(Relaxed);
         // The buffer grows by itself when the one asked for is not enough.
-        let periods = d.periods.load(Relaxed) as usize;
         let c = &self.config;
+        let block = d.block.load(Relaxed) as usize;
+        let (block, total) = match block * d.periods.load(Relaxed) as usize {
+            0 => (c.block, c.block * c.periods),
+            total => (block, total),
+        };
         json!({
-            "cpu": self.cpu.2, "temp": temp, "buffer": c.block, "periods": periods,
-            "period_ms": ms(c.block), "buffer_ms": ms(c.block * periods),
+            "cpu": self.cpu.2, "temp": temp, "buffer": c.block, "periods": total.div_ceil(c.block),
+            "period_ms": ms(block), "buffer_ms": ms(total),
             "capture_delay_ms": wait(0), "playback_delay_ms": wait(1),
-            "dsp": on.then(|| json!({"mean_us": d.mean_us.load(Relaxed),
-                "max_us": d.slowest_us.load(Relaxed), "deadline_us": 1000.0 * ms(c.block),
+            // The first measure takes five seconds.
+            "dsp": (on && d.mean_us.load(Relaxed) > 0).then(|| json!({"mean_us": d.mean_us.load(Relaxed),
+                "max_us": d.slowest_us.load(Relaxed), "deadline_us": 1000.0 * ms(block),
                 "late": d.late.load(Relaxed)})),
             "xruns": on.then_some(xruns), "xruns_total": xruns,
             "realtime": d.realtime.load(Relaxed),
@@ -720,9 +725,13 @@ impl Amp {
         v["logs"] = json!(logs);
         v["tuner"] = self.tuner_reading();
         let m = &self.metronome;
-        v["metronome"] =
-            json!({"enabled": m.on, "bpm": m.bpm, "beats": m.beats, "volume": m.volume});
-        v["signal"] = json!({"diagnostics": self.signal});
+        v["metronome"] = json!({"enabled": m.on, "bpm": m.bpm, "beats": m.beats, "volume": (m.volume as f64 * 1e4).round() / 1e4});
+        let signal = if self.on() {
+            &self.signal
+        } else {
+            &Value::Null
+        };
+        v["signal"] = json!({"diagnostics": signal});
         v
     }
     /// Meters, many times a second. `seen` is what the page already knows.

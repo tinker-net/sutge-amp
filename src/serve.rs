@@ -3,6 +3,7 @@
 use crate::amp::{saved_buffer, silent_engine, Amp, MAX_PICTURE};
 use crate::cloud::Cloud;
 use crate::http::{self, Content, Request, Response};
+use crate::preset::Preset;
 use crate::{assets, backup, device, info, rt};
 use serde_json::{json, Value};
 use std::net::TcpListener;
@@ -10,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 const MAX_FILE: usize = 32 << 20;
@@ -192,47 +194,138 @@ fn post(app: &App, q: &mut Request) -> Result<Response, String> {
     ok(amp.status())
 }
 
-pub fn run(args: &[String], stop: &AtomicBool) -> Result<(), String> {
+struct Options {
+    data: PathBuf,
+    adopt: PathBuf,
+    port: u16,
+    mute: bool,
+    device: String,
+}
+fn options(args: &[String]) -> Result<Options, String> {
     let home =
         PathBuf::from(std::env::var_os("HOME").ok_or("HOME is not set")?).join(".local/share");
-    let (mut data, mut adopt) = (home.join("sutge-amp"), home.join("sutge"));
-    let (mut port, mut mute) = (8080u16, false);
-    let mut name = "hw:CARD=pisound,DEV=0".to_string();
+    let mut o = Options {
+        data: home.join("sutge-amp"),
+        adopt: home.join("sutge"),
+        port: 8080,
+        mute: false,
+        device: "hw:CARD=pisound,DEV=0".into(),
+    };
     let mut it = args.iter();
     while let Some(k) = it.next() {
         if k == "--mute" {
-            mute = true;
+            o.mute = true;
             continue;
         }
         let v = it.next().ok_or(format!("missing value for {k}"))?;
         match k.as_str() {
-            "--port" => port = v.parse().map_err(|_| format!("invalid port {v}"))?,
-            "--data" => data = v.into(),
-            "--adopt" => adopt = v.into(),
-            "--device" => name = v.clone(),
+            "--port" => o.port = v.parse().map_err(|_| format!("invalid port {v}"))?,
+            "--data" => o.data = v.into(),
+            "--adopt" => o.adopt = v.into(),
+            "--device" => o.device = v.clone(),
             _ => return Err(format!("unknown option {k}")),
         }
     }
+    Ok(o)
+}
+
+/// Everything but the web: memory, engine and sound card, all still silent.
+fn prepare(o: Options) -> Result<(Amp, JoinHandle<()>), String> {
+    let data = o.data;
     std::fs::create_dir_all(&data).map_err(|e| format!("{}: {e}", data.display()))?;
-    if backup::adopt(&adopt, &data)? {
-        println!("sounds and library brought from {}", adopt.display());
+    if backup::adopt(&o.adopt, &data)? {
+        println!("sounds and library brought from {}", o.adopt.display());
     }
     std::fs::create_dir_all(data.join("library")).map_err(|e| e.to_string())?;
     if !rt::lock_memory() {
         eprintln!("warning: memory is not locked");
     }
     let (engine, controls) = silent_engine()?;
-    controls.silence.store(mute, Relaxed);
+    controls.silence.store(o.mute, Relaxed);
     let (block, periods) = saved_buffer(&data);
     let config = device::Config {
-        name,
+        name: o.device,
         block,
         periods,
     };
     let (device, audio) = device::spawn(engine, config, false).map_err(|e| e.to_string())?;
+    Ok((Amp::new(data, controls, device), audio))
+}
+
+/// `sutge check`: play the saved sounds on the real card, always muted, first
+/// each one for a while and then in quick changes, and count cuts. Saves
+/// nothing.
+pub fn check(args: &[String]) -> Result<(), String> {
+    let mut o = options(args)?;
+    o.mute = true;
+    let (mut amp, _audio) = prepare(o)?;
+    let saved = amp.button_status()["presets"].clone();
+    let mut sounds = vec![];
+    for (slot, p) in saved.as_object().into_iter().flatten() {
+        if !Preset::parse(p)?.files().is_empty() {
+            sounds.push((format!("sound {slot}"), p.clone()));
+        }
+    }
+    // The first one again, with the heaviest effects.
+    let mut full = sounds.first().map_or(json!({}), |(_, p)| p.clone());
+    for (k, v) in [
+        ("stereo", json!(1)),
+        ("chorus", json!(0.5)),
+        ("delay", json!(0.4)),
+        ("delay_type", json!(2)),
+        ("reverb", json!(0.3)),
+        ("reverb_type", json!(3)),
+    ] {
+        full[k] = v;
+    }
+    sounds.push(("with effects".into(), full));
+
+    let mut play = |p: &Value, ms: u64| -> Result<u32, String> {
+        let before = amp.device.xruns.load(Relaxed);
+        amp.command("apply", &json!({"slot": "1", "preset": p}))?;
+        for _ in 0..ms / 50 {
+            std::thread::sleep(Duration::from_millis(50));
+            amp.tick();
+        }
+        Ok(amp.device.xruns.load(Relaxed) - before)
+    };
+    let mut cuts = 0;
+    for (name, p) in &sounds {
+        // The measures take five seconds; the second one leaves the change out.
+        let n = play(p, 10_500).map_err(|e| format!("{name}: {e}"))?;
+        cuts += n;
+        println!("{name}: {n} cuts");
+    }
+    let mut n = 0;
+    for (_, p) in sounds.iter().cycle().take(40) {
+        n += play(p, 600)?;
+    }
+    println!("40 quick changes: {n} cuts");
+    cuts += n;
+    let d = amp.device.clone();
+    println!(
+        "{} x {} frames, real-time {}, blocks: {} us mean, {} us slowest",
+        d.block.load(Relaxed),
+        d.periods.load(Relaxed),
+        d.realtime.load(Relaxed),
+        d.mean_us.load(Relaxed),
+        d.slowest_us.load(Relaxed),
+    );
+    amp.stop();
+    match cuts {
+        0 => Ok(()),
+        n => Err(format!("{n} cuts in the audio")),
+    }
+}
+
+pub fn run(args: &[String], stop: &AtomicBool) -> Result<(), String> {
+    let o = options(args)?;
+    let port = o.port;
+    let (amp, audio) = prepare(o)?;
+    let device = amp.device.clone();
     let app = Arc::new(App {
-        cloud: Mutex::new(Cloud::new(&data)),
-        amp: Mutex::new(Amp::new(data, controls, device.clone())),
+        cloud: Mutex::new(Cloud::new(&amp.data)),
+        amp: Mutex::new(amp),
     });
 
     let shared = app.clone();

@@ -59,6 +59,7 @@ impl Network {
     }
 }
 
+#[allow(clippy::large_enum_variant)] // One for each sound: nothing to save.
 enum Engine {
     Faust(Kind, Box<dyn Unit>),
     Network(Vec<Network>),
@@ -137,6 +138,7 @@ impl Reverb {
                 }
             }
             Engine::Tank(c) => {
+                #[allow(clippy::needless_range_loop)]
                 for i in 0..n {
                     wl[i] = 0.5 * (a[0][i] + a[1][i]);
                 }

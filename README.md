@@ -1,16 +1,16 @@
 # SUTGE Amp
 
 Amplificador de guitarra para Raspberry Pi 5 y Pisound. Reproduce capturas
-**NAM A1 y A2** e **IR** de pantalla, y nada más: no emula ni imita equipos.
-Motor propio en Rust, escrito desde cero. No necesita TONE3000 ni NAM Core.
-
-Estado: **ampli, pedal, pantalla, sonidos guardados, web y botón de la Pisound**.
-Faltan afinador, metrónomo y efectos.
+**NAM A1 y A2** e **IR** de pantalla: no emula equipos. Es un solo programa en
+Rust: motor, efectos, afinador, metrónomo, biblioteca y servidor web. La página,
+los cuatro presets y el botón son los de SUTGE 0.8. **Arranca siempre en silencio.**
 
 ```sh
-tools/install.sh        # instala y arranca; el SUTGE anterior queda apagado, no borrado
-tools/install.sh back   # vuelve al SUTGE anterior
+tools/install.sh        # comprueba el audio en silencio, instala y arranca
+tools/install.sh back   # vuelve al SUTGE anterior, que solo queda apagado
 ```
+
+La primera vez trae presets y biblioteca de `~/.local/share/sutge` sin tocarlos.
 
 - [Especificación](docs/especificacion.md)
 - [Mediciones](docs/mediciones.md)
@@ -18,9 +18,11 @@ tools/install.sh back   # vuelve al SUTGE anterior
 
 ```sh
 cargo test
-cargo build --release
-target/release/sutge            # muestra las órdenes
-tools/parity.sh BIBLIOTECA CARPETA_NAM_CORE   # compara todas las capturas
+tools/compare.py                              # cada efecto contra SUTGE 0.8
+tools/parity.sh BIBLIOTECA CARPETA_NAM_CORE   # cada captura contra NAM Core
+target/release/sutge                          # muestra las órdenes
+target/release/sutge check                    # la tarjeta real, en silencio
+tools/faust.sh                                # regenera src/dsp/faust
 ```
 
-`sutge live` y `sutge serve --mute` sirven para probar sin sacar sonido.
+Los efectos de `dsp/` llevan su propia licencia: ver `dsp/README.md`.

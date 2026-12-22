@@ -15,7 +15,8 @@ use std::sync::Arc;
 /// Output above this level is rounded off; below, it is left untouched.
 pub const KNEE: f32 = 0.9;
 /// Two sounds run together during a change only if they fit in this much time.
-const ROOM: f32 = 0.6;
+/// The processor may be at 1.5 GHz then, and take 0.1 s to reach 2.4.
+const ROOM: f32 = 0.45;
 /// A new meter reading every 50 ms.
 const METER: usize = RATE as usize / 20;
 /// The longest that old repeats go on after a change of sound.

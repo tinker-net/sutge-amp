@@ -190,3 +190,50 @@ En silencio y sin tiempo real, 32 × 4:
 | Archivo de estado roto | usa la copia anterior |
 | Tarjeta ocupada por otro programa | espera y vuelve sola |
 | 6 s de peticiones sin pausa desde 3 clientes | 34 cortes; falta medirlo con tiempo real |
+
+## Frente a SUTGE 0.8, preset a preset
+`tools/compare.py`: misma guitarra sintética por los dos motores, 49 presets.
+45 difieren menos de −80 dB (la mayoría, −92 a −99). El resto, explicado:
+
+- Compresor, −40 dB: solo el primer cuarto de segundo. El antiguo arranca con el
+  detector a −20 dBFS; el nuevo, en reposo. Después, −75 a −83 dB.
+- Reverb Room, −30 dB, mismo nivel: es redondeo. El propio código C++ antiguo
+  compilado con y sin FMA difiere de sí mismo −19 dB.
+
+Tu preset (TS808 + Super Reverb A1 + FTWN 212): −90 dB.
+
+## Pisound: el reparto del buffer
+Tiempo real para terminar un bloque antes de un corte (peor caso, 4 s por fila):
+
+| Buffer | Retardo | Margen |
+|---|---|---|
+| 64 × 3 | 4,0 ms | 0,93 ms |
+| 32 × 6 | 4,0 ms | 2,2 ms (1 % peor) |
+| 64 × 2 | 2,7 ms | cortes continuos |
+| 32 × 4 | 2,7 ms | 0,86 ms |
+| 64 × 4 | 5,3 ms | 2,26 ms |
+| 32 × 8 | 5,3 ms | 3,5 ms |
+
+El controlador se queda unos dos periodos. Por eso `src/device.rs` reparte el
+retardo pedido en trozos de 32 hasta 256 muestras, y de 64 a partir de ahí.
+
+Cuando hay un corte, la CPU que lo atiende se queda unos 50 ms ocupada; parece
+la espera del controlador DMA al parar. Sin la tarjeta en marcha no ocurre. Un
+corte se oye: hay que evitarlos, no recuperarse deprisa.
+
+40 cambios seguidos entre cuatro sonidos pesados, en silencio y **sin** tiempo real:
+
+| | Cortes |
+|---|---|
+| 64 × 3 | 11 a 13 |
+| 64 × 3 con la CPU fija a 2,4 GHz | 0 |
+| 32 × 6 | 3 a 4 |
+
+En los que quedan, el bloque calcula 0,4–0,9 ms pero tarda 2,7–4,4: el sistema le
+quita la CPU. Falta repetirlo con tiempo real, que es lo que hace el instalador.
+
+## API frente a SUTGE 0.8
+Los dos servidores a la vez, 22 peticiones: mismos códigos y mismos campos. El
+nuevo añade `telemetry.realtime` y `telemetry.faults`.
+
+Copia de seguridad de la biblioteca (202 MB): 5 s, antes 20.
