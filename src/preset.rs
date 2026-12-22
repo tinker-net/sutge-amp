@@ -242,7 +242,8 @@ impl Preset {
             ("slim2", self.slim2, 0.0, 1.0),
             ("amp_balance", self.amp_balance, 0.0, 1.0),
             ("ir_mix", self.ir_mix, 0.0, 1.0),
-            ("input", self.input, 0.0, 2.0),
+            // The page stops at 2 once Match gain is counted.
+            ("input", self.input, 0.0, 10.0),
             ("output", self.output, 0.0, 1.0),
             ("bass", self.bass, -20.0, 20.0),
             ("mid", self.mid, -15.0, 15.0),
