@@ -3,7 +3,6 @@
 use crate::amp::{saved_buffer, silent_engine, Amp, MAX_PICTURE};
 use crate::cloud::Cloud;
 use crate::http::{self, Content, Request, Response};
-use crate::preset::Preset;
 use crate::{assets, backup, device, info, rt};
 use serde_json::{json, Value};
 use std::net::TcpListener;
@@ -252,33 +251,43 @@ fn prepare(o: Options) -> Result<(Amp, JoinHandle<()>), String> {
     Ok((Amp::new(data, controls, device), audio))
 }
 
-/// `sutge check`: play the saved sounds on the real card, always muted, first
+/// `sutge check`: play sounds of the library on the real card, always muted, first
 /// each one for a while and then in quick changes, and count cuts. Saves
 /// nothing.
 pub fn check(args: &[String]) -> Result<(), String> {
     let mut o = options(args)?;
     o.mute = true;
     let (mut amp, _audio) = prepare(o)?;
-    let saved = amp.button_status()["presets"].clone();
+    // Sounds from all over the library, whatever the presets happen to hold.
+    let index = amp.library.index().clone();
+    let of = |kind: &str| -> Vec<String> {
+        let all = index.files.iter();
+        all.filter(|f| crate::library::is(f, kind))
+            .cloned()
+            .collect()
+    };
+    let (captures, cabinets) = (of("nam"), of("wav"));
+    let pick = |all: &[String], i: usize, n: usize| -> String {
+        all.get((2 * i + 1) * all.len() / (2 * n))
+            .cloned()
+            .unwrap_or_default()
+    };
     let mut sounds = vec![];
-    for (slot, p) in saved.as_object().into_iter().flatten() {
-        if !Preset::parse(p)?.files().is_empty() {
-            sounds.push((format!("sound {slot}"), p.clone()));
+    for i in 0..6 {
+        let mut p = json!({
+            "model": pick(&captures, 2 * i, 12), "second": pick(&captures, 2 * i + 1, 12),
+            "ir": pick(&cabinets, i, 6), "stereo": i % 2,
+            "chorus": 0.5, "modulation_type": 1 + i % 4,
+            "delay": 0.4, "delay_type": i % 3,
+            "reverb": 0.3, "reverb_type": 3 + i % 3,
+        });
+        // Two amplifiers at once in some of them.
+        if i % 3 == 2 && !captures.is_empty() {
+            p["amp_b"] = json!({"model": pick(&captures, i, 6), "enabled": true});
+            p["routing"] = "parallel".into();
         }
+        sounds.push((format!("sound {}", i + 1), p));
     }
-    // The first one again, with the heaviest effects.
-    let mut full = sounds.first().map_or(json!({}), |(_, p)| p.clone());
-    for (k, v) in [
-        ("stereo", json!(1)),
-        ("chorus", json!(0.5)),
-        ("delay", json!(0.4)),
-        ("delay_type", json!(2)),
-        ("reverb", json!(0.3)),
-        ("reverb_type", json!(3)),
-    ] {
-        full[k] = v;
-    }
-    sounds.push(("with effects".into(), full));
 
     let mut play = |p: &Value, ms: u64| -> Result<u32, String> {
         let before = amp.device.xruns.load(Relaxed);
@@ -291,8 +300,7 @@ pub fn check(args: &[String]) -> Result<(), String> {
     };
     let mut cuts = 0;
     for (name, p) in &sounds {
-        // The measures take five seconds; the second one leaves the change out.
-        let n = play(p, 10_500).map_err(|e| format!("{name}: {e}"))?;
+        let n = play(p, 5_500).map_err(|e| format!("{name}: {e}"))?;
         cuts += n;
         println!("{name}: {n} cuts");
     }

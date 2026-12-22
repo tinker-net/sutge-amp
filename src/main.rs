@@ -12,7 +12,7 @@ use sutge_amp::{
 };
 
 const USAGE: &str = "sutge serve  [--port N] [--data DIR] [--adopt DIR] [--device NAME] [--mute]
-sutge check  [--data DIR] [--device NAME]   play every sound, muted, and count cuts
+sutge check  [--data DIR] [--device NAME]   play varied sounds, muted, and count cuts
              the amplifier, with its web page and the Pisound button
 sutge info   FILE.nam...
 sutge render IN.f32 OUT.f32 STAGES   mono float32 at 48 kHz, no level change
