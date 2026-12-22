@@ -77,3 +77,17 @@ de la cadena enchufado a la red era el cargador de la Pi. `tools/noise.py`:
 Tonos en 14,28 kHz con copias cada 100 Hz, en 8 y 16 kHz, y armónicos de 100 Hz.
 Con silencio digital a la entrada, el motor da silencio digital.
 Siguiente prueba: alimentar la Pi con una batería externa.
+
+Con la Pi alimentada por una batería externa (una sola medida):
+
+| Banda | Cargador | Batería | Diferencia |
+|---|---|---|---|
+| 20 Hz–1 kHz | −66,5 dBFS | −82,5 dBFS | −16 dB |
+| 1–5 kHz | −70,1 dBFS | −87,7 dBFS | −18 dB |
+| 5–10 kHz | −71,5 dBFS | −82,7 dBFS | −11 dB |
+| 10–15 kHz | −65,2 dBFS | −73,7 dBFS | −9 dB |
+| 15–24 kHz | −73,6 dBFS | −82,9 dBFS | −9 dB |
+
+Los tonos de 14,28 y 8 kHz bajan 9–11 dB pero siguen, con copias cada 100 Hz y
+toda la cadena a pilas: hay otra fuente de ruido de red, captada por el aire.
+Falta repetir cargador y batería sin mover el bajo, para confirmar la mejora.
