@@ -2,20 +2,23 @@
 //! everything ready to sound when it is asked to.
 use crate::amp::{saved_buffer, silent_engine, Amp, MAX_PICTURE};
 use crate::http::{self, Content, Request, Response};
-use crate::{assets, backup, device, info, level, preset::Preset, rt};
+use crate::{assets, backup, device, info, level, library, preset::Preset, rt};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 const MAX_FILE: usize = 32 << 20;
 
 struct App {
     amp: Mutex<Amp>,
+    /// How much each capture breaks up, while its file does not change.
+    drive: Mutex<HashMap<PathBuf, (Option<SystemTime>, Option<f64>)>>,
 }
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     // A request that panicked must not take the controls away from the rest.
@@ -58,6 +61,7 @@ fn get(app: &App, q: &Request) -> Response {
             let v = lock(&app.amp).levels((&seen.0, &seen.1));
             Response::json(200, &v)
         }
+        "/api/drive" => Response::json(200, &drives(app)),
         "/api/version" => Response::json(
             200,
             &json!({"edition": "SUTGE Amp", "version": env!("CARGO_PKG_VERSION"),
@@ -71,6 +75,32 @@ fn get(app: &App, q: &Request) -> Response {
             None => missing(),
         },
     }
+}
+
+/// How much every capture of the library breaks up, for the list.
+fn drives(app: &App) -> Value {
+    let (root, files) = {
+        let mut amp = lock(&app.amp);
+        (amp.library.root.clone(), amp.library.index().files.clone())
+    };
+    let mut known = lock(&app.drive);
+    let mut out = serde_json::Map::new();
+    for f in files.into_iter().filter(|f| library::is(f, "nam")) {
+        let p = root.join(&f);
+        let date = p.metadata().and_then(|m| m.modified()).ok();
+        let v = match known.get(&p) {
+            Some((d, v)) if *d == date => *v,
+            _ => {
+                let v = info::drive(&p);
+                known.insert(p, (date, v));
+                v
+            }
+        };
+        if let Some(v) = v {
+            out.insert(f, ((v * 1000.0).round() / 1000.0).into());
+        }
+    }
+    out.into()
 }
 
 fn power(operation: &str) -> Result<(), String> {
@@ -359,6 +389,7 @@ pub fn run(args: &[String], stop: &AtomicBool) -> Result<(), String> {
     let device = amp.device.clone();
     let app = Arc::new(App {
         amp: Mutex::new(amp),
+        drive: Mutex::default(),
     });
 
     let shared = app.clone();

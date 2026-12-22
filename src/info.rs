@@ -1,5 +1,7 @@
 //! What a file says about itself, for the information panels.
 use serde_json::{json, Map, Value};
+use std::io::Read;
+use std::path::Path;
 
 /// Input and output levels that a capture declares, in dBu.
 pub fn levels(raw: &[u8]) -> Result<crate::level::Declared, String> {
@@ -17,6 +19,48 @@ pub fn levels(raw: &[u8]) -> Result<crate::level::Declared, String> {
         let v = outer[k].as_f64().or_else(|| inner?[k].as_f64());
         v.map(|v| v as f32)
     }))
+}
+
+/// How much a capture breaks up, from 0 to 1, as its trainer measured it.
+pub fn drive(file: &Path) -> Option<f64> {
+    let good = |m: &Value| m["gain"].as_f64().filter(|g| (0.0..=1.0).contains(g));
+    // Most files say it at the start, long before the weights.
+    let mut f = std::fs::File::open(file).ok()?;
+    let mut head = vec![];
+    f.by_ref().take(16384).read_to_end(&mut head).ok()?;
+    if let Some(m) = own_metadata(&head) {
+        return good(&m);
+    }
+    #[derive(serde::Deserialize)]
+    struct File {
+        metadata: Option<Value>,
+    }
+    f.read_to_end(&mut head).ok()?;
+    let f: File = serde_json::from_slice(&head).ok()?;
+    good(&f.metadata?)
+}
+/// The metadata of the file itself, not that of a model inside, if it is here.
+fn own_metadata(head: &[u8]) -> Option<Value> {
+    let (mut depth, mut quoted, mut i) = (0, false, 0);
+    while i < head.len() {
+        match head[i] {
+            b'\\' if quoted => i += 1,
+            b'"' => {
+                let rest = &head[i..];
+                if !quoted && depth == 1 && rest.starts_with(b"\"metadata\"") {
+                    let rest = rest[10..].trim_ascii_start().strip_prefix(b":")?;
+                    let mut v = serde_json::Deserializer::from_slice(rest).into_iter();
+                    return v.next()?.ok();
+                }
+                quoted = !quoted;
+            }
+            b'{' | b'[' if !quoted => depth += 1,
+            b'}' | b']' if !quoted => depth -= 1,
+            _ => {}
+        }
+        i += 1;
+    }
+    None
 }
 
 fn clean(v: &Value, depth: u32) -> Value {
@@ -150,4 +194,40 @@ pub fn ir(b: &[u8]) -> Result<Value, String> {
         "engine_duration_ms": fits.then_some(taps as f64 / 48.0),
         "compatible": fits, "metadata": meta,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn drive_is_that_of_the_file() {
+        let p = std::env::temp_dir().join(format!("sutge-drive-{}.nam", std::process::id()));
+        let long = "0,".repeat(20000);
+        for (text, is) in [
+            (
+                r#"{"metadata": {"gain": 0.4}, "weights": [1]}"#.into(),
+                Some(0.4),
+            ),
+            (r#"{"a\"}": 1, "metadata" : {"gain": 1}}"#.into(), Some(1.0)),
+            // The model inside comes first, but it is not the one asked for.
+            (
+                r#"{"config": {"metadata": {"gain": 0.1}}, "metadata": {"gain": 0.7}}"#.into(),
+                Some(0.7),
+            ),
+            (
+                format!(r#"{{"weights": [{long}0], "metadata": {{"gain": 0.2}}}}"#),
+                Some(0.2),
+            ),
+            (r#"{"metadata": {"gain": null}}"#.into(), None),
+            (r#"{"metadata": {"gain": 7}}"#.into(), None),
+            (r#"{"metadata": null}"#.into(), None),
+            ("nothing".into(), None),
+        ] {
+            let text: String = text;
+            std::fs::write(&p, &text).unwrap();
+            assert_eq!(drive(&p), is, "{}", &text[..text.len().min(70)]);
+        }
+        std::fs::remove_file(p).unwrap();
+    }
 }
