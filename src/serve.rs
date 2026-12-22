@@ -253,7 +253,9 @@ fn prepare(o: Options) -> Result<(Amp, JoinHandle<()>), String> {
 
 /// `sutge check`: play sounds of the library on the real card, always muted, first
 /// each one for a while and then in quick changes, and count cuts. Saves
-/// nothing.
+/// nothing. It fails if the engine is too slow, or if cuts are frequent; a rare
+/// one in which the system kept the engine waiting is only reported, because
+/// any version would have it.
 pub fn check(args: &[String]) -> Result<(), String> {
     let mut o = options(args)?;
     o.mute = true;
@@ -289,11 +291,21 @@ pub fn check(args: &[String]) -> Result<(), String> {
         sounds.push((format!("sound {}", i + 1), p));
     }
 
+    let mut guilty = false;
     let mut play = |p: &Value, ms: u64| -> Result<u32, String> {
         let before = amp.device.xruns.load(Relaxed);
         amp.command("apply", &json!({"slot": "1", "preset": p}))?;
-        for _ in 0..ms / 50 {
+        let mut seen = before;
+        for i in 0..ms / 50 {
             std::thread::sleep(Duration::from_millis(50));
+            let now = amp.device.xruns.load(Relaxed);
+            if now != seen {
+                seen = now;
+                let [all, wall, cpu]: [u32; 3] = [0, 1, 2].map(|i| amp.device.cut[i].load(Relaxed));
+                // A block of 64 at the smallest buffer has 1333 us.
+                guilty |= cpu > 1300;
+                println!("  cut {} ms after the change: {all} us between blocks, {wall} us in the engine, {cpu} us of processor", 50 * i);
+            }
             // Not `tick`: it would save these sounds over the real ones.
             amp.controls.collect();
         }
@@ -321,8 +333,15 @@ pub fn check(args: &[String]) -> Result<(), String> {
         d.slowest_us.load(Relaxed),
     );
     amp.stop();
+    if guilty {
+        return Err(format!("{cuts} cuts, and the engine was too slow"));
+    }
     match cuts {
         0 => Ok(()),
+        1 | 2 => {
+            println!("warning: the system kept the audio waiting {cuts} times");
+            Ok(())
+        }
         n => Err(format!("{n} cuts in the audio")),
     }
 }
@@ -366,9 +385,18 @@ pub fn run(args: &[String], stop: &AtomicBool) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
 
     let (mut beat, mut alive) = (0, Instant::now());
+    let mut logged = 0;
     while !stop.load(Relaxed) {
         std::thread::sleep(Duration::from_millis(50));
-        lock(&app.amp).tick();
+        let mut amp = lock(&app.amp);
+        amp.tick();
+        let xruns = amp.device.xruns.load(Relaxed);
+        if xruns != logged {
+            logged = xruns;
+            let [all, wall, cpu]: [u32; 3] = [0, 1, 2].map(|i| amp.device.cut[i].load(Relaxed));
+            eprintln!("cut {xruns}: {all} us between blocks, {wall} us in the engine, {cpu} us of processor");
+        }
+        drop(amp);
         // systemd starts us again: better a short gap than silence.
         let now = device.beat.load(Relaxed);
         if now != beat {

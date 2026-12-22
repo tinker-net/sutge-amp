@@ -22,6 +22,10 @@ pub struct Device {
     pub running: AtomicBool,
     pub realtime: AtomicBool,
     pub xruns: AtomicU32,
+    /// Of the last cut, in us: time since the previous block was delivered, time
+    /// in the engine, and processor time of the engine. The engine is to blame
+    /// only if the last one is long.
+    pub cut: [AtomicU32; 3],
     /// Mean and slowest block of the last five seconds, in microseconds, and
     /// blocks that took longer than their own duration.
     pub mean_us: AtomicU32,
@@ -49,6 +53,7 @@ pub fn spawn(
         running: AtomicBool::new(false),
         realtime: AtomicBool::new(false),
         xruns: AtomicU32::new(0),
+        cut: Default::default(),
         mean_us: AtomicU32::new(0),
         slowest_us: AtomicU32::new(0),
         late: AtomicU32::new(0),
@@ -155,10 +160,12 @@ fn stream(
     let (mut blocks, mut total, mut slowest, mut late) = (0usize, 0f32, 0f32, 0);
     let window = (5 * RATE as usize).div_ceil(block);
     pcm.start()?;
+    let (mut delivered, mut last) = (Instant::now(), [0.0f32; 2]);
     loop {
+        let before = std::mem::replace(&mut delivered, Instant::now());
         let mut ok = pcm.read(&mut io)?;
         if ok {
-            let t = Instant::now();
+            let (t, cpu) = (Instant::now(), rt::thread_time());
             let leaving = closing > 0 || !d.on.load(Relaxed);
             for (c, io) in io.chunks_mut(MAX_BLOCK * 2).enumerate() {
                 let n = io.len() / 2;
@@ -186,6 +193,7 @@ fn stream(
             }
             closing += leaving as usize;
             let us = t.elapsed().as_secs_f32() * 1e6;
+            last = [us, (rt::thread_time() - cpu).as_secs_f32() * 1e6];
             blocks += 1;
             total += us;
             slowest = slowest.max(us);
@@ -215,6 +223,9 @@ fn stream(
             d.running.store(true, Relaxed);
         }
         if !ok {
+            let all = [before.elapsed().as_secs_f32() * 1e6, last[0], last[1]];
+            let cut = d.cut.iter().zip(all);
+            cut.for_each(|(to, us)| to.store(us as u32, Relaxed));
             d.xruns.fetch_add(1, Relaxed);
             failed = if since_start < settle { failed + 1 } else { 0 };
             if failed == 10 {

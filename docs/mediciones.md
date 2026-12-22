@@ -271,3 +271,10 @@ Coste en puntos de CPU de un núcleo, con ampli A2 aparte (`tools/effects.py`):
 - Phaser con la mezcla de inicio: 9,7 dB de movimiento (antes 0,9). Trémolo: 3,9
   (antes 1,7).
 - Todo medido con señales, no de oído.
+
+## Instalación rechazada, 22-12-2026
+La comprobación, más dura que la de la versión instalada, dio al menos un corte con
+tiempo real. Repetida sin él: 3 cortes, con 0,46–0,53 ms de procesador por bloque
+de 1,33 ms; el sistema tuvo parado al motor. Ahora solo rechaza si el motor es
+lento o hay más de 2 cortes, y cada corte queda explicado, también en el registro
+del servicio (`journalctl -u sutge-amp`). Falta saber la causa con tiempo real.
