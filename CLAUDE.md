@@ -12,7 +12,7 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
 - SUTGE 0.8 is the yardstick for sound, page and behaviour. The page
   (`assets/web.html`) is that page without TONE3000 or XRUNS in the header, with
   the INPUT and OUTPUT knobs labelled GAIN and MASTER,
-  match gain and automatic gate icon buttons, and an automatic MASTER one, beside their knobs (never a row below: the bar must not grow), a sound list that is heard while open (arrows, Done, Cancel; recents;
+  GAIN counted from the level of the capture (5 = as captured, 10 = the whole signal; no match button), an automatic gate icon button, and an automatic MASTER one, beside their knobs (never a row below: the bar must not grow), a sound list that is heard while open (arrows, Done, Cancel; recents;
   single takes put away), a draggable EQ and a rebuilt Routing & levels,
   all asked for by the owner. Keep the look. Try it with `tools/page.sh`. The smart names of the library took the
   owner long to tune: compare `tests/page/names.js` before and after any page change. Ask before changing any of it.

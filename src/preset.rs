@@ -1,6 +1,7 @@
 //! A sound: the capture chain, its effects and every knob. The JSON is the one
 //! that SUTGE 0.8 wrote, so its presets open here unchanged.
 use crate::dsp::{delay, eq, modulation, space::Character};
+use crate::level;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -92,7 +93,8 @@ preset! {
     bypass_ir: bool = false,
     bypass_ir_a: bool = false,
     bypass_ir_b: bool = false,
-    // Front panel. `level_match` gives captures the level they were made with.
+    // Front panel. With `input` at 1 a capture gets the level it was made with.
+    // It was once a choice: `level_match` tells the presets that did without.
     level_match: Option<bool> = None,
     input: f64 = 1.0,
     // SUTGE sets `output` whenever the sound changes.
@@ -176,15 +178,6 @@ impl Preset {
         if (0.2..0.3).contains(&self.decay) {
             self.decay = 0.3;
         }
-        // Presets from before this existed keep sounding as they did.
-        if self.level_match.is_none() || self.master_auto.is_none() {
-            let captures = self
-                .files()
-                .iter()
-                .any(|f| f.to_lowercase().ends_with(".nam"));
-            self.level_match.get_or_insert(!captures);
-            self.master_auto.get_or_insert(!captures);
-        }
         // An IR in the amplifier's place is a cabinet.
         if self.second.to_lowercase().ends_with(".wav") {
             let ir = std::mem::take(&mut self.second);
@@ -233,7 +226,28 @@ impl Preset {
             b.id.clear();
         }
         self.amp_reverse &= self.amp_b.is_some();
+        // Presets from before these existed keep sounding as they did.
+        let captures = self
+            .files()
+            .iter()
+            .any(|f| f.to_lowercase().ends_with(".nam"));
+        self.master_auto.get_or_insert(!captures);
+        if self.level_match != Some(true) {
+            self.unmatched();
+        }
         Ok(())
+    }
+
+    /// A preset that sent the guitar as it came: the same sound, now counted
+    /// from the level of the capture. Only where that level is certain.
+    fn unmatched(&mut self) {
+        let chain = self.stages();
+        let known = |s: &Stage| s.path.to_lowercase().contains("amalgam");
+        if !chain.is_empty() && chain.iter().all(known) {
+            let more = level::gain(level::REFERENCE - level::CARD) as f64;
+            self.input = (self.input * more).min(10.0);
+        }
+        self.level_match = Some(true);
     }
 
     fn check(&self) -> Result<(), String> {
@@ -242,7 +256,6 @@ impl Preset {
             ("slim2", self.slim2, 0.0, 1.0),
             ("amp_balance", self.amp_balance, 0.0, 1.0),
             ("ir_mix", self.ir_mix, 0.0, 1.0),
-            // The page stops at 2 once Match gain is counted.
             ("input", self.input, 0.0, 10.0),
             ("output", self.output, 0.0, 1.0),
             ("bass", self.bass, -20.0, 20.0),
@@ -496,7 +509,6 @@ impl Preset {
         }
         let f = |v: f64| v as f32;
         Knobs {
-            level_match: self.level_match == Some(true),
             input: f(self.input),
             output: f(self.output),
             tone: [f(self.bass), f(self.mid), f(self.treble)],
@@ -529,7 +541,6 @@ pub const MAX_STAGES: usize = 18;
 
 #[derive(Clone, Copy)]
 pub struct Knobs {
-    pub level_match: bool,
     pub input: f32,
     pub output: f32,
     pub tone: [f32; 3],

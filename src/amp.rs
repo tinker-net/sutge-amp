@@ -301,9 +301,7 @@ impl Amp {
             return Ok(p);
         }
         let old = &self.presets[i];
-        let same = old.master_auto == p.master_auto
-            && old.level_match == p.level_match
-            && old.structure() == p.structure();
+        let same = old.master_auto == p.master_auto && old.structure() == p.structure();
         if same {
             p.output = old.output;
             return Ok(p);

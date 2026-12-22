@@ -87,8 +87,7 @@ struct Voice {
     reverb_post: bool,
     gate: Gate,
     input: Glide,
-    level: Glide,
-    /// What `level` is when it is on.
+    /// Brings the guitar to the level that the captures were made with.
     matched: f32,
     comp_pre: Compressor,
     modulation: Vec<Modulation>,
@@ -131,8 +130,7 @@ impl Voice {
             r.run(k.reverb, k.decay, false, [&mut *x, &mut []]);
         }
 
-        let level = if k.level_match { self.matched } else { 1.0 };
-        x.iter_mut().for_each(|x| *x *= self.level.to(level));
+        x.iter_mut().for_each(|x| *x *= self.matched);
 
         // Captures. `split` tells that left and right already differ.
         let mut split = false;
@@ -144,11 +142,7 @@ impl Voice {
         let to = balance + (k.balance - balance) * (n as f32 / 480.0).min(1.0);
         let mut amp = 0;
         for (s, trims) in self.stages.iter_mut().zip(k.trims) {
-            let trims = if k.level_match {
-                [trims[0] * s.level[0], trims[1] * s.level[1]]
-            } else {
-                trims
-            };
+            let trims = [trims[0] * s.level[0], trims[1] * s.level[1]];
             s.run(trims, x, wet, peaks);
             if s.stomp {
                 // It runs even when it is off: a stopped capture would come
@@ -242,10 +236,8 @@ impl Voice {
         self.input = Glide(k.input);
         self.balance = Glide(k.balance);
         self.pressed = k.stomp as u8 as f32;
-        let on = k.level_match;
-        self.level = Glide(if on { self.matched } else { 1.0 });
         for (s, trims) in self.stages.iter_mut().zip(k.trims) {
-            s.gain = [0, 1].map(|i| Glide(trims[i] * if on { s.level[i] } else { 1.0 }));
+            s.gain = [0, 1].map(|i| Glide(trims[i] * s.level[i]));
         }
     }
     fn clear(&mut self) {
@@ -395,7 +387,6 @@ impl Rig {
                 reverb_post,
                 gate: Gate::default(),
                 input: Glide(knobs.input),
-                level: Glide(1.0),
                 matched,
                 comp_pre: Compressor::default(),
                 modulation: (0..sides)

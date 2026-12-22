@@ -435,18 +435,27 @@ fn captures_get_the_level_they_were_made_with() {
     let by = |db: f32| 10f32.powf(db / 20.0);
 
     let hand = |db: f32| render(json!({"second": "amp.nam", "input": by(db)}));
-    let said = render(json!({"second": "said amp.nam", "level_match": true}));
+    let said = render(json!({"second": "said amp.nam"}));
     assert!(far(&said, &hand(1.14 - 12.0)) < 1e-4);
     let maker = render(json!({"second": "amalgam amp.nam", "level_match": true}));
     assert!(far(&maker, &hand(1.14 - 15.0)) < 1e-4);
-    // Unknown, switched off, or from before this existed: untouched.
+    // Unknown: untouched.
+    assert_eq!(
+        render(json!({"second": "amp.nam", "level_match": true})),
+        hand(0.0)
+    );
+    // Presets that did without it, or from before it existed, sound the same.
     for v in [
-        json!({"second": "amp.nam", "level_match": true}),
-        json!({"second": "said amp.nam", "level_match": false}),
-        json!({"second": "said amp.nam"}),
+        json!({"second": "amalgam amp.nam", "level_match": false, "input": 0.5}),
+        json!({"second": "amalgam amp.nam", "input": 0.5}),
     ] {
-        assert_eq!(render(v), hand(0.0));
+        assert!(far(&render(v), &hand(-6.0206)) < 1e-4);
     }
+
+    // Once only, also when it is read again.
+    let once = Preset::parse(&json!({"second": "amalgam amp.nam", "input": 0.5})).unwrap();
+    let again = Preset::parse(&serde_json::to_value(&once).unwrap()).unwrap();
+    assert_eq!(once, again);
 
     let mut v = json!({"model": "said pedal.nam", "nam1_enabled": false,
         "second": "amalgam amp.nam", "level_match": true});

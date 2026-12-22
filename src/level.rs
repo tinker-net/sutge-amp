@@ -25,7 +25,7 @@ pub struct Plan {
     pub estimated: bool,
 }
 
-fn gain(db: f32) -> f32 {
+pub fn gain(db: f32) -> f32 {
     10f32.powf(db / 20.0)
 }
 
