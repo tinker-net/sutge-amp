@@ -9,6 +9,6 @@
 6. A1: recuperar el 12 % que costó mejorar el redondeo.
 7. Escuchar la cadena con `tools/play-bass.sh`; después efectos, afinador y metrónomo.
 8. Servicio, presets, web y botón.
-9. Ruido: confirmar el efecto del cargador volviendo a él sin mover el bajo.
+9. Ruido: buscar un cargador limpio para la Pi; oír `clean` con guitarra.
 10. Segunda escucha con más salida (−6 dB) y 32 × 4. En la primera, a −20 dB, el
     hiss se oía con el ampli a partir de 7–8. Falta oír el ampli con el motor parado.

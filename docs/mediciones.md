@@ -134,3 +134,26 @@ La puerta compara picos por debajo de unos 1,5 kHz, no el nivel medio. Con el
 bajo en reposo y el cargador, el medio era −66 dBFS y los picos, −55. Por eso un
 umbral fijo de −55 no servía. La tecla `n` de `sutge play` mide el ruido 3 s y
 pone el umbral 9 dB por encima de lo que oye la puerta.
+
+## Ruido mientras suena la nota
+Primera prueba de la cadena con bajo y tiempo real (32 × 4): 0 cortes, bloque más
+lento 227 de 666 µs. La puerta calla en reposo, pero el ruido vuelve al tocar.
+
+Con el cargador, entre 20 Hz y 5 kHz domina la red (múltiplos de 50 Hz: −68 dBFS;
+resto: −77,5). Los pitidos de 14 kHz no importan: cortar a 7 kHz gana 0,3 dB tras
+el IR. Un peine de 50 Hz gana 3–4 dB y pisa notas del bajo; descartado.
+
+`src/clean.rs` cierra por bandas lo que la nota ya no ocupa. Ruido grabado del
+bajo más una nota sintética de 55 Hz, dB(A) tras ampli e IR, antes → después:
+
+| | 0–0,5 s | 0,5–1 s | 1–2 s | 2–3 s |
+|---|---|---|---|---|
+| Limpio | −51 → −55 | −52 → −57 | −51 → −68 | −52 → −70 |
+| Crunch | −44 → −45 | −44 → −46 | −43 → −57 | −43 → −59 |
+| Limpio + TS808 | −31 → −39 | −31 → −43 | −31 → −50 | −31 → −51 |
+
+La nota cambia menos de 1 dB(A). El ruido se aprendió de la misma grabación con la
+que se midió, así que en la práctica puede rendir algo menos.
+
+Al volver de batería a cargador, 1–5 kHz pasó de −88 a −72 dBFS: el cargador es
+la causa principal de esa banda.

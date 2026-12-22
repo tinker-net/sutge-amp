@@ -13,7 +13,7 @@ pub const USAGE: &str =
              SOUND: --amp FILE [--pedal FILE] [--ir FILE] [--input-db N] [--level-db N]
              the volume starts at -20 dB; type h for the keys";
 const KEYS: &str = "keys, each followed by Enter: s stomp | 1..9 sound | + - volume 3 dB | \
-g gate | n measure noise and set the gate | m mute | i info | q quit";
+g gate | c cleaner | n measure the noise for both | m mute | i info | q quit";
 
 struct Sound {
     amp: PathBuf,
@@ -197,6 +197,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 }
             ),
             "g" => println!("gate {}", if toggle(&c.gate_on) { "on" } else { "off" }),
+            "c" => println!("cleaner {}", if toggle(&c.clean_on) { "on" } else { "off" }),
             "m" => println!("{}", if toggle(&c.mute) { "muted" } else { "sounding" }),
             k @ ("+" | "-") => {
                 let step = if k == "+" { 3.0 } else { -3.0 };
@@ -209,10 +210,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 println!("mute the strings and wait 3 seconds...");
                 std::thread::sleep(Duration::from_secs(1));
                 c.gate_heard();
+                c.clean_heard();
                 std::thread::sleep(Duration::from_secs(3));
                 let noise = c.gate_heard();
                 c.gate_db.set(threshold_for(noise));
                 c.gate_on.store(true, Relaxed);
+                for (level, heard) in c.clean_noise.iter().zip(c.clean_heard()) {
+                    level.set(heard);
+                }
+                c.clean_on.store(true, Relaxed);
                 println!(
                     "noise {:.0} dB, gate set at {:.0} dB",
                     20.0 * noise.max(1e-6).log10(),

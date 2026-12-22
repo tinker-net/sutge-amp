@@ -35,7 +35,7 @@ Estado: ✔ cumplido y comprobado · ◐ parcial · ○ por hacer.
 ## Funciones
 | Código | Requisito | Estado |
 |---|---|---|
-| P-1 | Efectos: puerta, compresor, EQ, modulación, delay y reverb, elegidos por calidad | ◐ puerta hecha |
+| P-1 | Efectos: puerta, compresor, EQ, modulación, delay y reverb, elegidos por calidad | ◐ puerta y limpieza de ruido hechas |
 | P-2 | Afinador preciso y metrónomo | ○ |
 | P-3 | Presets con cambio sin corte y colas que siguen sonando | ○ |
 | P-4 | Web, botón de la Pisound y hotspot | ○ |

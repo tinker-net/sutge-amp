@@ -15,6 +15,7 @@ const USAGE: &str = "sutge info   FILE.nam...
 sutge render IN.f32 OUT.f32 STAGES   mono float32 at 48 kHz, no level change
 sutge parity IN.f32 LIST             compare with reference outputs (see tools/)
 sutge bench  STAGES
+sutge clean  NOISE.f32 IN.f32 OUT.f32  learn the noise, then clean a recording
 sutge level  [--seconds N]           input meter, both channels, output muted
 sutge live   STAGES [--seconds N] [--device D] [--periods N] [--out-db N]
              output stays muted unless --out-db is given
@@ -378,6 +379,18 @@ fn run() -> Result<(), String> {
         }
         "parity" => parity(&a),
         "bench" => bench(&a),
+        "clean" => {
+            let [noise, input, output] = a.files.as_slice() else {
+                return Err(USAGE.into());
+            };
+            let mut c = sutge_amp::clean::Cleaner::default();
+            let mut noise = read_f32(Path::new(noise))?;
+            c.process(false, &[0.0; 4], &mut noise);
+            let (learned, mut x) = (c.heard, read_f32(Path::new(input))?);
+            c.process(true, &learned, &mut x);
+            let b: Vec<u8> = x.iter().flat_map(|v| v.to_le_bytes()).collect();
+            std::fs::write(output, b).map_err(|e| format!("{output}: {e}"))
+        }
         "live" => live(&a),
         "level" => level(&a),
         _ => Err(USAGE.into()),

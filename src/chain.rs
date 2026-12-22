@@ -2,6 +2,7 @@
 //!
 //! The control side talks to the audio thread only through atomics. Rigs are
 //! built and freed by the control side, so audio never allocates or waits.
+use crate::clean::{Cleaner, BANDS};
 use crate::{ir::Cabinet, nam::Capture, MAX_BLOCK, RATE};
 use std::ptr::null_mut;
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, Ordering::*};
@@ -17,6 +18,7 @@ const STOMP: f32 = RATE as f32 / 100.0;
 /// Output above this level is rounded off; below, it is left untouched.
 pub const KNEE: f32 = 0.8;
 
+#[derive(Default)]
 pub struct Level(AtomicU32);
 impl Level {
     pub fn new(v: f32) -> Self {
@@ -71,6 +73,10 @@ pub struct Controls {
     pub faults: AtomicU32,
     pub gate_open: AtomicBool,
     gate_heard: AtomicU32,
+    pub clean_on: AtomicBool,
+    /// Noise measured in each band, linear.
+    pub clean_noise: [Level; BANDS],
+    clean_heard: [AtomicU32; BANDS],
     incoming: AtomicPtr<Rig>,
     outgoing: AtomicPtr<Rig>,
 }
@@ -96,6 +102,10 @@ impl Controls {
     /// `gate_db` is compared with; it is neither the input peak nor its RMS.
     pub fn gate_heard(&self) -> f32 {
         f32::from_bits(self.gate_heard.swap(0, Relaxed))
+    }
+    /// The same for each band of the cleaner.
+    pub fn clean_heard(&self) -> [f32; BANDS] {
+        std::array::from_fn(|i| f32::from_bits(self.clean_heard[i].swap(0, Relaxed)))
     }
 }
 impl Drop for Controls {
@@ -311,6 +321,7 @@ pub struct Engine {
     next: Option<Box<Rig>>,
     elapsed: usize,
     gate: Gate,
+    cleaner: Cleaner,
     volume: Gain,
 }
 
@@ -327,6 +338,9 @@ impl Engine {
             faults: AtomicU32::new(0),
             gate_open: AtomicBool::new(false),
             gate_heard: AtomicU32::new(0),
+            clean_on: AtomicBool::new(false),
+            clean_noise: Default::default(),
+            clean_heard: Default::default(),
             incoming: AtomicPtr::new(null_mut()),
             outgoing: AtomicPtr::new(null_mut()),
         });
@@ -343,6 +357,7 @@ impl Engine {
                 gain: 1.0,
                 heard: 0.0,
             },
+            cleaner: Cleaner::default(),
             volume: Gain(0.0),
         };
         (engine, controls)
@@ -368,6 +383,13 @@ impl Engine {
         );
         c.gate_open.store(self.gate.open, Relaxed);
         c.gate_heard.fetch_max(self.gate.heard.to_bits(), Relaxed);
+
+        let noise = std::array::from_fn(|i| c.clean_noise[i].get());
+        self.cleaner
+            .process(c.clean_on.load(Relaxed), &noise, input);
+        for (total, new) in c.clean_heard.iter().zip(self.cleaner.heard) {
+            total.fetch_max(new.to_bits(), Relaxed);
+        }
 
         // A change starts only when there is room to hand back the old rig.
         if self.next.is_none() && c.outgoing.load(Acquire).is_null() {

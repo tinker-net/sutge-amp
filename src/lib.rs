@@ -3,6 +3,7 @@
 compile_error!("SUTGE Amp only targets the Raspberry Pi 5 (aarch64)");
 
 pub mod chain;
+pub mod clean;
 pub mod ir;
 pub mod nam;
 pub mod pcm;
