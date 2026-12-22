@@ -86,9 +86,6 @@ struct Voice {
     level: Glide,
     /// What `level` is when it is on.
     matched: f32,
-    /// Gives back the volume that `level` takes, so that both sound as loud.
-    makeup: Glide,
-    loudness: f32,
     comp_pre: Compressor,
     modulation: Vec<Modulation>,
     before: Echoes,
@@ -223,11 +220,6 @@ impl Voice {
         if self.cabs.iter().any(Option::is_some) {
             peaks[2] = peaks[2].max(peak(left));
         }
-        let to = if k.level_match { self.loudness } else { 1.0 };
-        for (l, r) in left.iter_mut().zip(&mut *right) {
-            let g = self.makeup.to(to);
-            (*l, *r) = (*l * g, *r * g);
-        }
 
         // Tone, for each side.
         for (i, side) in [left, right].into_iter().take(self.tone.len()).enumerate() {
@@ -248,7 +240,6 @@ impl Voice {
         self.pressed = k.stomp as u8 as f32;
         let on = k.level_match;
         self.level = Glide(if on { self.matched } else { 1.0 });
-        self.makeup = Glide(if on { self.loudness } else { 1.0 });
         for (s, trims) in self.stages.iter_mut().zip(k.trims) {
             s.gain = [0, 1].map(|i| Glide(trims[i] * if on { s.level[i] } else { 1.0 }));
         }
@@ -402,8 +393,6 @@ impl Rig {
                 input: Glide(knobs.input),
                 level: Glide(1.0),
                 matched,
-                makeup: Glide(1.0),
-                loudness: 1.0,
                 comp_pre: Compressor::default(),
                 modulation: (0..sides)
                     .map(|i| Modulation::new(p.modulation_kind(), 0.25 * i as f32))
@@ -452,47 +441,8 @@ impl Rig {
                 100.0 * rig.load
             ));
         }
-        if matched != 1.0 {
-            rig.balance_volume();
-        }
         rig.voice.jump(&rig.knobs);
         Ok((rig, dial))
-    }
-
-    /// Finds the volume that matching the level takes away from a firm note.
-    /// With a pedal, the lower of on and off: never louder than expected.
-    fn balance_volume(&mut self) {
-        let knobs = self.knobs;
-        let mut volume = |level_match: bool, stomp: bool| {
-            let mut k = knobs;
-            (k.level_match, k.stomp, k.input) = (level_match, stomp, 1.0);
-            (k.gate, k.comp, k.chorus, k.delay.amount, k.reverb) = (-81.0, 0.0, 0.0, 0.0, 0.0);
-            self.voice.jump(&k);
-            let (mut l, mut r) = (EMPTY, EMPTY);
-            let mut energy = 1e-12;
-            const BLOCKS: usize = RATE as usize / 4 / MAX_BLOCK;
-            for b in 0..BLOCKS {
-                let x: Buffer = std::array::from_fn(|i| {
-                    let t = std::f32::consts::TAU * (b * MAX_BLOCK + i) as f32 / RATE as f32;
-                    0.1 * ((110.0 * t).sin() + (220.0 * t).sin() + 0.6 * (331.0 * t).sin())
-                });
-                let peaks = &mut [0.0; 4];
-                self.voice.run(&k, &x, [&mut l, &mut r], peaks);
-                if b >= BLOCKS / 2 {
-                    energy += l.iter().chain(&r).map(|v| v * v).sum::<f32>();
-                }
-            }
-            self.rest();
-            energy.sqrt()
-        };
-        let on = volume(false, true) / volume(true, true);
-        let off = volume(false, false) / volume(true, false);
-        let ratio = on.min(off);
-        self.voice.loudness = if ratio.is_finite() {
-            ratio.clamp(1.0, 5.0)
-        } else {
-            1.0
-        };
     }
 
     /// Time taken by a typical fast block, as a part of its duration.

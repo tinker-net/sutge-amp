@@ -428,10 +428,8 @@ fn captures_get_the_level_they_were_made_with() {
         v["output"] = 0.3.into();
         play(&mut start(v).0, &x)[0][SECOND / 4..].to_vec()
     };
-    // The volume is evened out, so only the shape has to be the same.
     let far = |a: &[f32], b: &[f32]| {
-        let g = peak(b) / peak(a);
-        let d: Vec<f32> = a.iter().zip(b).map(|(a, b)| g * a - b).collect();
+        let d: Vec<f32> = a.iter().zip(b).map(|(a, b)| a - b).collect();
         peak(&d) / peak(b)
     };
     let by = |db: f32| 10f32.powf(db / 20.0);
@@ -441,11 +439,6 @@ fn captures_get_the_level_they_were_made_with() {
     assert!(far(&said, &hand(1.14 - 12.0)) < 1e-4);
     let maker = render(json!({"second": "amalgam amp.nam", "level_match": true}));
     assert!(far(&maker, &hand(1.14 - 15.0)) < 1e-4);
-    // As loud as without it, not 11 or 14 dB lower.
-    for v in [&said, &maker] {
-        let db = 20.0 * (peak(v) / peak(&hand(0.0))).log10();
-        assert!(db.abs() < 3.0, "{db} dB");
-    }
     // Unknown, switched off, or from before this existed: untouched.
     for v in [
         json!({"second": "amp.nam", "level_match": true}),

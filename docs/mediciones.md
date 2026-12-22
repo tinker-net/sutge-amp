@@ -303,9 +303,10 @@ Reproducidos con la memoria y el disco ocupados, como tras compilar
    ocupada. Si un bloque pasa del 70 % de su tiempo, el cambio sigue por turnos.
 
 ## Match Gain, puerta y página
-- Volumen al encender Match Gain, 24 amplis, con guitarra sintética: tocando fuerte,
-  +0,2 dB de mediana (−2,5 a +5,3); flojo, −2,4 (−9,7 a +1,4). Es una ganancia fija:
-  no puede cuadrar a la vez a todos los niveles.
+- Match Gain solo corrige la ganancia: el volumen que quita (unos 7–9 dB en un limpio)
+  se recupera con MASTER. La compensación automática se retiró: mezclaba dos cosas.
+- MASTER con un acorde fuerte (−3 dBFS), un ampli y dos IR, 51 amplis con Match Gain: el pico
+  llega al límite en 3,4 de mediana (1,8 el más fuerte, 10 el más flojo). 2 es seguro casi siempre.
 - Puerta: escucha entre 90 y 1500 Hz, abre en el umbral y cierra 6 dB por debajo.
   Al apagar la cuerda baja 60 dB en menos de 0,4 s; una nota que se apaga sola no
   tiembla. Un zumbido de 50 Hz a −44 dBFS y un pitido de 14 kHz a −34 no la abren con
