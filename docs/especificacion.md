@@ -11,16 +11,17 @@ Estado: ✔ cumplido y comprobado · ◐ parcial · ○ por hacer.
 | S-3 | IR completos, hasta 4 s, a su nivel original y sin latencia añadida | ✔ prueba en `src/ir.rs` |
 | S-4 | Nivel de entrada correcto: si la captura declara `input_level_dbu`, se compensa respecto a la Pisound (+1,14 dBu a fondo de escala con GAIN al mínimo). El ajuste es visible y se puede cambiar | ○ el dato ya se lee |
 | S-5 | Sin AGC ni normalización ocultos | ✔ no existen |
-| S-6 | Arranques, cambios y Stomp sin chasquidos ni restos de sonido anterior | ◐ solo el arranque |
+| S-6 | Arranques, cambios y Stomp sin chasquidos ni restos de sonido anterior | ✔ `tests/chain.rs`; con los 24 pedales reales, prueba `real_pedals_switch_silently` |
 
 ## Tiempo real
 | Código | Requisito | Estado |
 |---|---|---|
-| T-1 | El hilo de audio no reserva memoria, no espera y no interpreta texto | ◐ motor sí; falta la cadena |
+| T-1 | El hilo de audio no reserva memoria, no espera y no interpreta texto | ✔ prueba `audio_never_touches_the_heap` |
 | T-2 | Buffer de 2 ms o menos por sentido, sin cortes en 8 horas | ○ |
 | T-3 | Pedal A1 + ampli A1 + IR: menos del 20 % de un núcleo | ◐ sí en `bench`; en vivo, 19–23 % según el bloque |
 | T-4 | La carga es uniforme: ningún bloque cuesta mucho más que la media | ✔ IR repartido |
 | T-5 | Si un tamaño de buffer no se sostiene, se detecta y se dice | ✔ `sutge live` |
+| T-7 | Audio inválido nunca llega a la salida: se silencia y el sonido se recupera solo | ✔ `tests/chain.rs` |
 | T-6 | Temperatura estable durante horas, lejos del límite de la CPU | ○ |
 
 ## A prueba de fallos
@@ -29,12 +30,12 @@ Estado: ✔ cumplido y comprobado · ◐ parcial · ○ por hacer.
 | F-1 | El audio no depende de la web: si esta cae, se sigue tocando y el botón responde | ○ |
 | F-2 | Un corte de luz nunca impide arrancar: escritura atómica y copia del último estado bueno | ○ |
 | F-3 | Una petición lenta o maliciosa no bloquea ni controla el ampli | ○ |
-| F-4 | Un archivo dañado se rechaza sin detener el audio | ◐ carga sí; falta la cadena |
+| F-4 | Un archivo dañado se rechaza sin detener el audio | ✔ `sutge play` sigue con el sonido anterior |
 
 ## Funciones
 | Código | Requisito | Estado |
 |---|---|---|
-| P-1 | Efectos: puerta, compresor, EQ, modulación, delay y reverb, elegidos por calidad | ○ |
+| P-1 | Efectos: puerta, compresor, EQ, modulación, delay y reverb, elegidos por calidad | ◐ puerta hecha |
 | P-2 | Afinador preciso y metrónomo | ○ |
 | P-3 | Presets con cambio sin corte y colas que siguen sonando | ○ |
 | P-4 | Web, botón de la Pisound y hotspot | ○ |

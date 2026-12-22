@@ -106,3 +106,25 @@ una a tres medidas por posición):
 - Por debajo de 1 kHz no depende de los volúmenes: entra después.
 - Dos pastillas no cancelan nada, lo que hace pensar en captación eléctrica, la
   que se reduce apantallando. Sin comprobar.
+
+## Cadena: cambios en silencio
+24 pedales reales contra un Marshall Super Bass a tope, con IR. En reposo hay
+−121 dBFS.
+
+| | Pico |
+|---|---|
+| Pisar el pedal | −121 dBFS |
+| Cambiar de sonido | −120 dBFS |
+
+Antes de restar la continua que cada captura de pedal da en reposo, pisar llegaba
+a −50 dBFS en el peor. El SUTGE anterior dejaba −22,6 dBFS con el TS808.
+
+Un sonido nuevo escucha 171 ms antes de entrar y se funde en 20 ms: el cambio
+tarda unos 190 ms, más la carga del archivo.
+
+En vivo (32 × 4, sin tiempo real, en silencio), 12 cambios seguidos: 2 cortes y
+el bloque más lento, 381 de 666 µs. Falta repetirlo con tiempo real.
+
+## Pisound sola con el cargador de pared
+Sin nada en la entrada: entre −114 y −121 dBFS por banda. El cargador no ensucia
+la tarjeta por sí mismo.

@@ -1,4 +1,6 @@
 //! Command-line tools around the engine.
+mod play;
+
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
@@ -21,6 +23,15 @@ STAGES: [--nam FILE | --lite FILE]... [--ir FILE] [--block 16|32|64]";
 static STOP: AtomicBool = AtomicBool::new(false);
 extern "C" fn on_signal(_: libc::c_int) {
     STOP.store(true, Ordering::Relaxed);
+}
+
+fn catch_signals() {
+    // SAFETY: the handler only stores to an atomic.
+    unsafe {
+        let h = on_signal as extern "C" fn(libc::c_int) as libc::sighandler_t;
+        libc::signal(libc::SIGINT, h);
+        libc::signal(libc::SIGTERM, h);
+    }
 }
 
 struct Args {
@@ -208,12 +219,7 @@ fn parity(a: &Args) -> Result<(), String> {
 fn live(a: &Args) -> Result<(), String> {
     let mut chain = Chain::new(a)?;
     let gain = a.out_db.map_or(0.0, |db| 10f32.powf(db / 20.0));
-    // SAFETY: the handler only stores to an atomic.
-    unsafe {
-        let h = on_signal as extern "C" fn(libc::c_int) as libc::sighandler_t;
-        libc::signal(libc::SIGINT, h);
-        libc::signal(libc::SIGTERM, h);
-    }
+    catch_signals();
     let blocks = (a.seconds * RATE as f64 / a.block as f64) as usize;
     let mut times = Times(Vec::with_capacity(blocks));
     let mut pcm = Duplex::open(&a.device, a.block, a.periods).map_err(|e| e.0)?;
@@ -338,6 +344,10 @@ fn level(a: &Args) -> Result<(), String> {
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (command, rest) = args.split_first().ok_or(USAGE)?;
+    if command == "play" {
+        catch_signals();
+        return play::run(rest);
+    }
     let a = parse(rest)?;
     if command != "live" {
         rt::flush_denormals();
@@ -377,6 +387,9 @@ fn run() -> Result<(), String> {
 fn main() {
     if let Err(e) = run() {
         eprintln!("{e}");
+        if e == USAGE {
+            eprintln!("{}", play::USAGE);
+        }
         std::process::exit(1);
     }
 }

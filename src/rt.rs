@@ -11,10 +11,16 @@ pub fn flush_denormals() {
     }
 }
 
-/// Keep every page in RAM, so the audio thread never waits for one.
+/// Keep every page in RAM, so the audio thread never waits for one. Under a
+/// limited allowance this is refused: later allocations would fail instead.
 pub fn lock_memory() -> bool {
-    // SAFETY: plain system call without pointers.
-    unsafe { libc::mlockall(libc::MCL_CURRENT | libc::MCL_FUTURE) == 0 }
+    // SAFETY: plain system calls; `limit` is valid for writing.
+    unsafe {
+        let mut limit: libc::rlimit = std::mem::zeroed();
+        let known = libc::getrlimit(libc::RLIMIT_MEMLOCK, &mut limit) == 0;
+        let free = known && limit.rlim_cur == libc::RLIM_INFINITY;
+        (free || libc::geteuid() == 0) && libc::mlockall(libc::MCL_CURRENT | libc::MCL_FUTURE) == 0
+    }
 }
 
 pub fn realtime(priority: i32) -> bool {

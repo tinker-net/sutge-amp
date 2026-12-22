@@ -52,6 +52,8 @@ fn check(rc: c_int, what: &str) -> Result<(), Error> {
 }
 
 struct Handle(Pcm);
+// SAFETY: libasound handles may move between threads; they are not shared.
+unsafe impl Send for Handle {}
 impl Drop for Handle {
     fn drop(&mut self) {
         // SAFETY: opened by `open` and closed only here.

@@ -99,21 +99,22 @@ impl Capture {
         }
     }
 
+    /// Forget everything at once. Quick enough for the audio thread, but the
+    /// output is only right again after a receptive field of audio.
+    pub fn clear(&mut self) {
+        match &mut self.net {
+            Net::A1(m) => m.clear(),
+            Net::Full(m) => m.clear(),
+            Net::Lite(m) => m.clear(),
+        }
+    }
+
     /// Return to the state left by a long silence.
     pub fn settle(&mut self) {
-        let n = match &mut self.net {
-            Net::A1(m) => {
-                m.clear();
-                a1::RECEPTIVE
-            }
-            Net::Full(m) => {
-                m.clear();
-                a2::RECEPTIVE
-            }
-            Net::Lite(m) => {
-                m.clear();
-                a2::RECEPTIVE
-            }
+        self.clear();
+        let n = match self.net {
+            Net::A1(_) => a1::RECEPTIVE,
+            _ => a2::RECEPTIVE,
         };
         let (zero, mut sink) = ([0.0; MAX_BLOCK], [0.0; MAX_BLOCK]);
         for _ in 0..n.div_ceil(MAX_BLOCK) {
