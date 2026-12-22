@@ -432,7 +432,13 @@ pub fn run(args: &[String], stop: &AtomicBool) -> Result<(), String> {
             let [all, wall, cpu]: [u32; 3] = [0, 1, 2].map(|i| amp.device.cut[i].load(Relaxed));
             eprintln!("cut {xruns}: {all} us between blocks, {wall} us in the engine, {cpu} us of processor");
         }
+        let retune = amp.retune();
         drop(amp);
+        if let Some(r) = retune {
+            if let Some(m) = r.find() {
+                lock(&app.amp).retuned(&r, m);
+            }
+        }
         // systemd starts us again: better a short gap than silence.
         let now = device.beat.load(Relaxed);
         if now != beat {

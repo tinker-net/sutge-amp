@@ -332,3 +332,9 @@ fuerte (−3 dBFS), y se coloca MASTER para igualar la sonoridad (0,12, con filt
 al oído) sin que el fuerte pase de 0,9. Con 89 amplis y dos IR: sin él, 33 dB entre el más
 fuerte y el más flojo; con él, el 8 % queda por debajo del objetivo para no saturar
 (el peor, 8 dB). Posiciones habituales, de 3,4 a 8. Es una estimación, sin oído de nadie.
+
+Hay dos valores, sin el pedal del interruptor y con él (22-12-2026). Antes había uno solo,
+el del pedal puesto, y al quitarlo un limpio caía 14,5 dB de media (hasta 26). Con 21
+pedales: el pedal suena 3 dB más fuerte como mucho y ningún pico pasa de 0,9. El cambio va
+con el fundido del pedal y antes del eco y la reverb. Al mover GAIN, el EQ, los efectos o
+los niveles se busca otra vez medio segundo después, sin parar el sonido.

@@ -99,6 +99,8 @@ preset! {
     input: f64 = 1.0,
     // SUTGE sets `output` whenever the sound changes.
     master_auto: Option<bool> = None,
+    // What it found, without the pedal under the foot and with it.
+    masters: Option<[f64; 2]> = None,
     output: f64 = 0.15,
     bass: f64 = 0.0,
     mid: f64 = 0.0,
@@ -232,6 +234,9 @@ impl Preset {
             .iter()
             .any(|f| f.to_lowercase().ends_with(".nam"));
         self.master_auto.get_or_insert(!captures);
+        if self.master_auto != Some(true) {
+            self.masters = None;
+        }
         if self.level_match != Some(true) {
             self.unmatched();
         }
@@ -298,6 +303,9 @@ impl Preset {
         ] {
             within(name, v, low, high)?;
             within(name, v.fract(), 0.0, 0.0)?;
+        }
+        for m in self.masters.iter().flatten() {
+            within("masters", *m, 0.001, 1.0)?;
         }
         if !["series", "parallel"].contains(&self.routing.as_str()) {
             return Err("Invalid amplifier routing".into());
@@ -493,6 +501,35 @@ impl Preset {
         }
     }
 
+    /// Take the MASTER that was found, for the pedal as it is now.
+    pub fn set_masters(&mut self, m: [f64; 2]) {
+        self.masters = Some(m);
+        self.output = m[self.stomp().1 as usize];
+    }
+    /// All that changes how loud it is, except MASTER and the pedal under the
+    /// foot. The gate and the echoes are left out: they do not count.
+    pub fn loudness(&self) -> String {
+        let trims: Vec<_> = self.stages().iter().map(|s| s.trims).collect();
+        format!(
+            "{}{trims:?}{:?}{:?}",
+            self.structure(),
+            self.peq,
+            [
+                self.input,
+                self.bass,
+                self.mid,
+                self.treble,
+                self.comp,
+                self.comp_post,
+                self.chorus,
+                self.chorus_rate,
+                self.chorus_depth,
+                self.amp_balance,
+                self.ir_mix,
+            ]
+        )
+    }
+
     /// The knobs, as the audio side reads them.
     pub fn knobs(&self) -> Knobs {
         let q = &self.peq;
@@ -508,9 +545,11 @@ impl Preset {
             *t = s.trims.map(|db| 10f32.powf(db / 20.0));
         }
         let f = |v: f64| v as f32;
+        let [off, on] = self.masters.unwrap_or([self.output; 2]);
         Knobs {
             input: f(self.input),
-            output: f(self.output),
+            output: f(on),
+            lift: if off == on { 1.0 } else { f(off / on) },
             tone: [f(self.bass), f(self.mid), f(self.treble)],
             peq,
             gate: f(self.gate),
@@ -543,6 +582,8 @@ pub const MAX_STAGES: usize = 18;
 pub struct Knobs {
     pub input: f32,
     pub output: f32,
+    /// How much more it gives while the pedal under the foot is off.
+    pub lift: f32,
     pub tone: [f32; 3],
     pub peq: eq::Settings,
     pub gate: f32,

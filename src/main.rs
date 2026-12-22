@@ -221,11 +221,11 @@ fn render_preset(preset: &Path, library: &Path, x: &[f32]) -> Result<Vec<f32>, S
     let v = serde_json::from_slice(&text).map_err(|e| e.to_string())?;
     let p = Preset::parse(&v)?;
     let (mut rig, _dial) = Rig::build(&p, &|f| Ok(library.join(f)))?;
-    let [loudness, peak] = rig.test_chord();
     eprintln!(
-        "load {:.1} %  chord {loudness:.4} {peak:.3}  master {:.3}",
+        "load {:.1} %  without and with pedal: chord {:.4?}  master {:.4?}",
         100.0 * rig.load,
-        rig.even_master().unwrap_or(0.0)
+        rig.test_chord(),
+        rig.even_master().unwrap_or_default()
     );
     rt::flush_denormals();
     let mut y = Vec::with_capacity(2 * x.len());

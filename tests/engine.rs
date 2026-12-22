@@ -385,6 +385,11 @@ fn the_switch_is_silent() {
     let p = Preset::parse(&p).unwrap();
     let (thump, click) = press(&p, &|f| Ok(folder().join(f)));
     assert!(thump < 1e-4 && click < 6e-4, "{thump} {click}");
+    // Also when MASTER moves with it.
+    let mut p = p;
+    p.masters = Some([0.8, 0.2]);
+    let (thump, click) = press(&p, &|f| Ok(folder().join(f)));
+    assert!(thump < 1e-4 && click < 6e-4, "with MASTER: {thump} {click}");
 }
 
 /// SUTGE_LIBRARY=DIR cargo test real_pedals -- --ignored --nocapture
@@ -470,8 +475,9 @@ fn captures_get_the_level_they_were_made_with() {
 fn an_automatic_master_evens_volume_and_leaves_room() {
     let made = |v: Value| {
         let mut r = rig(v);
-        let m = r.even_master().unwrap();
-        let [loud, peak] = r.test_chord().map(|v| v * m);
+        let [m, with] = r.even_master().unwrap();
+        assert_eq!(m, with);
+        let [loud, peak] = r.test_chord()[0].map(|v| v * m);
         (m, loud, peak)
     };
     let quiet = made(json!({"second": "amp.nam", "ir": "cab.wav"}));
@@ -484,6 +490,17 @@ fn an_automatic_master_evens_volume_and_leaves_room() {
     for (m, loud, peak) in [quiet, loud] {
         assert!(peak < 0.91 && loud < 0.121, "{m} {loud} {peak}");
         assert!(peak > 0.89 || loud > 0.119 || m == 1.0, "{m} {loud} {peak}");
+    }
+    // A loud pedal stands out by 3 dB at most, and never reaches the limit.
+    for level in [-24.0, 0.0, 24.0] {
+        let v = json!({"model": "pedal.nam", "second": "amp.nam", "ir": "cab.wav",
+            "nam1_out_db": level});
+        let mut r = rig(v);
+        let m = r.even_master().unwrap();
+        let [off, on] = r.test_chord();
+        let more = on[0] * m[1] / (off[0] * m[0]);
+        assert!(more < 1.42 && on[1] * m[1] < 0.91, "{level}: {more} {m:?} {on:?}");
+        assert!((off[0] * m[0] - quiet.1).abs() < 1e-3, "{level}: {off:?} {m:?}");
     }
     assert!(rig(json!({"second": "amp.nam", "nam2_out_db": 0.0}))
         .even_master()

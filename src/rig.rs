@@ -22,6 +22,8 @@ use std::time::Duration;
 /// most that a hard one may reach.
 const EVEN: f32 = 0.12;
 const HARDEST: f32 = 0.9;
+/// How much louder a pedal may leave it, 3 dB.
+const BOOST: f32 = 1.413;
 /// How long a sound hears the guitar before it is heard: the memory of an A1.
 pub const WARM: usize = 8192;
 /// Crossfade between sounds, 20 ms.
@@ -95,6 +97,7 @@ struct Voice {
     stages: Vec<Stage>,
     amps: usize,
     pressed: f32,
+    lift: Glide,
     balance: Glide,
     cabs: [Option<Cabinet>; 2],
     ir_mix: Glide,
@@ -141,6 +144,7 @@ impl Voice {
         let ramp = |i: usize, to: f32| balance + (to - balance) * (i + 1) as f32 / n as f32;
         let to = balance + (k.balance - balance) * (n as f32 / 480.0).min(1.0);
         let mut amp = 0;
+        let was = self.pressed;
         for (s, trims) in self.stages.iter_mut().zip(k.trims) {
             let trims = [trims[0] * s.level[0], trims[1] * s.level[1]];
             s.run(trims, x, wet, peaks);
@@ -220,7 +224,7 @@ impl Voice {
         }
 
         // Tone, for each side.
-        for (i, side) in [left, right].into_iter().take(self.tone.len()).enumerate() {
+        for (i, side) in [&mut *left, &mut *right].into_iter().take(self.tone.len()).enumerate() {
             let (tone, peq, comp_post) = &mut self.tone[i];
             tone.run(k.tone, side);
             peq.run(&k.peq, side);
@@ -230,12 +234,23 @@ impl Voice {
                 self.modulation[i].run(k.chorus, k.chorus_rate, k.chorus_depth, side);
             }
         }
+        // The volume that goes with the pedal moves with it, and before the
+        // echoes: those already sounding stay as they are.
+        if self.lift.0 != 1.0 || k.lift != 1.0 {
+            for i in 0..n {
+                let off = 1.0 - (was + (self.pressed - was) * (i + 1) as f32 / n as f32);
+                let g = 1.0 + (self.lift.to(k.lift) - 1.0) * off * off;
+                left[i] *= g;
+                right[i] *= g;
+            }
+        }
     }
     /// Go to these knobs at once. For a sound that is not being heard.
     fn jump(&mut self, k: &Knobs) {
         self.input = Glide(k.input);
         self.balance = Glide(k.balance);
         self.pressed = k.stomp as u8 as f32;
+        self.lift = Glide(k.lift);
         for (s, trims) in self.stages.iter_mut().zip(k.trims) {
             s.gain = [0, 1].map(|i| Glide(trims[i] * s.level[i]));
         }
@@ -396,6 +411,7 @@ impl Rig {
                 amps: stages.iter().filter(|s| s.amp).count(),
                 stages,
                 pressed: knobs.stomp as u8 as f32,
+                lift: Glide(knobs.lift),
                 balance: Glide(knobs.balance),
                 cabs: [cabinet(a)?, cabinet(b)?],
                 ir_mix: Glide(knobs.ir_mix),
@@ -441,27 +457,34 @@ impl Rig {
     }
 
     /// The MASTER that makes this sound as loud as any other: the loudness of a
-    /// chord played at ease, unless a hard one would then reach the limit.
+    /// chord played at ease, unless a hard one would then reach the limit. One
+    /// without the pedal under the foot, and one with it.
     /// Takes about 0.1 s. Only for a sound that is not being heard.
-    pub fn even_master(&mut self) -> Option<f32> {
-        let [loudness, peak] = self.test_chord();
-        let master = (EVEN / loudness).min(HARDEST / peak);
-        (master.is_finite() && peak > 1e-6).then_some(master.clamp(0.01, 1.0))
+    pub fn even_master(&mut self) -> Option<[f32; 2]> {
+        let [off, on] = self.test_chord();
+        let reach = |[loud, peak]: [f32; 2], aim: f32| (aim / loud).min(HARDEST / peak);
+        let a = reach(off, EVEN).clamp(0.001, 1.0);
+        // A pedal that is louder stands out, but only a little.
+        let more = (on[0] / off[0]).clamp(1.0, BOOST);
+        let b = reach(on, a * off[0] * more).clamp(0.001, 1.0);
+        let good = |v: f32, peak: f32| v.is_finite() && peak > 1e-6;
+        (good(a, off[1]) && good(b, on[1])).then_some([a, b])
     }
-    /// Loudness of the easy chord and peak of the hard one, before MASTER. With
-    /// a pedal, the highest of on and off.
-    pub fn test_chord(&mut self) -> [f32; 2] {
+    /// Loudness of the easy chord and peak of the hard one, before MASTER:
+    /// without the pedal under the foot, and with it.
+    pub fn test_chord(&mut self) -> [[f32; 2]; 2] {
         const NOTES: [f32; 5] = [82.4, 110.0, 146.8, 196.0, 246.9];
         const PART: usize = 256 * MAX_BLOCK;
         // Roughly how an ear weighs a sound: less bass, more treble.
         let mut ear = [0.0; crate::dsp::eq::PARAMS];
         (ear[0], ear[1], ear[15], ear[16], ear[17]) = (1.0, 80.0, 1500.0, 4.0, 0.7);
         let mut k = self.knobs;
-        k.gate = -81.0;
-        let mut worst = [0f32; 2];
+        (k.gate, k.lift) = (-81.0, 1.0);
+        let mut found = [[0f32; 2]; 2];
         let pedal = self.voice.stages.iter().any(|s| s.stomp);
         for stomp in [k.stomp, !k.stomp].into_iter().take(1 + pedal as usize) {
             k.stomp = stomp;
+            let worst = &mut found[stomp as usize];
             for (hard, level) in [(false, 0.3), (true, 0.7)] {
                 self.voice.jump(&k);
                 let mut seed = 7u32;
@@ -505,13 +528,17 @@ impl Rig {
                 self.rest();
             }
         }
+        if !pedal {
+            found = [found[k.stomp as usize]; 2];
+        }
         self.voice.jump(&self.knobs);
-        worst
+        found
     }
-    /// Set the MASTER of a sound that is not being heard.
-    pub fn set_master(&mut self, v: f32) {
-        self.knobs.output = v;
-        self.space.output = Glide(v);
+    /// Set the knobs of a sound that is not being heard.
+    pub fn set_knobs(&mut self, k: Knobs) {
+        self.knobs = k;
+        self.voice.jump(&k);
+        self.space.output = Glide(k.output);
     }
 
     /// Time taken by a typical fast block, as a part of its duration.

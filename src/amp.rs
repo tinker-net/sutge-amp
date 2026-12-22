@@ -54,6 +54,25 @@ struct Unsaved {
     since: Option<Instant>,
 }
 
+/// Knobs still for this long: time to find MASTER again.
+const STILL: Duration = Duration::from_millis(500);
+fn rounded(m: [f32; 2]) -> [f64; 2] {
+    m.map(|v| (v as f64 * 1e6).round() / 1e6)
+}
+/// A sound whose MASTER has to be found again.
+pub struct Retune {
+    slot: usize,
+    preset: Preset,
+    files: BTreeMap<String, PathBuf>,
+}
+impl Retune {
+    pub fn find(&self) -> Option<[f64; 2]> {
+        let file = |f: &str| self.files.get(f).cloned().ok_or("no file".to_string());
+        let (mut rig, _) = Rig::build(&self.preset, &file).ok()?;
+        rig.even_master().map(rounded)
+    }
+}
+
 pub struct Amp {
     pub data: PathBuf,
     pub library: Library,
@@ -74,6 +93,8 @@ pub struct Amp {
     loaded: Option<(String, Arc<Dial<Knobs>>)>,
     button_revision: u64,
     instance: String,
+    /// When the knobs of each sound last turned, until its MASTER is found.
+    turned: [Option<Instant>; SLOTS],
     unsaved: Unsaved,
     signal: Value,
     signal_at: Instant,
@@ -94,8 +115,13 @@ fn slot(v: &Value) -> Result<usize, String> {
 fn string<'a>(v: &'a Value, key: &str) -> Result<&'a str, String> {
     v[key].as_str().ok_or_else(|| format!("Missing {key}"))
 }
+/// An automatic MASTER does not count: nobody is editing it.
 fn revision(p: &Preset) -> String {
     let mut h = DefaultHasher::new();
+    let mut p = p.clone();
+    if p.master_auto == Some(true) {
+        (p.output, p.masters) = (0.0, None);
+    }
     json!(p).to_string().hash(&mut h);
     format!("{:016x}", h.finish())
 }
@@ -199,6 +225,7 @@ impl Amp {
             loaded: None,
             button_revision: 0,
             instance: format!("{:x}{:x}", since.as_nanos(), std::process::id()),
+            turned: [None; SLOTS],
             unsaved: Default::default(),
             signal: Value::Null,
             signal_at: Instant::now(),
@@ -294,30 +321,67 @@ impl Amp {
         }
         self.unsaved.since = Some(Instant::now());
     }
-    /// With an automatic MASTER, sets it when the sound is another one. Turning
-    /// the other knobs or pressing the pedal does not move it.
+    /// With an automatic MASTER, finds it when the sound is another one. When
+    /// only knobs have turned it is found again a moment later: see `retune`.
     fn even(&mut self, i: usize, mut p: Preset) -> Result<Preset, String> {
         if p.master_auto != Some(true) || !p.sounds() {
+            p.masters = None;
             return Ok(p);
         }
         let old = &self.presets[i];
         let same = old.master_auto == p.master_auto && old.structure() == p.structure();
-        if same {
-            p.output = old.output;
+        if let Some(m) = old.masters.filter(|_| same) {
+            if old.loudness() != p.loudness() {
+                self.turned[i] = Some(Instant::now());
+            }
+            p.set_masters(m);
             return Ok(p);
         }
         let library = &self.library;
         let (mut rig, dial) = Rig::build(&p, &|name| library.file(name))?;
-        if let Some(v) = rig.even_master() {
-            p.output = (v as f64 * 1e6).round() / 1e6;
-            rig.set_master(v);
+        if let Some(m) = rig.even_master() {
+            p.set_masters(rounded(m));
+            rig.set_knobs(p.knobs());
         }
+        self.turned[i] = None;
         if self.on() {
             dial.set(p.knobs());
             self.controls.change(rig);
             self.loaded = Some((p.structure(), dial));
         }
         Ok(p)
+    }
+    /// A sound whose knobs have turned and are now still, to find its MASTER
+    /// again. That takes a while: do it without holding the amplifier.
+    pub fn retune(&mut self) -> Option<Retune> {
+        let still = |t: &Option<Instant>| t.is_some_and(|t| t.elapsed() > STILL);
+        let slot = self.turned.iter().position(still)?;
+        self.turned[slot] = None;
+        let preset = self.presets[slot].clone();
+        let files = preset.files().into_iter();
+        let files = files.filter_map(|f| self.library.file(&f).ok().map(|path| (f, path)));
+        Some(Retune {
+            slot,
+            files: files.collect(),
+            preset,
+        })
+    }
+    /// Use what was found, unless the sound is no longer that one.
+    pub fn retuned(&mut self, r: &Retune, m: [f64; 2]) {
+        let mut p = self.presets[r.slot].clone();
+        if p.masters.is_none() || p.loudness() != r.preset.loudness() || p.masters == Some(m) {
+            return;
+        }
+        p.set_masters(m);
+        if let Some((s, dial)) = &self.loaded {
+            if r.slot == self.last && *s == p.structure() {
+                dial.set(p.knobs());
+            }
+        }
+        self.presets[r.slot] = p;
+        self.unsaved.presets = true;
+        self.unsaved.since = Some(Instant::now());
+        self.button_revision += 1;
     }
     /// Change a sound and make it the one in use. If it cannot be loaded
     /// nothing changes: neither what is heard nor what is saved.
@@ -339,8 +403,9 @@ impl Amp {
         Ok(())
     }
     fn start(&mut self) -> Result<(), String> {
-        let p = self.presets[self.last].clone();
+        let p = self.even(self.last, self.presets[self.last].clone())?;
         self.play(&p)?;
+        self.remember(self.last, p);
         self.end_tuner();
         if self.on() {
             Ok(())
@@ -385,7 +450,12 @@ impl Amp {
         match name {
             // Back to a sound as it was, MASTER included.
             "edit" if v["exact"] == true => {
-                self.set(slot(&v["slot"])?, Preset::parse(&v["preset"])?)?
+                let (i, p) = (slot(&v["slot"])?, Preset::parse(&v["preset"])?);
+                if p.master_auto == Some(true) && p.masters.is_none() {
+                    self.edit(i, p)?
+                } else {
+                    self.set(i, p)?
+                }
             }
             "edit" | "save" => self.edit(slot(&v["slot"])?, Preset::parse(&v["preset"])?)?,
             "apply" => {
