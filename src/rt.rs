@@ -31,3 +31,14 @@ pub fn realtime(priority: i32) -> bool {
         libc::sched_setscheduler(0, libc::SCHED_FIFO, &p) == 0
     }
 }
+
+/// Processor time spent by this thread: other programs do not add to it.
+pub fn thread_time() -> std::time::Duration {
+    let mut t = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: valid output pointer. This clock always exists on Linux.
+    unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut t) };
+    std::time::Duration::new(t.tv_sec as u64, t.tv_nsec as u32)
+}

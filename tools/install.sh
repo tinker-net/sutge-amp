@@ -29,10 +29,11 @@ if [[ $old != 0 ]]; then sudo systemctl disable --now sutge.service; fi
 sudo systemctl enable sutge-amp.service
 sudo systemctl restart sutge-amp.service
 
-for _ in {1..40}; do
-  if s=$(curl -s --noproxy '*' --max-time 2 http://127.0.0.1/api/status) && [[ $s == *'"running":true'* ]]; then
+# It answers and has real-time priority. It stays silent until you turn it on.
+for _ in {1..60}; do
+  if s=$(curl -s --noproxy '*' --max-time 2 http://127.0.0.1/api/status) && [[ $s == *'"telemetry"'* ]]; then
     [[ $s == *'"realtime":true'* ]] || echo "Aviso: sin prioridad de tiempo real"
-    echo "Listo: http://$(hostname).local"
+    echo "Listo, en silencio hasta que lo enciendas: http://$(hostname).local"
     exit 0
   fi
   sleep .25

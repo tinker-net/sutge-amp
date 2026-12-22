@@ -2,24 +2,23 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
-use sutge_amp::serve;
 use sutge_amp::{
     ir::Cabinet,
     nam::{Capture, Size},
     pcm::Duplex,
+    preset::Preset,
+    rig::Rig,
     rt, wav, MAX_BLOCK, RATE,
 };
 
-const USAGE: &str =
-    "sutge serve  [--port N] [--data DIR] [--library DIR] [--block N] [--periods N] [--mute]
+const USAGE: &str = "sutge serve  [--port N] [--data DIR] [--adopt DIR] [--device NAME] [--mute]
              the amplifier, with its web page and the Pisound button
 sutge info   FILE.nam...
 sutge render IN.f32 OUT.f32 STAGES   mono float32 at 48 kHz, no level change
+sutge render IN.f32 OUT.f32 --preset FILE --library DIR   a whole preset
 sutge parity IN.f32 LIST             compare with reference outputs (see tools/)
 sutge bench  STAGES
 sutge level  [--seconds N]           input meter, both channels, output muted
-sutge live   STAGES [--seconds N] [--device D] [--periods N] [--out-db N]
-             output stays muted unless --out-db is given
 STAGES: [--nam FILE | --lite FILE]... [--ir FILE] [--block 16|32|64]";
 
 static STOP: AtomicBool = AtomicBool::new(false);
@@ -41,10 +40,10 @@ struct Args {
     nams: Vec<(PathBuf, Size)>,
     ir: Option<PathBuf>,
     block: usize,
-    periods: usize,
     seconds: f64,
     device: String,
-    out_db: Option<f32>,
+    preset: Option<PathBuf>,
+    library: PathBuf,
 }
 
 fn parse(args: &[String]) -> Result<Args, String> {
@@ -53,10 +52,10 @@ fn parse(args: &[String]) -> Result<Args, String> {
         nams: vec![],
         ir: None,
         block: 64,
-        periods: 3,
         seconds: 10.0,
         device: "hw:CARD=pisound,DEV=0".into(),
-        out_db: None,
+        preset: None,
+        library: PathBuf::new(),
     };
     let mut it = args.iter();
     while let Some(k) = it.next() {
@@ -71,18 +70,15 @@ fn parse(args: &[String]) -> Result<Args, String> {
             "--lite" => a.nams.push((v.into(), Size::Lite)),
             "--ir" => a.ir = Some(v.into()),
             "--block" => a.block = v.parse().map_err(|_| bad())?,
-            "--periods" => a.periods = v.parse().map_err(|_| bad())?,
             "--seconds" => a.seconds = v.parse().map_err(|_| bad())?,
             "--device" => a.device = v.clone(),
-            "--out-db" => a.out_db = Some(v.parse().map_err(|_| bad())?),
+            "--preset" => a.preset = Some(v.into()),
+            "--library" => a.library = v.into(),
             _ => return Err(format!("unknown option {k}")),
         }
     }
-    if ![16, 32, 64].contains(&a.block) || !(2..=8).contains(&a.periods) {
-        return Err("block must be 16, 32 or 64, and periods 2 to 8".into());
-    }
-    if a.out_db.is_some_and(|v| !v.is_finite() || v > 0.0) {
-        return Err("--out-db must be 0 or less".into());
+    if ![16, 32, 64].contains(&a.block) {
+        return Err("block must be 16, 32 or 64".into());
     }
     Ok(a)
 }
@@ -218,80 +214,28 @@ fn parity(a: &Args) -> Result<(), String> {
     Ok(())
 }
 
-fn live(a: &Args) -> Result<(), String> {
-    let mut chain = Chain::new(a)?;
-    let gain = a.out_db.map_or(0.0, |db| 10f32.powf(db / 20.0));
-    catch_signals();
-    let blocks = (a.seconds * RATE as f64 / a.block as f64) as usize;
-    let mut times = Times(Vec::with_capacity(blocks));
-    let mut pcm = Duplex::open(&a.device, a.block, a.periods).map_err(|e| e.0)?;
-    println!(
-        "memory locked: {}, real-time: {}",
-        rt::lock_memory(),
-        rt::realtime(70)
-    );
+/// A whole preset, with its effects, through the same code that plays live.
+fn render_preset(preset: &Path, library: &Path, x: &[f32]) -> Result<Vec<f32>, String> {
+    let text = std::fs::read(preset).map_err(|e| format!("{}: {e}", preset.display()))?;
+    let v = serde_json::from_slice(&text).map_err(|e| e.to_string())?;
+    let p = Preset::parse(&v)?;
+    let (mut rig, _dial) = Rig::build(&p, &|f| Ok(library.join(f)))?;
+    eprintln!("load {:.1} %", 100.0 * rig.load);
     rt::flush_denormals();
-    let mut io = vec![0i32; a.block * 2];
-    let mut x = vec![0.0f32; a.block];
-    let (mut xruns, mut in_peak, mut out_peak, mut least) = (0u32, 0f32, 0f32, i64::MAX);
-    // The converter needs a moment after each start: until then the input is
-    // replaced by silence, or an overdrive would turn its transient into a pop.
-    let settle = (RATE as usize / 5).div_ceil(a.block);
-    let (mut since_start, mut failed_starts, mut restart_ms) = (0usize, 0u32, 0f64);
-    let begin = Instant::now();
-    pcm.start().map_err(|e| e.0)?;
-    while begin.elapsed().as_secs_f64() < a.seconds {
-        if STOP.load(Ordering::Relaxed) {
-            break;
+    let mut y = Vec::with_capacity(2 * x.len());
+    let (mut l, mut r) = ([0.0; MAX_BLOCK], [0.0; MAX_BLOCK]);
+    for x in x.chunks_exact(MAX_BLOCK) {
+        if !rig.voice(x, [&mut l, &mut r]) || !rig.space(false, [&mut l, &mut r]) {
+            return Err("invalid audio".into());
         }
-        let mut ok = pcm.read(&mut io).map_err(|e| e.0)?;
-        if ok {
-            let t = Instant::now();
-            for (x, s) in x.iter_mut().zip(io.chunks_exact(2)) {
-                *x = if since_start < settle {
-                    0.0
-                } else {
-                    s[0] as f32 / 2_147_483_648.0
-                };
-                in_peak = in_peak.max(x.abs());
+        for (l, r) in l.iter().zip(&r) {
+            y.push(*l);
+            if p.stereo == 1.0 {
+                y.push(*r);
             }
-            chain.process(&mut x);
-            for (x, s) in x.iter().zip(io.chunks_exact_mut(2)) {
-                out_peak = out_peak.max(x.abs());
-                // Saturating cast: NaN becomes silence, overload clips.
-                s.fill((x * gain * 2_147_483_648.0) as i32);
-            }
-            times.0.push(t.elapsed().as_secs_f64() * 1e6);
-            least = least.min(pcm.playback_delay().unwrap_or(i64::MAX));
-            ok = pcm.write(&mut io).map_err(|e| e.0)?;
-        }
-        since_start += 1;
-        if !ok {
-            xruns += 1;
-            failed_starts = if since_start < settle {
-                failed_starts + 1
-            } else {
-                0
-            };
-            if failed_starts == 10 {
-                return Err(format!(
-                    "{} x {} frames cannot be sustained: 10 starts failed in a row; use a larger buffer",
-                    a.block, a.periods
-                ));
-            }
-            let t = Instant::now();
-            pcm.start().map_err(|e| e.0)?;
-            restart_ms = restart_ms.max(t.elapsed().as_secs_f64() * 1e3);
-            since_start = 0;
         }
     }
-    let db = |v: f32| 20.0 * v.max(1e-9).log10();
-    println!("{}", times.report(a.block));
-    println!(
-        "xruns {xruns} (slowest restart {restart_ms:.1} ms), least playback margin {least} frames, input peak {:.1} dBFS, chain peak {:.1} dBFS",
-        db(in_peak), db(out_peak)
-    );
-    Ok(())
+    Ok(y)
 }
 
 /// Input meter. The first second is skipped: the converter is still settling.
@@ -348,7 +292,7 @@ fn run() -> Result<(), String> {
     let (command, rest) = args.split_first().ok_or(USAGE)?;
     if command == "serve" {
         catch_signals();
-        return serve::run(rest, &STOP);
+        return sutge_amp::serve::run(rest, &STOP);
     }
     let a = parse(rest)?;
     if command != "live" {
@@ -373,14 +317,17 @@ fn run() -> Result<(), String> {
             };
             let mut x = read_f32(Path::new(input))?;
             x.resize(x.len().next_multiple_of(a.block), 0.0);
-            let mut chain = Chain::new(&a)?;
-            x.chunks_exact_mut(a.block).for_each(|b| chain.process(b));
+            if let Some(p) = &a.preset {
+                x = render_preset(p, &a.library, &x)?;
+            } else {
+                let mut chain = Chain::new(&a)?;
+                x.chunks_exact_mut(a.block).for_each(|b| chain.process(b));
+            }
             let b: Vec<u8> = x.iter().flat_map(|v| v.to_le_bytes()).collect();
             std::fs::write(output, b).map_err(|e| format!("{output}: {e}"))
         }
         "parity" => parity(&a),
         "bench" => bench(&a),
-        "live" => live(&a),
         "level" => level(&a),
         _ => Err(USAGE.into()),
     }

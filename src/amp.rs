@@ -1,331 +1,742 @@
-//! The amplifier as its controls see it: sounds, library and settings.
-use crate::chain::{Controls, Engine, Rig, RigControls};
-use crate::device::Device;
-use crate::store::{Sound, State, MAX_SOUNDS};
-use crate::{ir::Cabinet, nam::Capture, nam::Size, wav};
+//! The amplifier as its controls see it: four sounds, a library and an engine.
+use crate::device::{Config, Device, BLOCKS};
+use crate::dial::Dial;
+use crate::dsp::metronome;
+use crate::engine::{Controls, Engine};
+use crate::library::{is, renamed, Library};
+use crate::preset::{Knobs, Preset};
+use crate::{assets, disk, rig::Rig};
 use serde_json::{json, Value};
-use std::path::{Component, Path, PathBuf};
+use std::collections::{BTreeMap, BTreeSet};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::Arc;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-pub struct Library(PathBuf);
-impl Library {
-    pub fn new(root: PathBuf) -> Self {
-        Self(root)
-    }
-    /// Only files inside the library, however the name is written.
-    fn find(&self, name: &str) -> Result<PathBuf, String> {
-        let wrong = || format!("no está en la biblioteca: {name}");
-        if !Path::new(name)
-            .components()
-            .all(|c| matches!(c, Component::Normal(_)))
-        {
-            return Err(wrong());
-        }
-        let root = self
-            .0
-            .canonicalize()
-            .map_err(|_| "no se encuentra la biblioteca".to_string())?;
-        let path = root.join(name).canonicalize().map_err(|_| wrong())?;
-        if path.starts_with(&root) && path.is_file() {
-            Ok(path)
-        } else {
-            Err(wrong())
-        }
-    }
-    /// Captures and IRs, as sorted paths inside the library.
-    pub fn list(&self) -> Value {
-        fn walk(dir: &Path, root: &Path, depth: u32, nam: &mut Vec<String>, wav: &mut Vec<String>) {
-            for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-                let (path, kind) = (e.path(), e.file_type());
-                if kind.as_ref().is_ok_and(|k| k.is_dir()) && depth < 12 {
-                    walk(&path, root, depth + 1, nam, wav);
-                } else if kind.is_ok_and(|k| k.is_file()) {
-                    let ext = path
-                        .extension()
-                        .and_then(|e| e.to_str())
-                        .unwrap_or("")
-                        .to_lowercase();
-                    let list = match ext.as_str() {
-                        "nam" => &mut *nam,
-                        "wav" => &mut *wav,
-                        _ => continue,
-                    };
-                    list.extend(
-                        path.strip_prefix(root)
-                            .ok()
-                            .and_then(Path::to_str)
-                            .map(String::from),
-                    );
-                }
-            }
-        }
-        let (mut nam, mut wav) = (vec![], vec![]);
-        walk(&self.0, &self.0, 0, &mut nam, &mut wav);
-        nam.sort();
-        wav.sort();
-        json!({"nam": nam, "ir": wav})
-    }
+pub const SLOTS: usize = 4;
+pub const MAX_PICTURE: usize = 2 << 20;
+/// Drawings that the page makes by itself, without a picture.
+const DRAWN: &[&str] = &[
+    "blackface",
+    "silverface",
+    "tweed",
+    "vox",
+    "orange",
+    "plexi",
+    "matchless",
+    "dumble",
+    "hiewatt",
+    "boutique",
+    "generic",
+    "mesa",
+    "gibson",
+    "pedal",
+    "rat",
+    "ts808",
+    "centaur",
+    "bluesbreaker",
+    "tonebender",
+    "bigmuff",
+    "ramshead",
+    "kingsleypage",
+    "twinbender",
+    "octavio",
+    "morningglory",
+    "distortionplus",
+];
+
+/// What has to be written to disk after a quiet second.
+#[derive(Default)]
+struct Unsaved {
+    presets: bool,
+    settings: bool,
+    since: Option<Instant>,
 }
 
 pub struct Amp {
-    pub state: State,
+    pub data: PathBuf,
+    pub library: Library,
     pub controls: Arc<Controls>,
-    pub library: Arc<Library>,
-    pub device: Option<Arc<Device>>,
-    rig: Arc<RigControls>,
-    block: usize,
-    /// Raised by every change, so that the saver knows.
-    pub revision: u64,
-    /// Why the sound in use is not the one that was asked for.
-    pub warning: String,
+    pub device: Arc<Device>,
+    presets: Vec<Preset>,
+    config: Config,
+    /// Slot in use, or the one that will sound when the audio is turned on.
+    last: usize,
+    favorites: BTreeSet<String>,
+    appearance: BTreeMap<String, String>,
+    metronome: metronome::Settings,
+    /// While tuning: whether to go back to playing afterwards.
+    tuner: Option<bool>,
+    /// Structure of the rig in the engine, and its knobs.
+    loaded: Option<(String, Arc<Dial<Knobs>>)>,
+    button_revision: u64,
+    instance: String,
+    unsaved: Unsaved,
+    signal: Value,
+    signal_at: Instant,
+    cpu: (u64, u64, Option<f64>),
 }
 
-fn build(
-    library: &Library,
-    s: &Sound,
-    block: usize,
-) -> Result<(Box<Rig>, Arc<RigControls>), String> {
-    let short = |e: String| e.rsplit('/').next().unwrap_or("").to_string();
-    let nam = |name: &str| -> Result<Option<Capture>, String> {
-        if name.is_empty() {
-            return Ok(None);
-        }
-        Capture::load(&library.find(name)?, Size::Full)
-            .map(Some)
-            .map_err(short)
-    };
-    let cab = if s.ir.is_empty() {
-        None
+fn slot_name(i: usize) -> String {
+    (i + 1).to_string()
+}
+fn slot(v: &Value) -> Result<usize, String> {
+    let n: usize = v.as_str().and_then(|s| s.parse().ok()).unwrap_or(0);
+    if (1..=SLOTS).contains(&n) {
+        Ok(n - 1)
     } else {
-        Some(
-            wav::load_ir(&library.find(&s.ir)?)
-                .and_then(|ir| Cabinet::new(&ir, block))
-                .map_err(short)?,
-        )
-    };
-    let c = Arc::new(RigControls::default());
-    apply(&c, s);
-    Ok((
-        Box::new(Rig::new(nam(&s.pedal)?, nam(&s.amp)?, cab, c.clone())),
-        c,
-    ))
+        Err("Invalid preset".into())
+    }
+}
+fn string<'a>(v: &'a Value, key: &str) -> Result<&'a str, String> {
+    v[key].as_str().ok_or_else(|| format!("Missing {key}"))
+}
+fn revision(p: &Preset) -> String {
+    let mut h = DefaultHasher::new();
+    json!(p).to_string().hash(&mut h);
+    format!("{:016x}", h.finish())
+}
+fn picture_name(key: &str) -> bool {
+    let ok = |b: u8| b.is_ascii_lowercase() || b.is_ascii_digit();
+    !key.is_empty()
+        && key.len() <= 80
+        && key != "auto"
+        && ok(key.as_bytes()[0])
+        && key.bytes().all(|b| ok(b) || b == b'-' || b == b'_')
 }
 
-fn apply(c: &RigControls, s: &Sound) {
-    c.pedal_on.store(s.pedal_on, Relaxed);
-    c.input_db.set(s.input_db);
-    c.pedal_db.set(s.pedal_db);
-    c.level_db.set(s.level_db);
+/// Memory of the amplifier, as it was saved.
+struct Memory {
+    presets: Vec<Preset>,
+    last: usize,
+    block: usize,
+    periods: usize,
+    favorites: BTreeSet<String>,
+    appearance: BTreeMap<String, String>,
+}
+impl Memory {
+    fn load(data: &Path) -> Self {
+        // One bad sound must not take the other three with it.
+        let presets = disk::load(&data.join("presets.json"), |v| {
+            v.as_object()?;
+            Some(
+                (0..SLOTS)
+                    .map(|i| Preset::parse(&v[slot_name(i)]).unwrap_or_default())
+                    .collect(),
+            )
+        });
+        let s = disk::load(&data.join("settings.json"), |v| {
+            v.as_object().map(|_| v.clone())
+        })
+        .unwrap_or(Value::Null);
+        let size = |key: &str| s[key].as_u64().unwrap_or(0) as usize;
+        let or = |v: usize, good: bool, other: usize| if good { v } else { other };
+        Self {
+            presets: presets.unwrap_or_else(|| vec![Preset::default(); SLOTS]),
+            last: slot(&s["last"]).unwrap_or(0),
+            block: or(size("buffer"), BLOCKS.contains(&size("buffer")), 64),
+            periods: or(size("periods"), (2..=4).contains(&size("periods")), 3),
+            favorites: disk::load(&data.join("favorites.json"), |v| {
+                serde_json::from_value(v.clone()).ok()
+            })
+            .unwrap_or_default(),
+            appearance: disk::load(&data.join("appearance.json"), |v| {
+                serde_json::from_value(v.clone()).ok()
+            })
+            .unwrap_or_default(),
+        }
+    }
+}
+
+/// An engine without any sound loaded, and what it takes to start it.
+pub fn silent_engine() -> Result<(Engine, Arc<Controls>), String> {
+    let none = |_: &str| Err("no file".to_string());
+    let (rig, _) = Rig::build(&Preset::default(), &none)?;
+    Ok(Engine::new(rig))
+}
+/// The buffer kept in the memory at `data`.
+pub fn saved_buffer(data: &Path) -> (usize, usize) {
+    let m = Memory::load(data);
+    (m.block, m.periods)
 }
 
 impl Amp {
-    /// Always gives an amplifier. If the last sound cannot be loaded another
-    /// one is used, and if none can, it stays silent and says why.
-    pub fn new(mut state: State, library: Library, block: usize) -> (Self, Engine) {
-        let mut warning = String::new();
-        let order = (0..state.sounds.len()).map(|i| (state.current + i) % state.sounds.len());
-        let mut found = None;
-        for i in order {
-            match build(&library, &state.sounds[i], block) {
-                Ok(rig) => {
-                    found = Some((i, rig));
-                    break;
-                }
-                Err(e) if warning.is_empty() => warning = e,
-                Err(_) => {}
+    pub fn new(data: PathBuf, controls: Arc<Controls>, device: Arc<Device>) -> Self {
+        let m = Memory::load(&data);
+        let mut config = device
+            .config
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
+        (config.block, config.periods) = (m.block, m.periods);
+        let since = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default();
+        Self {
+            library: Library::new(data.join("library")),
+            data,
+            controls,
+            device,
+            presets: m.presets,
+            config,
+            last: m.last,
+            favorites: m.favorites,
+            appearance: m.appearance,
+            metronome: Default::default(),
+            tuner: None,
+            loaded: None,
+            button_revision: 0,
+            instance: format!("{:x}{:x}", since.as_nanos(), std::process::id()),
+            unsaved: Default::default(),
+            signal: Value::Null,
+            signal_at: Instant::now(),
+            cpu: (0, 0, None),
+        }
+    }
+    /// Read the memory again, after a backup has replaced it.
+    pub fn reload(&mut self) {
+        let (controls, device) = (self.controls.clone(), self.device.clone());
+        *self = Self::new(std::mem::take(&mut self.data), controls, device);
+        *self.device.config.lock().unwrap_or_else(|e| e.into_inner()) = self.config.clone();
+    }
+
+    // ---- Audio on and off ----
+
+    pub fn on(&self) -> bool {
+        self.device.on.load(Relaxed)
+    }
+    fn active(&self) -> Option<usize> {
+        (self.on() && self.tuner.is_none()).then_some(self.last)
+    }
+    fn wait(&self, limit: Duration, done: impl Fn() -> bool) -> bool {
+        let until = Instant::now() + limit;
+        while !done() {
+            if Instant::now() > until {
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        true
+    }
+    pub fn error(&self) -> String {
+        let e = self.device.error.lock();
+        e.unwrap_or_else(|e| e.into_inner()).clone()
+    }
+    fn open(&self) -> Result<(), String> {
+        let d = &self.device;
+        d.on.store(true, Relaxed);
+        self.wait(Duration::from_secs(4), || {
+            d.running.load(Relaxed) || !self.error().is_empty()
+        });
+        if d.running.load(Relaxed) {
+            return Ok(());
+        }
+        let e = self.error();
+        d.on.store(false, Relaxed);
+        Err(if e.is_empty() {
+            "The sound card did not start".into()
+        } else {
+            e
+        })
+    }
+    fn close(&self) {
+        self.device.on.store(false, Relaxed);
+        self.wait(Duration::from_secs(2), || {
+            !self.device.running.load(Relaxed)
+        });
+    }
+    pub fn stop(&mut self) {
+        self.metronome.on = false;
+        self.controls.metronome.set(self.metronome);
+        self.close();
+        self.end_tuner();
+    }
+    fn end_tuner(&mut self) {
+        self.tuner = None;
+        self.controls.tuner.store(false, Relaxed);
+    }
+
+    /// Give the engine this sound. When only knobs differ nothing is loaded.
+    fn play(&mut self, p: &Preset) -> Result<(), String> {
+        let structure = p.structure();
+        if let Some((s, dial)) = &self.loaded {
+            if *s == structure {
+                dial.set(p.knobs());
+                return Ok(());
             }
         }
-        let silent = found.is_none();
-        let (rig, rig_controls) = match found {
-            Some((i, rig)) => {
-                state.current = i;
-                rig
-            }
-            None => {
-                let c = Arc::new(RigControls::default());
-                (Box::new(Rig::new(None, None, None, c.clone())), c)
-            }
-        };
-        let (engine, controls) = Engine::new(rig, state.volume_db);
-        controls.mute.store(silent, Relaxed);
-        let amp = Self {
-            state,
-            controls,
-            library: Arc::new(library),
-            device: None,
-            rig: rig_controls,
-            block,
-            revision: 0,
-            warning,
-        };
-        amp.apply_globals();
-        (amp, engine)
-    }
-
-    fn apply_globals(&self) {
-        self.controls.volume_db.set(self.state.volume_db);
-        self.controls.gate_db.set(self.state.gate_db);
-        self.controls.gate_on.store(self.state.gate_on, Relaxed);
-    }
-    fn play(&mut self, (rig, controls): (Box<Rig>, Arc<RigControls>)) {
+        let library = &self.library;
+        let (rig, dial) = Rig::build(p, &|name| library.file(name))?;
         self.controls.change(rig);
-        self.controls.mute.store(false, Relaxed);
-        self.rig = controls;
-        self.warning.clear();
-        self.revision += 1;
-    }
-    fn position(&self, v: &Value) -> Result<usize, String> {
-        let id = v["id"].as_u64();
-        let found = self.state.sounds.iter().position(|s| Some(s.id) == id);
-        found.ok_or_else(|| "ese sonido ya no existe".into())
-    }
-
-    pub fn select(&mut self, position: usize) -> Result<(), String> {
-        let rig = build(&self.library, &self.state.sounds[position], self.block)?;
-        self.state.current = position;
-        self.play(rig);
+        self.loaded = Some((structure, dial));
         Ok(())
     }
-    /// The next sound that can be loaded, going round.
-    pub fn advance(&mut self) -> Result<(), String> {
-        let n = self.state.sounds.len();
-        let mut error = None;
-        for i in 1..=n {
-            match self.select((self.state.current + i) % n) {
-                Ok(()) => return Ok(()),
-                Err(e) => error = error.or(Some(e)),
+    fn remember(&mut self, i: usize, p: Preset) {
+        if self.presets[i] != p {
+            self.presets[i] = p;
+            self.unsaved.presets = true;
+        }
+        if self.last != i {
+            self.last = i;
+            self.unsaved.settings = true;
+        }
+        self.unsaved.since = Some(Instant::now());
+    }
+    /// Change a sound and make it the one in use. If it cannot be loaded
+    /// nothing changes: neither what is heard nor what is saved.
+    fn edit(&mut self, i: usize, p: Preset) -> Result<(), String> {
+        let known = self.presets[i].files();
+        for f in p.files() {
+            if !known.contains(&f) {
+                self.library.file(&f)?;
             }
         }
-        Err(error.unwrap_or_default())
+        if self.on() {
+            self.play(&p)?;
+        }
+        self.remember(i, p);
+        Ok(())
     }
-    pub fn stomp(&mut self) {
-        let s = &mut self.state.sounds[self.state.current];
-        s.pedal_on = !s.pedal_on;
-        apply(&self.rig, s);
-        self.revision += 1;
+    fn start(&mut self) -> Result<(), String> {
+        let p = self.presets[self.last].clone();
+        self.play(&p)?;
+        self.end_tuner();
+        if self.on() {
+            Ok(())
+        } else {
+            self.open()
+        }
     }
 
-    /// Requests from the web page.
+    // ---- The button ----
+
+    pub fn button(&mut self, action: &str) -> Result<(), String> {
+        match action {
+            "stomp" => {
+                let mut p = self.presets[self.last].clone();
+                let (model, on) = p.stomp();
+                if model.is_empty() {
+                    return Err("Select a capture for the assigned Stomp pedal first".into());
+                }
+                p.set_stomp(!on);
+                self.edit(self.last, p)?;
+            }
+            "next" => {
+                let i = (self.last + 1) % SLOTS;
+                self.edit(i, self.presets[i].clone())?;
+            }
+            _ if self.on() => self.stop(),
+            _ => self.start()?,
+        }
+        self.button_revision += 1;
+        Ok(())
+    }
+
+    // ---- The page ----
+
+    /// Whether the page was looking at the current version of the sound.
+    pub fn is_current(&self, v: &Value) -> Result<bool, String> {
+        let i = slot(&v["slot"])?;
+        Ok(v["revision"] == revision(&self.presets[i]).as_str())
+    }
+
     pub fn command(&mut self, name: &str, v: &Value) -> Result<(), String> {
         match name {
-            "select" => return self.select(self.position(v)?),
-            "next" => return self.advance(),
-            "stomp" => self.stomp(),
-            "global" => {
-                self.state.merge_globals(v);
-                self.apply_globals();
+            "edit" | "save" => self.edit(slot(&v["slot"])?, Preset::parse(&v["preset"])?)?,
+            "apply" => {
+                self.edit(slot(&v["slot"])?, Preset::parse(&v["preset"])?)?;
+                self.start()?;
             }
-            "sound" => {
-                let i = self.position(v)?;
-                let old = &self.state.sounds[i];
-                let mut new = old.clone();
-                new.merge(v);
-                let files = |s: &Sound| (s.amp.clone(), s.pedal.clone(), s.ir.clone());
-                if files(&new) != files(old) {
-                    // Load before accepting: a bad file changes nothing.
-                    let rig = build(&self.library, &new, self.block)?;
-                    if i == self.state.current {
-                        self.play(rig);
+            "controls" => {
+                let i = slot(&v["slot"])?;
+                if self.active() != Some(i) {
+                    return Err("Select the running preset first".into());
+                }
+                let mut now = json!(self.presets[i]);
+                let changes = v["controls"].as_object().ok_or("Missing controls")?;
+                for (k, v) in changes {
+                    now[k] = v.clone();
+                }
+                self.edit(i, Preset::parse(&now)?)?;
+            }
+            "stop" => self.stop(),
+            "tuner" => match self.tuner {
+                Some(true) => self.end_tuner(),
+                Some(false) => self.stop(),
+                None => {
+                    let playing = self.on();
+                    self.tuner = Some(playing);
+                    self.controls.tuner.store(true, Relaxed);
+                    if !playing {
+                        if let Err(e) = self.open() {
+                            self.end_tuner();
+                            return Err(e);
+                        }
                     }
-                } else if i == self.state.current {
-                    apply(&self.rig, &new);
                 }
-                self.state.sounds[i] = new;
+            },
+            "metronome" => {
+                let old = self.metronome;
+                let get = |key: &str, old: u32, low: u64, high: u64| match &v[key] {
+                    Value::Null => Ok(old),
+                    v => v
+                        .as_u64()
+                        .filter(|n| (low..=high).contains(n))
+                        .map(|n| n as u32)
+                        .ok_or(format!("Invalid {key}")),
+                };
+                let new = metronome::Settings {
+                    on: v["enabled"].as_bool().unwrap_or(old.on),
+                    bpm: get("bpm", old.bpm, 30, 300)?,
+                    beats: get("beats", old.beats, 1, 12)?,
+                    volume: (v["volume"].as_f64().unwrap_or(old.volume as f64) as f32)
+                        .clamp(0.0, 0.5),
+                };
+                if new.on && self.active().is_none() {
+                    return Err("Turn Audio ON to hear the metronome".into());
+                }
+                self.metronome = new;
+                self.controls.metronome.set(new);
             }
-            "add" => {
-                if self.state.sounds.len() >= MAX_SOUNDS {
-                    return Err(format!("no caben más de {MAX_SOUNDS} sonidos"));
+            "settings" => {
+                let n = |k: &str| v[k].as_u64().unwrap_or(0) as usize;
+                let (block, periods) = (n("buffer"), n("periods"));
+                if !BLOCKS.contains(&block) || !(2..=4).contains(&periods) {
+                    return Err("Invalid audio settings".into());
                 }
-                let mut s = self.state.sounds[self.position(v)?].clone();
-                s.id = self.state.sounds.iter().map(|s| s.id).max().unwrap_or(0) + 1;
-                s.name = format!("{} (copia)", s.name.chars().take(50).collect::<String>());
-                self.state.sounds.push(s);
-                return self.select(self.state.sounds.len() - 1);
+                let old = self.config.clone();
+                let new = Config {
+                    block,
+                    periods,
+                    ..old.clone()
+                };
+                let on = self.on();
+                if on {
+                    self.close();
+                }
+                let put = |c: &Config| {
+                    let place = self.device.config.lock();
+                    *place.unwrap_or_else(|e| e.into_inner()) = c.clone()
+                };
+                put(&new);
+                if on {
+                    if let Err(e) = self.open() {
+                        put(&old);
+                        let _ = self.open();
+                        return Err(e);
+                    }
+                }
+                self.config = new;
+                self.unsaved.settings = true;
+                self.unsaved.since = Some(Instant::now());
+            }
+            "favorite" => {
+                let path = string(v, "path")?;
+                if v["enabled"].as_bool().ok_or("Invalid favorite")? {
+                    self.library.file(path)?;
+                    self.favorites.insert(path.into());
+                } else {
+                    self.favorites.remove(path);
+                }
+                self.save_file("favorites.json", json!(self.favorites))?;
+            }
+            "appearance" => {
+                let values = v["values"].as_object().ok_or("Invalid appearance map")?;
+                let merge = v["merge"] == true;
+                let mut new = self.appearance.clone();
+                for (name, key) in values {
+                    let key = key.as_str().unwrap_or("");
+                    if key != "auto" && !DRAWN.contains(&key) && self.picture(key).is_none() {
+                        return Err("Unknown artwork".into());
+                    }
+                    let there = is(name, "nam") && self.library.file(name).is_ok();
+                    if !there && !merge {
+                        return Err("Capture not found".into());
+                    }
+                    if there && !(merge && new.contains_key(name)) {
+                        new.insert(name.clone(), key.into());
+                    }
+                }
+                self.save_file("appearance.json", json!(new))?;
+                self.appearance = new;
+            }
+            "folder" => self.library.create_folder(string(v, "path")?)?,
+            "rename" => {
+                let (old, kind) = (string(v, "path")?, string(v, "kind")?);
+                let new = self.library.rename(old, string(v, "name")?, kind)?;
+                self.follow(old, &new)?;
             }
             "move" => {
-                let i = self.position(v)?;
-                let to = if v["up"] == true {
-                    i.checked_sub(1)
-                } else {
-                    Some(i + 1)
-                };
-                let Some(to) = to.filter(|&t| t < self.state.sounds.len()) else {
-                    return Ok(());
-                };
-                self.state.sounds.swap(i, to);
-                if self.state.current == i {
-                    self.state.current = to;
-                } else if self.state.current == to {
-                    self.state.current = i;
-                }
+                let (old, kind) = (string(v, "path")?, string(v, "kind")?);
+                let new = self.library.shift(old, string(v, "destination")?, kind)?;
+                self.follow(old, &new)?;
             }
             "delete" => {
-                let i = self.position(v)?;
-                if self.state.sounds.len() == 1 {
-                    return Err("tiene que quedar al menos un sonido".into());
+                let (path, kind) = (string(v, "path")?, string(v, "kind")?);
+                let inside = |f: &str| renamed(f, path, "").is_some();
+                let used: Vec<String> = (0..SLOTS)
+                    .filter(|&i| self.presets[i].files().iter().any(|f| inside(f)))
+                    .map(slot_name)
+                    .collect();
+                if !used.is_empty() {
+                    return Err(format!(
+                        "Used by preset(s) {}. Change those presets before removing this item.",
+                        used.join(", ")
+                    ));
                 }
-                if i == self.state.current {
-                    self.advance()?;
-                    if i == self.state.current {
-                        return Err("los demás sonidos no se pueden cargar".into());
-                    }
-                }
-                self.state.sounds.remove(i);
-                if self.state.current > i {
-                    self.state.current -= 1;
-                }
+                self.library.delete(path, kind)?;
+                self.favorites.retain(|f| !inside(f));
+                self.appearance.retain(|f, _| !inside(f));
+                self.save_file("favorites.json", json!(self.favorites))?;
+                self.save_file("appearance.json", json!(self.appearance))?;
             }
-            _ => return Err("orden desconocida".into()),
+            _ => return Err("Not found".into()),
         }
-        self.revision += 1;
         Ok(())
     }
-
-    pub fn status(&self) -> Value {
-        let db = |v: f32| (20.0 * v.max(1e-5).log10()).round();
-        let mut v = self.state.json();
-        let (input, output) = self.controls.peaks();
-        v["in_db"] = db(input).into();
-        v["out_db"] = db(output).into();
-        v["rounded"] = self.controls.rounded.load(Relaxed).into();
-        v["faults"] = self.controls.faults.load(Relaxed).into();
-        v["gate_open"] = self.controls.gate_open.load(Relaxed).into();
-        v["warning"] = self.warning.clone().into();
-        if let Some(d) = &self.device {
-            v["on"] = d.on.load(Relaxed).into();
-            v["running"] = d.running.load(Relaxed).into();
-            v["realtime"] = d.realtime.load(Relaxed).into();
-            v["xruns"] = d.xruns.load(Relaxed).into();
-            v["slowest_us"] = d.slowest_us.swap(0, Relaxed).into();
-            v["buffer"] = json!([self.block, d.periods.load(Relaxed)]);
-            v["error"] = d
-                .error
-                .lock()
-                .unwrap_or_else(|e| e.into_inner())
-                .clone()
-                .into();
+    /// Files moved: every mention of them moves too. What sounds goes on.
+    fn follow(&mut self, old: &str, new: &str) -> Result<(), String> {
+        let to = |f: &String| renamed(f, old, new).unwrap_or_else(|| f.clone());
+        let before = self.presets[self.last].structure();
+        for p in &mut self.presets {
+            p.files_mut().for_each(|f| *f = to(f));
         }
-        v
+        if let Some((s, _)) = self.loaded.as_mut().filter(|(s, _)| *s == before) {
+            *s = self.presets[self.last].structure();
+        }
+        self.favorites = self.favorites.iter().map(to).collect();
+        self.appearance = std::mem::take(&mut self.appearance)
+            .into_iter()
+            .map(|(f, k)| (to(&f), k))
+            .collect();
+        self.unsaved.presets = true;
+        self.save_now()?;
+        self.save_file("favorites.json", json!(self.favorites))?;
+        self.save_file("appearance.json", json!(self.appearance))
     }
 
-    /// What the scripts of the Pisound button expect. They were written for the
-    /// previous SUTGE and work with both.
-    pub fn button_status(&self) -> Value {
-        let running = self.device.as_ref().is_some_and(|d| d.on.load(Relaxed));
-        let now = (self.state.current + 1).to_string();
-        let presets: serde_json::Map<_, _> = self
-            .state
-            .sounds
+    // ---- Pictures ----
+
+    pub fn picture(&self, key: &str) -> Option<Vec<u8>> {
+        if !picture_name(key) {
+            return None;
+        }
+        let own = self.data.join("amp-art").join(format!("{key}.webp"));
+        if own.is_file() {
+            return std::fs::read(own).ok();
+        }
+        let found = assets::ARTWORK.iter().find(|(k, _)| *k == key);
+        found.map(|(_, b)| b.to_vec())
+    }
+    pub fn add_picture(&mut self, key: &str, b: &[u8]) -> Result<(), String> {
+        let webp = b.len() > 20
+            && b.len() <= MAX_PICTURE
+            && b.starts_with(b"RIFF")
+            && &b[8..15] == b"WEBPVP8";
+        if !webp || !picture_name(key) {
+            return Err("Expected a valid WebP picture".into());
+        }
+        let dir = self.data.join("amp-art");
+        let new = dir.join(format!("{key}.part"));
+        std::fs::create_dir_all(&dir)
+            .and_then(|_| std::fs::write(&new, b))
+            .and_then(|_| std::fs::rename(&new, dir.join(format!("{key}.webp"))))
+            .map_err(|e| e.to_string())
+    }
+    /// Names with a version, so that browsers know when to load them again.
+    pub fn pictures(&self) -> BTreeMap<String, String> {
+        let built = assets::ARTWORK
             .iter()
-            .zip(1..)
-            .map(|(s, i)| {
-                (
-                    i.to_string(),
-                    json!({"nam1_enabled": s.pedal_on, "stomp_target": "nam1", "pedals": []}),
-                )
-            })
+            .map(|(k, b)| (k.to_string(), format!("builtin-{}", b.len())));
+        let mut all: BTreeMap<_, _> = built.collect();
+        let own = std::fs::read_dir(self.data.join("amp-art"));
+        for e in own.into_iter().flatten().flatten() {
+            let name = e.file_name().into_string().unwrap_or_default();
+            let time = e.metadata().and_then(|m| m.modified()).ok();
+            let time = time.and_then(|t| t.duration_since(UNIX_EPOCH).ok());
+            if let (Some(k), Some(t)) = (name.strip_suffix(".webp"), time) {
+                if picture_name(k) {
+                    all.insert(k.into(), format!("local-{}", t.as_nanos()));
+                }
+            }
+        }
+        all
+    }
+
+    // ---- Memory ----
+
+    fn save_file(&self, name: &str, v: Value) -> Result<(), String> {
+        disk::save(&self.data.join(name), &v).map_err(|e| format!("{name}: {e}"))
+    }
+    /// Write what is pending. The files are small: it takes milliseconds.
+    pub fn save_now(&mut self) -> Result<(), String> {
+        let all = |p: &Vec<Preset>| -> serde_json::Map<String, Value> {
+            p.iter()
+                .enumerate()
+                .map(|(i, p)| (slot_name(i), json!(p)))
+                .collect()
+        };
+        if self.unsaved.presets {
+            self.save_file("presets.json", all(&self.presets).into())?;
+            self.unsaved.presets = false;
+        }
+        if self.unsaved.settings {
+            let c = &self.config;
+            let v = json!({"buffer": c.block, "periods": c.periods, "last": slot_name(self.last)});
+            self.save_file("settings.json", v)?;
+            self.unsaved.settings = false;
+        }
+        self.unsaved.since = None;
+        Ok(())
+    }
+    /// Housekeeping, several times a second.
+    pub fn tick(&mut self) {
+        self.controls.collect();
+        // Wait for a quiet second, so that a moving knob is saved once.
+        if self
+            .unsaved
+            .since
+            .is_some_and(|t| t.elapsed() > Duration::from_secs(1))
+        {
+            if let Err(e) = self.save_now() {
+                eprintln!("{e}");
+                self.unsaved.since = Some(Instant::now() + Duration::from_secs(10));
+            }
+        }
+        if self.signal_at.elapsed() > Duration::from_secs(5) {
+            self.signal_at = Instant::now();
+            let m = &self.controls.meters;
+            let [into, out, ir, before] = m.inside();
+            self.signal = if self.device.running.load(Relaxed) {
+                json!({"nam_input_peak": into, "nam_output_peak": out, "ir_output_peak": ir,
+                    "preclamp_peak": before, "adc_clip_total": m.input_clips.load(Relaxed),
+                    "dac_clip_total": m.output_clips.load(Relaxed)})
+            } else {
+                Value::Null
+            };
+            self.measure_cpu();
+        }
+    }
+    fn measure_cpu(&mut self) {
+        let text = std::fs::read_to_string("/proc/stat").unwrap_or_default();
+        let v: Vec<u64> = text
+            .lines()
+            .next()
+            .unwrap_or("")
+            .split(' ')
+            .filter_map(|v| v.parse().ok())
+            .take(8)
             .collect();
-        json!({"running": running, "active": running.then_some(&now), "settings": {"last": now}, "presets": presets})
+        if v.len() == 8 {
+            let (total, idle) = (v.iter().sum::<u64>(), v[3] + v[4]);
+            let (dt, di) = (total - self.cpu.0.min(total), idle - self.cpu.1.min(idle));
+            let used = 100.0 * dt.saturating_sub(di) as f64 / dt.max(1) as f64;
+            self.cpu = (total, idle, Some((used * 10.0).round() / 10.0));
+        }
+    }
+
+    // ---- What the page shows ----
+
+    pub fn button_status(&self) -> Value {
+        let slots = |f: &dyn Fn(&Preset) -> Value| -> Value {
+            let m: serde_json::Map<_, _> = self
+                .presets
+                .iter()
+                .enumerate()
+                .map(|(i, p)| (slot_name(i), f(p)))
+                .collect();
+            m.into()
+        };
+        json!({
+            "revisions": slots(&|p| revision(p).into()),
+            "presets": slots(&|p| json!(p)),
+            "active": self.active().map(slot_name),
+            "settings": {"buffer": self.config.block, "periods": self.config.periods,
+                "last": slot_name(self.last)},
+            "running": self.on(),
+            "button_revision": self.button_revision,
+        })
+    }
+    fn telemetry(&self) -> Value {
+        let d = &self.device;
+        let on = d.running.load(Relaxed);
+        let ms = |frames: usize| frames as f64 / 48.0;
+        let temp = std::fs::read_to_string("/sys/class/thermal/thermal_zone0/temp")
+            .ok()
+            .and_then(|t| t.trim().parse::<f64>().ok())
+            .map(|t| (t / 100.0).round() / 10.0);
+        let wait = |i: usize| {
+            let f = d.waiting[i].load(Relaxed);
+            (on && f >= 0).then_some(ms(f.max(0) as usize))
+        };
+        let xruns = d.xruns.load(Relaxed);
+        // The buffer grows by itself when the one asked for is not enough.
+        let periods = d.periods.load(Relaxed) as usize;
+        let c = &self.config;
+        json!({
+            "cpu": self.cpu.2, "temp": temp, "buffer": c.block, "periods": periods,
+            "period_ms": ms(c.block), "buffer_ms": ms(c.block * periods),
+            "capture_delay_ms": wait(0), "playback_delay_ms": wait(1),
+            "dsp": on.then(|| json!({"mean_us": d.mean_us.load(Relaxed),
+                "max_us": d.slowest_us.load(Relaxed), "deadline_us": 1000.0 * ms(c.block),
+                "late": d.late.load(Relaxed)})),
+            "xruns": on.then_some(xruns), "xruns_total": xruns,
+            "realtime": d.realtime.load(Relaxed),
+            "faults": self.controls.meters.faults.load(Relaxed),
+        })
+    }
+    fn tuner_reading(&self) -> Value {
+        let r = self.tuner.and(self.controls.meters.pitch());
+        let (hz, sure) = r.unwrap_or_default();
+        json!({"valid": r.is_some(), "hz": hz, "confidence": sure})
+    }
+    pub fn status(&mut self) -> Value {
+        let mut v = self.button_status();
+        let mut logs = vec![];
+        let e = self.error();
+        if !e.is_empty() {
+            logs.push(e);
+        }
+        if self.on() {
+            let d = &self.device;
+            logs.push(format!(
+                "Audio: {} us mean, {} us slowest, real-time {}",
+                d.mean_us.load(Relaxed),
+                d.slowest_us.load(Relaxed),
+                d.realtime.load(Relaxed)
+            ));
+        }
+        let index = self.library.index();
+        v["files"] = json!(index.files);
+        v["folders"] = json!(index.folders);
+        v["instance"] = self.instance.as_str().into();
+        v["telemetry"] = self.telemetry();
+        v["cloud_enabled"] = true.into();
+        v["poweroff_enabled"] = true.into();
+        v["favorites"] = json!(self.favorites);
+        v["amp_art"] = json!(self.pictures());
+        v["appearance"] = json!(self.appearance);
+        v["logs"] = json!(logs);
+        v["tuner"] = self.tuner_reading();
+        let m = &self.metronome;
+        v["metronome"] =
+            json!({"enabled": m.on, "bpm": m.bpm, "beats": m.beats, "volume": m.volume});
+        v["signal"] = json!({"diagnostics": self.signal});
+        v
+    }
+    /// Meters, many times a second. `seen` is what the page already knows.
+    pub fn levels(&self, seen: (&str, &str)) -> Value {
+        let on = self.device.running.load(Relaxed);
+        let m = &self.controls.meters;
+        let (input, output) = if on { m.levels() } else { (0.0, 0.0) };
+        let mut v = json!({
+            "valid": on, "input": input, "output": output, "pitch": self.tuner_reading(),
+            "metro_beat": if on { m.beat() } else { 0 }, "instance": self.instance,
+        });
+        if seen != (self.instance.as_str(), &self.button_revision.to_string()) {
+            v["button"] = self.button_status();
+        }
+        v
     }
 }

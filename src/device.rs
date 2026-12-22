@@ -1,11 +1,14 @@
 //! The audio thread: keeps the Pisound running whatever happens around it.
-use crate::{chain::Engine, pcm::Duplex, rt, MAX_BLOCK, RATE};
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
+use crate::{engine::Engine, pcm::Duplex, rt, MAX_BLOCK, RATE};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::thread::{sleep, JoinHandle};
 use std::time::{Duration, Instant};
 
-#[derive(Clone)]
+/// Periods that the card can work in, in frames.
+pub const BLOCKS: [usize; 5] = [32, 64, 128, 256, 512];
+
+#[derive(Clone, PartialEq)]
 pub struct Config {
     pub name: String,
     pub block: usize,
@@ -19,10 +22,17 @@ pub struct Device {
     pub running: AtomicBool,
     pub realtime: AtomicBool,
     pub xruns: AtomicU32,
-    /// Slowest block since last read, in microseconds.
+    /// Mean and slowest block of the last five seconds, in microseconds, and
+    /// blocks that took longer than their own duration.
+    pub mean_us: AtomicU32,
     pub slowest_us: AtomicU32,
+    pub late: AtomicU32,
+    /// Frames waiting in each direction, or -1.
+    pub waiting: [AtomicI32; 2],
     /// Advances while the thread is alive, sounding or not.
     pub beat: AtomicU32,
+    /// What was asked for. The buffer in use may be larger: see `periods`.
+    pub config: Mutex<Config>,
     pub periods: AtomicU32,
     /// Why there is no sound. Only touched while there is none.
     pub error: Mutex<String>,
@@ -38,19 +48,23 @@ pub fn spawn(
         running: AtomicBool::new(false),
         realtime: AtomicBool::new(false),
         xruns: AtomicU32::new(0),
+        mean_us: AtomicU32::new(0),
         slowest_us: AtomicU32::new(0),
+        late: AtomicU32::new(0),
+        waiting: [AtomicI32::new(-1), AtomicI32::new(-1)],
         beat: AtomicU32::new(0),
         periods: AtomicU32::new(config.periods as u32),
+        config: Mutex::new(config),
         error: Mutex::new(String::new()),
     });
     let shared = device.clone();
     let handle = std::thread::Builder::new()
         .name("audio".into())
-        .spawn(move || run(engine, config, &shared))?;
+        .spawn(move || run(engine, &shared))?;
     Ok((device, handle))
 }
 
-fn run(mut engine: Engine, mut config: Config, d: &Device) {
+fn run(mut engine: Engine, d: &Device) {
     d.realtime.store(rt::realtime(70), Relaxed);
     rt::flush_denormals();
     let report = |text: String| {
@@ -62,6 +76,8 @@ fn run(mut engine: Engine, mut config: Config, d: &Device) {
             *e = text;
         }
     };
+    let asked = || d.config.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let (mut from, mut config) = (asked(), asked());
     loop {
         d.beat.fetch_add(1, Relaxed);
         if !d.on.load(Relaxed) {
@@ -69,13 +85,17 @@ fn run(mut engine: Engine, mut config: Config, d: &Device) {
             sleep(Duration::from_millis(50));
             continue;
         }
+        let now = asked();
+        if now != from {
+            (from, config) = (now.clone(), now);
+        }
+        d.periods.store(config.periods as u32, Relaxed);
         engine.restart();
         match Duplex::open(&config.name, config.block, config.periods) {
             Ok(mut pcm) => match stream(&mut engine, &mut pcm, config.block, d, &report) {
                 Ok(()) => {}
                 Err(End::Overrun) if config.periods < 8 => {
                     config.periods += 1;
-                    d.periods.store(config.periods as u32, Relaxed);
                     eprintln!("audio: buffer raised to {} periods", config.periods);
                 }
                 Err(End::Overrun) => report("the largest buffer is not enough".into()),
@@ -84,6 +104,7 @@ fn run(mut engine: Engine, mut config: Config, d: &Device) {
             Err(e) => report(e.0),
         }
         d.running.store(false, Relaxed);
+        d.waiting.iter().for_each(|w| w.store(-1, Relaxed));
         if d.on.load(Relaxed) {
             sleep(Duration::from_millis(500));
         }
@@ -114,34 +135,61 @@ fn stream(
     let settle = (RATE as usize / 5).div_ceil(block);
     let fade = (RATE as usize / 50).div_ceil(block);
     let (mut since_start, mut failed, mut closing) = (0usize, 0u32, 0usize);
-    let (mut io, mut x) = ([0i32; MAX_BLOCK * 2], [0.0f32; MAX_BLOCK]);
-    let (io, x) = (&mut io[..block * 2], &mut x[..block]);
+    let mut io = vec![0i32; block * 2];
+    let (mut x, mut l, mut r) = ([0.0f32; MAX_BLOCK], [0.0; MAX_BLOCK], [0.0; MAX_BLOCK]);
+    let deadline = 1e6 * block as f32 / RATE as f32;
+    let (mut blocks, mut total, mut slowest, mut late) = (0usize, 0f32, 0f32, 0);
+    let window = (5 * RATE as usize).div_ceil(block);
     pcm.start()?;
     loop {
-        let mut ok = pcm.read(io)?;
+        let mut ok = pcm.read(&mut io)?;
         if ok {
             let t = Instant::now();
-            for (x, s) in x.iter_mut().zip(io.chunks_exact(2)) {
-                *x = if since_start < settle {
-                    0.0
-                } else {
-                    s[0] as f32 / 2_147_483_648.0
-                };
-            }
-            engine.process(x);
-            if closing > 0 || !d.on.load(Relaxed) {
-                // Leave in a short fade, then in silence until it has played.
-                for (i, v) in x.iter_mut().enumerate() {
-                    *v *= (1.0 - (closing * block + i) as f32 / (fade * block) as f32).max(0.0);
+            let leaving = closing > 0 || !d.on.load(Relaxed);
+            for (c, io) in io.chunks_mut(MAX_BLOCK * 2).enumerate() {
+                let n = io.len() / 2;
+                let (x, l, r) = (&mut x[..n], &mut l[..n], &mut r[..n]);
+                for (x, s) in x.iter_mut().zip(io.chunks_exact(2)) {
+                    *x = if since_start < settle {
+                        0.0
+                    } else {
+                        s[0] as f32 / 2_147_483_648.0
+                    };
                 }
-                closing += 1;
+                engine.process(x, [&mut *l, &mut *r]);
+                for (i, s) in io.chunks_exact_mut(2).enumerate() {
+                    // Leave in a short fade, then in silence until it has played.
+                    let gain = if leaving {
+                        let at = closing * block + c * MAX_BLOCK + i;
+                        (1.0 - at as f32 / (fade * block) as f32).max(0.0)
+                    } else {
+                        1.0
+                    };
+                    // Saturating casts: invalid audio becomes silence.
+                    s[0] = (l[i] * gain * 2_147_483_648.0) as i32;
+                    s[1] = (r[i] * gain * 2_147_483_648.0) as i32;
+                }
             }
-            for (x, s) in x.iter().zip(io.chunks_exact_mut(2)) {
-                s.fill((x * 2_147_483_648.0) as i32);
+            closing += leaving as usize;
+            let us = t.elapsed().as_secs_f32() * 1e6;
+            blocks += 1;
+            total += us;
+            slowest = slowest.max(us);
+            late += (us > deadline) as u32;
+            ok = pcm.write(&mut io)?;
+            if blocks == window || (blocks > 1 && blocks * block % (RATE as usize) < block) {
+                let w = pcm.waiting();
+                d.waiting
+                    .iter()
+                    .zip(w)
+                    .for_each(|(a, w)| a.store(w.map_or(-1, |w| w as i32), Relaxed));
             }
-            d.slowest_us
-                .fetch_max(t.elapsed().as_micros() as u32, Relaxed);
-            ok = pcm.write(io)?;
+            if blocks == window {
+                d.mean_us.store((total / blocks as f32) as u32, Relaxed);
+                d.slowest_us.store(slowest as u32, Relaxed);
+                d.late.store(late, Relaxed);
+                (blocks, total, slowest, late) = (0, 0.0, 0.0, 0);
+            }
         }
         d.beat.fetch_add(1, Relaxed);
         if closing > fade + 8 {

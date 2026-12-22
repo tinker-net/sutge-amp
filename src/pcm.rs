@@ -208,11 +208,13 @@ impl Duplex {
     pub fn write(&mut self, buf: &mut [i32]) -> Result<bool, Error> {
         self.transfer(true, buf)
     }
-    /// Frames still to be played.
-    pub fn playback_delay(&self) -> Option<i64> {
-        let mut d: c_long = 0;
-        // SAFETY: valid handle and output pointer.
-        (unsafe { snd_pcm_delay(self.play.0, &mut d) } == 0).then_some(d as i64)
+    /// Frames waiting to be read and to be played.
+    pub fn waiting(&self) -> [Option<i64>; 2] {
+        [self.cap.0, self.play.0].map(|pcm| {
+            let mut d: c_long = 0;
+            // SAFETY: valid handle and output pointer.
+            (unsafe { snd_pcm_delay(pcm, &mut d) } == 0 && d >= 0).then_some(d as i64)
+        })
     }
 }
 impl Drop for Duplex {

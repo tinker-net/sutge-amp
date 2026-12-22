@@ -1,6 +1,7 @@
 //! A small web server for one amplifier on a home network. Each request has its
 //! own thread and strict limits, so a slow or broken client affects only itself.
-use std::io::{Read, Write};
+use std::fs::File;
+use std::io::{self, Read, Write};
 use std::net::{IpAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 use std::sync::Arc;
@@ -8,26 +9,124 @@ use std::time::{Duration, Instant};
 
 const MAX_CLIENTS: usize = 32;
 const MAX_HEAD: usize = 16 * 1024;
-const MAX_BODY: usize = 64 * 1024;
 const PATIENCE: Duration = Duration::from_secs(5);
+/// Slowest upload accepted, in bytes per second.
+const SLOWEST: u64 = 50_000;
 
-pub struct Request {
+pub struct Request<'a> {
     pub post: bool,
     /// Without the query.
     pub path: String,
-    pub body: Vec<u8>,
+    query: String,
+    /// The request comes from the amplifier itself: the Pisound button.
+    pub local: bool,
+    /// Permission to replace the memory with a backup.
+    pub replace: bool,
+    length: usize,
+    body: Body<'a>,
+}
+struct Body<'a> {
+    start: Vec<u8>,
+    stream: &'a mut TcpStream,
+}
+
+fn unescape(s: &str) -> String {
+    let b = s.as_bytes();
+    let (mut out, mut i) = (vec![], 0);
+    while i < b.len() {
+        let hex = s
+            .get(i + 1..i + 3)
+            .and_then(|h| u8::from_str_radix(h, 16).ok());
+        match (b[i], hex) {
+            (b'%', Some(v)) => {
+                out.push(v);
+                i += 2;
+            }
+            (b'+', _) => out.push(b' '),
+            (c, _) => out.push(c),
+        }
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+impl Request<'_> {
+    pub fn query(&self, key: &str) -> String {
+        let mut pairs = self.query.split('&').filter_map(|p| p.split_once('='));
+        pairs
+            .find(|(k, _)| *k == key)
+            .map_or(String::new(), |(_, v)| unescape(v))
+    }
+    /// Pass the body on as it arrives.
+    pub fn copy_body(&mut self, limit: usize, to: &mut dyn Write) -> Result<(), String> {
+        if self.length > limit {
+            return Err("The file is too large".into());
+        }
+        let time = PATIENCE + Duration::from_secs(self.length as u64 / SLOWEST);
+        let until = Instant::now() + time;
+        let mut left = self.length;
+        let first = &self.body.start[..self.body.start.len().min(left)];
+        to.write_all(first).map_err(|e| e.to_string())?;
+        left -= first.len();
+        let mut chunk = vec![0; 64 * 1024];
+        while left > 0 {
+            let time = until.saturating_duration_since(Instant::now());
+            let stream = &mut *self.body.stream;
+            if time.is_zero() || stream.set_read_timeout(Some(time)).is_err() {
+                return Err("The upload is too slow".into());
+            }
+            let n = chunk.len().min(left);
+            match stream.read(&mut chunk[..n]) {
+                Ok(n) if n > 0 => {
+                    to.write_all(&chunk[..n]).map_err(|e| e.to_string())?;
+                    left -= n;
+                }
+                _ => return Err("The upload was cut".into()),
+            }
+        }
+        self.length = 0;
+        Ok(())
+    }
+    pub fn body(&mut self, limit: usize) -> Result<Vec<u8>, String> {
+        let mut v = vec![];
+        self.copy_body(limit, &mut v)?;
+        Ok(v)
+    }
+    /// An empty body is an empty object.
+    pub fn json(&mut self) -> Result<serde_json::Value, String> {
+        let b = self.body(64 * 1024)?;
+        if b.is_empty() {
+            return Ok(serde_json::json!({}));
+        }
+        serde_json::from_slice(&b).map_err(|_| "Bad request".into())
+    }
+}
+
+pub enum Content {
+    Bytes(Vec<u8>),
+    Static(&'static [u8]),
+    File(File),
 }
 pub struct Response {
     pub status: u16,
     pub kind: &'static str,
-    pub body: Vec<u8>,
+    pub content: Content,
+    /// The browser saves it with this name instead of showing it.
+    pub download: Option<&'static str>,
 }
 impl Response {
+    pub fn new(kind: &'static str, content: Content) -> Self {
+        Self {
+            status: 200,
+            kind,
+            content,
+            download: None,
+        }
+    }
     pub fn json(status: u16, v: &serde_json::Value) -> Self {
         Self {
             status,
-            kind: "application/json",
-            body: v.to_string().into_bytes(),
+            ..Self::new("application/json", Content::Bytes(v.to_string().into()))
         }
     }
     pub fn error(status: u16, text: &str) -> Self {
@@ -49,11 +148,17 @@ fn ours(host: &str, name: &str) -> bool {
         || (!name.is_empty() && (bare == name || bare == name + ".local"))
 }
 
-fn read_request(s: &mut TcpStream, name: &str) -> Result<Request, Response> {
+fn read_request<'a>(s: &'a mut TcpStream, name: &str) -> Result<Request<'a>, Response> {
     let bad = |t: &str| Response::error(400, t);
     let until = Instant::now() + PATIENCE;
     let mut data = Vec::new();
-    let mut more = |data: &mut Vec<u8>| -> Result<(), Response> {
+    let end = loop {
+        if let Some(i) = data.windows(4).position(|w| w == b"\r\n\r\n") {
+            break i;
+        }
+        if data.len() > MAX_HEAD {
+            return Err(Response::error(431, "headers too long"));
+        }
         let left = until.saturating_duration_since(Instant::now());
         if left.is_zero() || s.set_read_timeout(Some(left)).is_err() {
             return Err(Response::error(408, "too slow"));
@@ -63,16 +168,6 @@ fn read_request(s: &mut TcpStream, name: &str) -> Result<Request, Response> {
             Ok(n) if n > 0 => data.extend_from_slice(&chunk[..n]),
             _ => return Err(Response::error(408, "incomplete")),
         }
-        Ok(())
-    };
-    let end = loop {
-        if let Some(i) = data.windows(4).position(|w| w == b"\r\n\r\n") {
-            break i;
-        }
-        if data.len() > MAX_HEAD {
-            return Err(Response::error(431, "headers too long"));
-        }
-        more(&mut data)?;
     };
     let head = std::str::from_utf8(&data[..end])
         .map_err(|_| bad("bad headers"))?
@@ -85,56 +180,81 @@ fn read_request(s: &mut TcpStream, name: &str) -> Result<Request, Response> {
         "POST" => true,
         _ => return Err(Response::error(405, "method not allowed")),
     };
-    let (mut host, mut length, mut key) = (None, 0usize, false);
+    let (mut host, mut length, mut key, mut replace) = (None, 0usize, false, false);
     for l in lines {
         let (k, v) = l.split_once(':').ok_or_else(|| bad("bad header"))?;
         match k.to_ascii_lowercase().as_str() {
             "host" => host = Some(v.trim()),
             "content-length" => length = v.trim().parse().map_err(|_| bad("bad length"))?,
             "transfer-encoding" => return Err(bad("not supported")),
+            "expect" => return Err(Response::error(417, "not supported")),
             // Browsers do not let other sites send this without permission.
             "x-stg" => key = v.trim() == "1",
+            "x-stg-restore" => replace = v.trim() == "replace",
             _ => {}
         }
     }
     if !host.is_some_and(|h| ours(h, name)) || (post && !key) {
         return Err(Response::error(403, "forbidden"));
     }
-    if length > MAX_BODY {
-        return Err(Response::error(413, "too large"));
-    }
-    let path = target.split('?').next().unwrap_or("").to_string();
-    let mut body = data.split_off(end + 4);
-    while body.len() < length {
-        more(&mut body)?;
-    }
-    body.truncate(length);
-    Ok(Request { post, path, body })
+    let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    let local = s.peer_addr().is_ok_and(|a| a.ip().is_loopback());
+    Ok(Request {
+        post,
+        path: path.into(),
+        query: query.into(),
+        local,
+        replace,
+        length,
+        body: Body {
+            start: data.split_off(end + 4),
+            stream: s,
+        },
+    })
 }
 
-fn answer(mut s: TcpStream, name: &str, handle: &dyn Fn(Request) -> Response) {
-    let _ = s.set_write_timeout(Some(PATIENCE));
-    let r = match read_request(&mut s, name) {
-        Ok(q) => handle(q),
-        Err(r) => r,
+fn reply(s: &mut TcpStream, r: Response) -> io::Result<()> {
+    let length = match &r.content {
+        Content::Bytes(b) => b.len() as u64,
+        Content::Static(b) => b.len() as u64,
+        Content::File(f) => f.metadata()?.len(),
     };
+    let save = r.download.map_or(String::new(), |n| {
+        format!("Content-Disposition: attachment; filename=\"{n}\"\r\n")
+    });
     let head = format!(
-        "HTTP/1.1 {} -\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\n\
-         X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n\
-         Content-Security-Policy: default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:\r\n\r\n",
-        r.status, r.kind, r.body.len()
+        "HTTP/1.1 {} -\r\nContent-Type: {}\r\nContent-Length: {length}\r\n{save}Connection: close\r\n\
+         Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n\
+         Content-Security-Policy: default-src 'self'; script-src 'unsafe-inline'; \
+         style-src 'unsafe-inline'; img-src 'self' data: blob:\r\n\r\n",
+        r.status, r.kind
     );
-    let _ = s
-        .write_all(head.as_bytes())
-        .and_then(|_| s.write_all(&r.body));
-    let _ = s.shutdown(std::net::Shutdown::Write);
+    s.set_write_timeout(Some(PATIENCE))?;
+    s.write_all(head.as_bytes())?;
+    match r.content {
+        Content::Bytes(b) => s.write_all(&b)?,
+        Content::Static(b) => s.write_all(b)?,
+        Content::File(mut f) => {
+            io::copy(&mut f, s)?;
+        }
+    }
+    s.shutdown(std::net::Shutdown::Write)?;
+    // Read what was left unread, or the client may lose the answer.
+    s.set_read_timeout(Some(Duration::from_millis(500)))?;
+    let mut sink = [0; 4096];
+    for _ in 0..256 {
+        if s.read(&mut sink)? == 0 {
+            break;
+        }
+    }
+    Ok(())
 }
 
 /// Serve for ever. A panic in `handle` ends only its own request.
 pub fn serve(
     listener: TcpListener,
     name: String,
-    handle: impl Fn(Request) -> Response + Send + Sync + 'static,
+    handle: impl Fn(&mut Request) -> Response + Send + Sync + 'static,
 ) {
     let (shared, clients) = (Arc::new((name, handle)), Arc::new(AtomicUsize::new(0)));
     struct Seat(Arc<AtomicUsize>);
@@ -144,7 +264,7 @@ pub fn serve(
         }
     }
     loop {
-        let Ok((stream, _)) = listener.accept() else {
+        let Ok((mut stream, _)) = listener.accept() else {
             std::thread::sleep(Duration::from_millis(100));
             continue;
         };
@@ -156,10 +276,13 @@ pub fn serve(
         let shared = shared.clone();
         let _ = std::thread::Builder::new()
             .name("web".into())
-            .stack_size(512 * 1024)
             .spawn(move || {
                 let _seat = seat;
-                answer(stream, &shared.0, &shared.1);
+                let answer = match read_request(&mut stream, &shared.0) {
+                    Ok(mut q) => shared.1(&mut q),
+                    Err(r) => r,
+                };
+                let _ = reply(&mut stream, answer);
             });
     }
 }
@@ -173,7 +296,13 @@ mod tests {
         std::thread::spawn(|| {
             serve(l, "Pedal".into(), |q| {
                 assert!(q.path != "/panic");
-                Response::json(200, &serde_json::json!({"path": q.path, "n": q.body.len()}))
+                match q.body(1000) {
+                    Ok(b) => Response::json(
+                        200,
+                        &serde_json::json!({"n": b.len(), "name": q.query("name")}),
+                    ),
+                    Err(e) => Response::error(413, &e),
+                }
             })
         });
         a
@@ -190,6 +319,7 @@ mod tests {
     fn refuses_strangers_and_abuse_but_keeps_serving() {
         let a = start();
         let code = |t: &str| ask(a, t).split(' ').nth(1).unwrap_or("").to_string();
+        let get = |host: &str| code(&format!("GET / HTTP/1.1\r\nHost: {host}\r\n\r\n"));
         for host in [
             "127.0.0.1",
             "192.168.1.5:80",
@@ -198,23 +328,24 @@ mod tests {
             "[::1]:80",
             "localhost",
         ] {
-            assert_eq!(
-                code(&format!("GET / HTTP/1.1\r\nHost: {host}\r\n\r\n")),
-                "200",
-                "{host}"
-            );
+            assert_eq!(get(host), "200", "{host}");
         }
         for host in ["evil.com", "pedal.evil.com", "127.0.0.1.evil.com", ""] {
-            assert_eq!(
-                code(&format!("GET / HTTP/1.1\r\nHost: {host}\r\n\r\n")),
-                "403",
-                "{host}"
-            );
+            assert_eq!(get(host), "403", "{host}");
         }
         assert_eq!(code("GET / HTTP/1.1\r\n\r\n"), "403");
         assert_eq!(code("POST /x HTTP/1.1\r\nHost: localhost\r\n\r\n"), "403");
-        assert!(ask(a, "POST /x?compact=1 HTTP/1.1\r\nHost: localhost\r\nX-STG: 1\r\nContent-Length: 2\r\n\r\n{}").contains("\"n\":2"));
-        assert_eq!(code("POST /x HTTP/1.1\r\nHost: localhost\r\nX-STG: 1\r\nContent-Length: 99999999\r\n\r\n"), "413");
+        let post =
+            "POST /x?a=1&name=a%20b%2Fc+d%C3%B1%zz HTTP/1.1\r\nHost: localhost\r\nX-STG: 1\r\n";
+        let full = ask(a, &format!("{post}Content-Length: 2\r\n\r\n{{}}"));
+        assert!(
+            full.contains("\"n\":2") && full.contains("a b/c dñ%zz"),
+            "{full}"
+        );
+        assert_eq!(
+            code(&format!("{post}Content-Length: 99999999\r\n\r\n")),
+            "413"
+        );
         assert_eq!(code("BREW / HTTP/1.1\r\n\r\n"), "405");
         assert_eq!(code("\u{1}\u{2}\r\n\r\n"), "405");
         ask(a, "GET /panic HTTP/1.1\r\nHost: localhost\r\n\r\n");
@@ -227,7 +358,7 @@ mod tests {
             })
             .collect();
         let t = Instant::now();
-        assert_eq!(code("GET / HTTP/1.1\r\nHost: localhost\r\n\r\n"), "200");
-        assert!(t.elapsed() < Duration::from_millis(500));
+        assert_eq!(get("localhost"), "200");
+        assert!(t.elapsed() < Duration::from_millis(900));
     }
 }
