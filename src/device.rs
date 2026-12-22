@@ -198,7 +198,8 @@ fn stream(
             total += us;
             slowest = slowest.max(us);
             late += (us > deadline) as u32;
-            if us > 0.7 * deadline {
+            // Early: with the memory busy, blocks soon take twice as long.
+            if us > 0.5 * deadline {
                 engine.relieve();
             }
             ok = pcm.write(&mut io)?;

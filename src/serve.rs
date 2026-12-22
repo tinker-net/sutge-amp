@@ -306,8 +306,10 @@ pub fn check(args: &[String]) -> Result<(), String> {
             if now != seen {
                 seen = now;
                 let [all, wall, cpu]: [u32; 3] = [0, 1, 2].map(|i| amp.device.cut[i].load(Relaxed));
-                // A block of 64 at the smallest buffer has 1333 us.
-                guilty |= cpu > 1300;
+                // A block of 64 at the smallest buffer has 1333 us. After a cut the
+                // driver of the card holds a processor for 50 ms, and the system
+                // charges them to whoever was there: that is not the engine.
+                guilty |= cpu > 1300 && !(50_000..53_000).contains(&cpu);
                 println!("  cut {} ms after the change: {all} us between blocks, {wall} us in the engine, {cpu} us of processor", 50 * i);
             }
             // Not `tick`: it would save these sounds over the real ones.

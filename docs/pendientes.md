@@ -8,3 +8,5 @@
 6. Nivel de entrada automático: confirmarlo de oído, sobre todo en las A1 y con pedal.
 7. Cargador limpio para la Pi: el actual mete 16 dB de ruido en 1–5 kHz.
 8. ToneX: rama experimental, más adelante.
+9. Con otro programa moviendo cientos de MB por segundo, un cambio entre sonidos pesados
+   aún puede cortar (2 de 5 pasadas de tortura; 0 de 8 en uso normal).

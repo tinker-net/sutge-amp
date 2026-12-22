@@ -16,7 +16,7 @@ use std::sync::Arc;
 pub const KNEE: f32 = 0.9;
 /// Two sounds run together during a change only if they fit in this much time.
 /// The processor may be at 1.5 GHz then, and take 0.1 s to reach 2.4.
-const ROOM: f32 = 0.45;
+const ROOM: f32 = 0.35;
 /// Most of a cabinet and of a capture is over in this time, 43 ms.
 const SEAM: usize = 2048;
 /// A new meter reading every 50 ms.

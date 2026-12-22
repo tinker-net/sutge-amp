@@ -301,6 +301,13 @@ Reproducidos con la memoria y el disco ocupados, como tras compilar
 2. Al cambiar entre dos sonidos pesados corren los dos a la vez 170 ms: 0,75–0,86 ms
    por bloque de 0,67. La estimación se hace al cargar y se queda corta con la memoria
    ocupada. Si un bloque pasa del 70 % de su tiempo, el cambio sigue por turnos.
+3. `kcompactd` también trabaja por adelantado y frena a todos los núcleos: con un cambio
+   de sonido, el motor pasó del 56 % a atascarse 8 ms. Con `vm.compaction_proactiveness=0`
+   no se mueve ninguna página y no hay cortes con la misma carga. También lo pone el servicio.
+
+Tras un corte, el controlador de la tarjeta retiene un procesador 50,0 ms (tasklet) y el
+sistema los apunta a quien estuviera allí: no son del motor. Descartado: la frecuencia del
+procesador; decidirla cada 10 ms no cambia nada.
 
 ## Match Gain, puerta y página
 - Match Gain solo corrige la ganancia: el volumen que quita (unos 7–9 dB en un limpio)

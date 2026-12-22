@@ -8,15 +8,16 @@ StartLimitIntervalSec=0
 User=@USER@
 SupplementaryGroups=audio
 # Linux tidies memory by moving pages, even locked ones, and the audio waits if it
-# touches one meanwhile. Forbidden while the amplifier runs. Needs root: "+".
-ExecStartPre=-+/usr/sbin/sysctl -q vm.compact_unevictable_allowed=0
+# touches one meanwhile. It also tidies ahead of need, which slows every core.
+# Both off while the amplifier runs, then as they come. Needs root: "+".
+ExecStartPre=-+/usr/sbin/sysctl -q vm.compact_unevictable_allowed=0 vm.compaction_proactiveness=0
 ExecStart=/usr/local/bin/sutge-amp serve --port 80
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 LimitRTPRIO=80
 LimitMEMLOCK=infinity
 OOMScoreAdjust=-900
 UMask=0077
-ExecStopPost=-+/usr/sbin/sysctl -q vm.compact_unevictable_allowed=1
+ExecStopPost=-+/usr/sbin/sysctl -q vm.compact_unevictable_allowed=1 vm.compaction_proactiveness=20
 Restart=always
 RestartSec=1
 TimeoutStopSec=5
