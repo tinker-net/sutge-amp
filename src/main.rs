@@ -383,11 +383,20 @@ fn run() -> Result<(), String> {
             let [noise, input, output] = a.files.as_slice() else {
                 return Err(USAGE.into());
             };
-            let mut c = sutge_amp::clean::Cleaner::default();
+            use sutge_amp::chain::{threshold_for, Engine, Rig};
+            let rig = Box::new(Rig::new(None, None, None, Default::default()));
+            let (mut e, c) = Engine::new(rig, 0.0);
             let mut noise = read_f32(Path::new(noise))?;
-            c.process(false, &[0.0; 4], &mut noise);
-            let (learned, mut x) = (c.heard, read_f32(Path::new(input))?);
-            c.process(true, &learned, &mut x);
+            noise.chunks_mut(a.block).for_each(|b| e.process(b));
+            c.gate_db.set(threshold_for(c.gate_heard()));
+            c.clean_noise
+                .iter()
+                .zip(c.clean_heard())
+                .for_each(|(n, h)| n.set(h));
+            c.gate_on.store(true, Ordering::Relaxed);
+            c.clean_on.store(true, Ordering::Relaxed);
+            let mut x = read_f32(Path::new(input))?;
+            x.chunks_mut(a.block).for_each(|b| e.process(b));
             let b: Vec<u8> = x.iter().flat_map(|v| v.to_le_bytes()).collect();
             std::fs::write(output, b).map_err(|e| format!("{output}: {e}"))
         }

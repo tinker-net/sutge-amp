@@ -157,3 +157,20 @@ que se midió, así que en la práctica puede rendir algo menos.
 
 Al volver de batería a cargador, 1–5 kHz pasó de −88 a −72 dBFS: el cargador es
 la causa principal de esa banda.
+
+### Corrección tras oírlo con el bajo
+La limpieza a fondo sonaba «como a olas» y la puerta (60 dB en 0,3 s) cortaba las
+notas. Medido con 35 s de bajo real:
+
+| | Ruido quitado >1 kHz | Ondas (1,5–15 Hz) | Puerta, de −3 a −30 dB |
+|---|---|---|---|
+| Primera versión | 23 dB | 3,05 dB | 30 ms |
+| Sin limpieza, puerta de 1,5 s | 0 | 1,16 dB | 1,9 s |
+| Actual: tope de 0,75 por banda | 6 dB | 1,39 dB | 1,8 s |
+
+- Con este bajo, en 26 de 29 s no hay más que ruido por encima de 1 kHz. Toda
+  limpieza que abra y cierre a fondo lo hará subir y bajar con cada nota.
+- Restar el ruido de red aprendido solo sirve por debajo de 1 kHz. El que se oye
+  tras el ampli está entre 2 y 8 kHz y no se repite de un ciclo a otro.
+- Conclusión: la limpieza queda suave y apagada de inicio. El ruido hay que
+  quitarlo en su origen, que es sobre todo el cargador (16 dB).

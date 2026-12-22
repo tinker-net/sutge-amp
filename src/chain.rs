@@ -268,8 +268,8 @@ impl Gate {
         let smooth = 1.0 - (-std::f32::consts::TAU * 1500.0 / rate).exp();
         let decay = (-1.0 / (0.03 * rate)).exp();
         let rise = 1.0 - (-1.0 / (0.0005 * rate)).exp();
-        // 60 dB in 300 ms.
-        let fall = 10f32.powf(-3.0 / (0.3 * rate));
+        // 60 dB in 1.5 s, slower than a note dies: faster sounds like a cut.
+        let fall = 10f32.powf(-3.0 / (1.5 * rate));
         self.heard = 0.0;
         for (x, g) in input.iter().zip(gain) {
             self.low[0] += smooth * (x - self.low[0]);

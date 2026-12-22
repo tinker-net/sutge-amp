@@ -9,6 +9,9 @@ pub const BANDS: usize = 4;
 pub const CORNERS: [f32; BANDS] = [500.0, 1000.0, 2000.0, 4000.0];
 /// A band is fully open this much above the measured noise, 6 dB.
 const MARGIN: f32 = 2.0;
+/// The most a band is turned down. Deeper cleaning was tried with a real bass and
+/// rejected by ear: the noise swelled with every note, like waves.
+const DEPTH: f32 = 0.75;
 
 #[derive(Clone, Copy, Default)]
 struct Band {
@@ -39,9 +42,9 @@ impl Default for Cleaner {
                 ..Default::default()
             }; BANDS],
             corner: CORNERS.map(|f| pole(1.0 / (std::f32::consts::TAU * f))),
-            decay: 1.0 - pole(0.03),
+            decay: 1.0 - pole(0.25),
             attack: pole(0.0005),
-            release: pole(0.06),
+            release: pole(0.4),
             heard: [0.0; BANDS],
         }
     }
@@ -66,7 +69,7 @@ impl Cleaner {
                 self.heard[i] = self.heard[i].max(b.envelope);
                 let open = noise[i] * MARGIN;
                 let target = if on && b.envelope < open {
-                    (b.envelope / open).powi(3)
+                    (b.envelope / open).powf(1.5).max(DEPTH)
                 } else {
                     1.0
                 };
@@ -76,7 +79,7 @@ impl Cleaner {
                     self.release
                 };
                 b.gain += speed * (target - b.gain);
-                if b.gain > 0.9999 {
+                if target == 1.0 && b.gain > 0.9999 {
                     b.gain = 1.0;
                 }
                 // Untouched, not merely close, when the band is open.
@@ -104,7 +107,7 @@ mod tests {
     }
     #[test]
     fn removes_noise_under_a_low_note_and_nothing_else() {
-        let (note, hiss) = (tone(60.0, 0.2, 48_000), tone(3000.0, 0.001, 48_000));
+        let (note, hiss) = (tone(60.0, 0.2, 144_000), tone(3000.0, 0.001, 144_000));
         let mut c = Cleaner::default();
         c.process(false, &[0.0; BANDS], &mut hiss.clone());
         let noise = c.heard;
@@ -121,9 +124,9 @@ mod tests {
             };
             sum(f32::sin).hypot(sum(f32::cos)) / x.len() as f64 * 2.0
         };
-        let settled = &both[24_000..];
+        let settled = &both[96_000..];
         let cut = 20.0 * (level(settled, 3000.0) / 0.001).log10();
-        assert!(cut < -15.0, "noise {cut:.1} dB");
+        assert!((-10.0..-5.0).contains(&cut), "noise {cut:.1} dB");
         let kept = 20.0 * (level(settled, 60.0) / 0.2).log10();
         assert!(kept.abs() < 0.2, "note {kept:.2} dB");
     }

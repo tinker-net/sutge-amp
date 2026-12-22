@@ -218,7 +218,6 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 for (level, heard) in c.clean_noise.iter().zip(c.clean_heard()) {
                     level.set(heard);
                 }
-                c.clean_on.store(true, Relaxed);
                 println!(
                     "noise {:.0} dB, gate set at {:.0} dB",
                     20.0 * noise.max(1e-6).log10(),
