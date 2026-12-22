@@ -174,3 +174,19 @@ notas. Medido con 35 s de bajo real:
   tras el ampli está entre 2 y 8 kHz y no se repite de un ciclo a otro.
 - Conclusión: la limpieza queda suave y apagada de inicio. El ruido hay que
   quitarlo en su origen, que es sobre todo el cargador (16 dB).
+
+La limpieza de ruido se retiró: incluso suave, aportaba poco y estropeaba la nota.
+Está en el historial de git (`src/clean.rs`).
+
+## Aparato (`sutge serve`)
+En silencio y sin tiempo real, 32 × 4:
+
+| | |
+|---|---|
+| Desde lanzarlo hasta sonar | 0,24 s |
+| Cargar otro sonido | 19 ms de media, 23 máximo |
+| Pisar el pedal | menos de 1 ms |
+| Tras `kill -9` | 0,25 s, con lo guardado |
+| Archivo de estado roto | usa la copia anterior |
+| Tarjeta ocupada por otro programa | espera y vuelve sola |
+| 6 s de peticiones sin pausa desde 3 clientes | 34 cortes; falta medirlo con tiempo real |

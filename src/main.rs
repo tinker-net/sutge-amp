@@ -1,9 +1,8 @@
 //! Command-line tools around the engine.
-mod play;
-
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
+use sutge_amp::serve;
 use sutge_amp::{
     ir::Cabinet,
     nam::{Capture, Size},
@@ -11,11 +10,13 @@ use sutge_amp::{
     rt, wav, MAX_BLOCK, RATE,
 };
 
-const USAGE: &str = "sutge info   FILE.nam...
+const USAGE: &str =
+    "sutge serve  [--port N] [--data DIR] [--library DIR] [--block N] [--periods N] [--mute]
+             the amplifier, with its web page and the Pisound button
+sutge info   FILE.nam...
 sutge render IN.f32 OUT.f32 STAGES   mono float32 at 48 kHz, no level change
 sutge parity IN.f32 LIST             compare with reference outputs (see tools/)
 sutge bench  STAGES
-sutge clean  NOISE.f32 IN.f32 OUT.f32  learn the noise, then clean a recording
 sutge level  [--seconds N]           input meter, both channels, output muted
 sutge live   STAGES [--seconds N] [--device D] [--periods N] [--out-db N]
              output stays muted unless --out-db is given
@@ -345,9 +346,9 @@ fn level(a: &Args) -> Result<(), String> {
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (command, rest) = args.split_first().ok_or(USAGE)?;
-    if command == "play" {
+    if command == "serve" {
         catch_signals();
-        return play::run(rest);
+        return serve::run(rest, &STOP);
     }
     let a = parse(rest)?;
     if command != "live" {
@@ -379,27 +380,6 @@ fn run() -> Result<(), String> {
         }
         "parity" => parity(&a),
         "bench" => bench(&a),
-        "clean" => {
-            let [noise, input, output] = a.files.as_slice() else {
-                return Err(USAGE.into());
-            };
-            use sutge_amp::chain::{threshold_for, Engine, Rig};
-            let rig = Box::new(Rig::new(None, None, None, Default::default()));
-            let (mut e, c) = Engine::new(rig, 0.0);
-            let mut noise = read_f32(Path::new(noise))?;
-            noise.chunks_mut(a.block).for_each(|b| e.process(b));
-            c.gate_db.set(threshold_for(c.gate_heard()));
-            c.clean_noise
-                .iter()
-                .zip(c.clean_heard())
-                .for_each(|(n, h)| n.set(h));
-            c.gate_on.store(true, Ordering::Relaxed);
-            c.clean_on.store(true, Ordering::Relaxed);
-            let mut x = read_f32(Path::new(input))?;
-            x.chunks_mut(a.block).for_each(|b| e.process(b));
-            let b: Vec<u8> = x.iter().flat_map(|v| v.to_le_bytes()).collect();
-            std::fs::write(output, b).map_err(|e| format!("{output}: {e}"))
-        }
         "live" => live(&a),
         "level" => level(&a),
         _ => Err(USAGE.into()),
@@ -409,9 +389,6 @@ fn run() -> Result<(), String> {
 fn main() {
     if let Err(e) = run() {
         eprintln!("{e}");
-        if e == USAGE {
-            eprintln!("{}", play::USAGE);
-        }
         std::process::exit(1);
     }
 }

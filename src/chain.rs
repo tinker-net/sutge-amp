@@ -2,7 +2,6 @@
 //!
 //! The control side talks to the audio thread only through atomics. Rigs are
 //! built and freed by the control side, so audio never allocates or waits.
-use crate::clean::{Cleaner, BANDS};
 use crate::{ir::Cabinet, nam::Capture, MAX_BLOCK, RATE};
 use std::ptr::null_mut;
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, Ordering::*};
@@ -63,6 +62,8 @@ impl Default for RigControls {
 pub struct Controls {
     pub volume_db: Level,
     pub mute: AtomicBool,
+    /// Keeps the output silent whatever else changes, for tests.
+    pub silence: AtomicBool,
     pub gate_on: AtomicBool,
     pub gate_db: Level,
     in_peak: AtomicU32,
@@ -73,10 +74,6 @@ pub struct Controls {
     pub faults: AtomicU32,
     pub gate_open: AtomicBool,
     gate_heard: AtomicU32,
-    pub clean_on: AtomicBool,
-    /// Noise measured in each band, linear.
-    pub clean_noise: [Level; BANDS],
-    clean_heard: [AtomicU32; BANDS],
     incoming: AtomicPtr<Rig>,
     outgoing: AtomicPtr<Rig>,
 }
@@ -102,10 +99,6 @@ impl Controls {
     /// `gate_db` is compared with; it is neither the input peak nor its RMS.
     pub fn gate_heard(&self) -> f32 {
         f32::from_bits(self.gate_heard.swap(0, Relaxed))
-    }
-    /// The same for each band of the cleaner.
-    pub fn clean_heard(&self) -> [f32; BANDS] {
-        std::array::from_fn(|i| f32::from_bits(self.clean_heard[i].swap(0, Relaxed)))
     }
 }
 impl Drop for Controls {
@@ -321,7 +314,6 @@ pub struct Engine {
     next: Option<Box<Rig>>,
     elapsed: usize,
     gate: Gate,
-    cleaner: Cleaner,
     volume: Gain,
 }
 
@@ -330,6 +322,7 @@ impl Engine {
         let controls = Arc::new(Controls {
             volume_db: Level::new(volume_db),
             mute: AtomicBool::new(false),
+            silence: AtomicBool::new(false),
             gate_on: AtomicBool::new(false),
             gate_db: Level::new(-55.0),
             in_peak: AtomicU32::new(0),
@@ -338,9 +331,6 @@ impl Engine {
             faults: AtomicU32::new(0),
             gate_open: AtomicBool::new(false),
             gate_heard: AtomicU32::new(0),
-            clean_on: AtomicBool::new(false),
-            clean_noise: Default::default(),
-            clean_heard: Default::default(),
             incoming: AtomicPtr::new(null_mut()),
             outgoing: AtomicPtr::new(null_mut()),
         });
@@ -357,10 +347,31 @@ impl Engine {
                 gain: 1.0,
                 heard: 0.0,
             },
-            cleaner: Cleaner::default(),
             volume: Gain(0.0),
         };
         (engine, controls)
+    }
+
+    /// Prepare to sound after a pause: adopt a waiting rig and forget the past.
+    /// Not for the audio path, as it frees memory and takes milliseconds.
+    pub fn restart(&mut self) {
+        let p = self.controls.incoming.swap(null_mut(), AcqRel);
+        if !p.is_null() {
+            // SAFETY: the mailbox owned this rig and now we do.
+            self.current = unsafe { Box::from_raw(p) };
+        } else if let Some(next) = self.next.take() {
+            self.current = next;
+        }
+        self.next = None;
+        self.elapsed = 0;
+        self.volume = Gain(0.0);
+        let rig = &mut *self.current;
+        rig.pedal
+            .iter_mut()
+            .chain(&mut rig.amp)
+            .for_each(Capture::settle);
+        rig.cab.iter_mut().for_each(Cabinet::clear);
+        rig.recovering = 0;
     }
 
     /// Process one block in place. Allocates nothing and never waits.
@@ -383,13 +394,6 @@ impl Engine {
         );
         c.gate_open.store(self.gate.open, Relaxed);
         c.gate_heard.fetch_max(self.gate.heard.to_bits(), Relaxed);
-
-        let noise = std::array::from_fn(|i| c.clean_noise[i].get());
-        self.cleaner
-            .process(c.clean_on.load(Relaxed), &noise, input);
-        for (total, new) in c.clean_heard.iter().zip(self.cleaner.heard) {
-            total.fetch_max(new.to_bits(), Relaxed);
-        }
 
         // A change starts only when there is room to hand back the old rig.
         if self.next.is_none() && c.outgoing.load(Acquire).is_null() {
@@ -422,7 +426,7 @@ impl Engine {
             c.faults.fetch_add(faults, Relaxed);
         }
 
-        let volume = if c.mute.load(Relaxed) {
+        let volume = if c.mute.load(Relaxed) || c.silence.load(Relaxed) {
             0.0
         } else {
             linear(c.volume_db.get())

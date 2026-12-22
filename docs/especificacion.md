@@ -27,18 +27,18 @@ Estado: ✔ cumplido y comprobado · ◐ parcial · ○ por hacer.
 ## A prueba de fallos
 | Código | Requisito | Estado |
 |---|---|---|
-| F-1 | El audio no depende de la web: si esta cae, se sigue tocando y el botón responde | ○ |
-| F-2 | Un corte de luz nunca impide arrancar: escritura atómica y copia del último estado bueno | ○ |
-| F-3 | Una petición lenta o maliciosa no bloquea ni controla el ampli | ○ |
+| F-1 | El audio no depende de la web: si esta cae, se sigue tocando y el botón responde | ✔ hilos separados: un fallo o abuso en la web no para el audio (`src/http.rs`); si el audio muere, systemd reinicia |
+| F-2 | Un corte de luz nunca impide arrancar: escritura atómica y copia del último estado bueno | ✔ pruebas en `src/store.rs`; falta cortar la corriente de verdad |
+| F-3 | Una petición lenta o maliciosa no bloquea ni controla el ampli | ✔ límites, plazos y control de origen, `src/http.rs` |
 | F-4 | Un archivo dañado se rechaza sin detener el audio | ✔ `sutge play` sigue con el sonido anterior |
 
 ## Funciones
 | Código | Requisito | Estado |
 |---|---|---|
-| P-1 | Efectos: puerta, compresor, EQ, modulación, delay y reverb, elegidos por calidad | ◐ puerta y limpieza de ruido hechas |
+| P-1 | Efectos: puerta, compresor, EQ, modulación, delay y reverb, elegidos por calidad | ◐ puerta hecha, apagada de inicio; se ajustará con guitarra |
 | P-2 | Afinador preciso y metrónomo | ○ |
-| P-3 | Presets con cambio sin corte y colas que siguen sonando | ○ |
-| P-4 | Web, botón de la Pisound y hotspot | ○ |
+| P-3 | Presets con cambio sin corte y colas que siguen sonando | ✔ cambio en unos 0,2 s; las colas llegarán con los efectos |
+| P-4 | Web, botón de la Pisound y hotspot | ◐ web y botón hechos; el hotspot sigue siendo el del SUTGE anterior |
 
 ## Fuera de alcance
 - Emular o modelar equipos.

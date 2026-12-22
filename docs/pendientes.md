@@ -7,8 +7,9 @@
 4. Medir la latencia real con un cable de salida a entrada.
 5. Averiguar por qué el proceso tarda más en vivo que en `bench`.
 6. A1: recuperar el 12 % que costó mejorar el redondeo.
-7. Escuchar la cadena con `tools/play-bass.sh`; después efectos, afinador y metrónomo.
-8. Servicio, presets, web y botón.
-9. Ruido: buscar un cargador limpio para la Pi; oír `clean` con guitarra.
-10. Segunda escucha con más salida (−6 dB) y 32 × 4. En la primera, a −20 dB, el
-    hiss se oía con el ampli a partir de 7–8. Falta oír el ampli con el motor parado.
+7. Instalarlo (`tools/install.sh`) y comprobar tiempo real, botón, arranque al
+   encender y cortes bajo carga. La página no se ha visto aún en un móvil.
+8. Prueba de horas con temperatura.
+9. Con la guitarra: puerta de ruido, niveles y sonidos de fábrica.
+10. Afinador y metrónomo; después, efectos de uno en uno. Subir archivos por la web.
+11. Cargador limpio para la Pi: el actual mete 16 dB de ruido en 1–5 kHz.

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15130f">
+<title>SUTGE Amp</title>
+<style>
+:root{--bg:#15130f;--panel:#211e18;--line:#3a352b;--ink:#f1eadb;--dim:#a59c89;--on:#f0a830;--bad:#ff7a5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:auto;padding:16px 16px 48px;display:grid;gap:16px}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:10px 14px;cursor:pointer;touch-action:manipulation}
+button:active{border-color:var(--on)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px}
+h1{font-size:19px;margin:0;flex:1;letter-spacing:.04em}
+h2{font-size:15px;margin:0 0 8px;color:var(--dim);font-weight:600}
+#note{color:var(--bad);margin:0}
+#note:empty{display:none}
+#sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+#sounds button{min-height:72px;font-weight:600;overflow-wrap:anywhere}
+#sounds [aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1c1400}
+#stomp{width:100%;min-height:92px;font-size:20px;font-weight:700}
+#stomp small{display:block;font-size:14px;font-weight:400;color:var(--dim);overflow-wrap:anywhere}
+#stomp[aria-pressed=true]{border:2px solid var(--on)}
+#stomp[aria-pressed=true] b{color:var(--on)}
+section,details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+section button,details button{background:var(--bg)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.row label,.row>span:first-child{width:92px;flex:none;color:var(--dim)}
+.row input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--on)}
+.row output{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.pick{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools button{flex:1 1 120px}
+input[type=text],input[type=search]{flex:1;min-width:0;width:100%;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.meter{flex:1;height:10px;border-radius:5px;background:var(--bg);overflow:hidden}
+.meter i{display:block;height:100%;width:100%;background:var(--on);transform-origin:left;transform:scaleX(0);transition:transform .15s linear}
+.meter i.hot{background:var(--bad)}
+dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink)}
+.sheet{max-width:640px;margin:auto;height:100%;display:flex;flex-direction:column;padding:16px;gap:12px}
+#list{overflow:auto;flex:1;display:grid;gap:6px;align-content:start}
+#list button{text-align:left;overflow-wrap:anywhere}
+#list small{display:block;color:var(--dim)}
+#list [aria-pressed=true]{border-color:var(--on)}
+#info{color:var(--dim);font-size:14px;margin:10px 0 0}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>SUTGE Amp</h1><button id="audio">…</button></header>
+<p id="note" role="status"></p>
+<div id="sounds" role="group" aria-label="Sonidos"></div>
+<button id="stomp"><b>Pedal</b><small></small></button>
+<section>
+  <div class="row"><label for="volume_db">Volumen</label><input type="range" id="volume_db" min="-60" max="0" step="1"><output></output></div>
+  <div class="row"><span>Entrada</span><div class="meter"><i id="in"></i></div><output id="in_db"></output></div>
+  <div class="row"><span>Salida</span><div class="meter"><i id="out"></i></div><output id="out_db"></output></div>
+</section>
+<details id="edit"><summary>Editar este sonido</summary>
+  <div class="row"><label for="name">Nombre</label><input type="text" id="name" maxlength="60" autocomplete="off"></div>
+  <div class="row"><span>Pedal</span><button class="pick" data-file="pedal"></button></div>
+  <div class="row"><span>Ampli</span><button class="pick" data-file="amp"></button></div>
+  <div class="row"><span>Pantalla</span><button class="pick" data-file="ir"></button></div>
+  <div class="row"><label for="input_db">Ganancia</label><input type="range" id="input_db" min="-20" max="20" step="1"><output></output></div>
+  <div class="row"><label for="pedal_db">Nivel pedal</label><input type="range" id="pedal_db" min="-20" max="20" step="1"><output></output></div>
+  <div class="row"><label for="level_db">Nivel final</label><input type="range" id="level_db" min="-30" max="20" step="1"><output></output></div>
+  <div class="tools"><button id="add">Duplicar</button><button id="up">Mover antes</button><button id="down">Mover después</button><button id="delete">Borrar</button></div>
+</details>
+<details><summary>Ajustes</summary>
+  <div class="row"><span>Puerta</span><button class="pick" id="gate_on"></button></div>
+  <div class="row"><label for="gate_db">Umbral</label><input type="range" id="gate_db" min="-80" max="-30" step="1"><output></output></div>
+  <div class="tools"><button id="poweroff">Apagar la Raspberry Pi</button></div>
+  <p id="info"></p>
+</details>
+</main>
+<dialog id="picker" aria-labelledby="title"><div class="sheet">
+  <header><h1 id="title"></h1><button id="close">Cerrar</button></header>
+  <input type="search" id="search" placeholder="Buscar" aria-label="Buscar" autocomplete="off">
+  <div id="list"></div>
+</div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const GLOBAL=['volume_db','gate_db'],SOUND=['input_db','pedal_db','level_db'];
+let state=null,library=null,picking='',failure='',busy=0;
+const pending={},touched={};
+const now=()=>state.sounds[state.current];
+const base=p=>p.split('/').pop().replace(/\.(nam|wav)$/i,'');
+const folder=p=>p.split('/').slice(0,-1).slice(-2).join(' · ');
+
+async function ask(path,body){
+  const o=body===undefined?{}:{method:'POST',headers:{'X-STG':'1','Content-Type':'application/json'},body:JSON.stringify(body)};
+  o.signal=AbortSignal.timeout(8000);
+  const r=await fetch('/api/'+path,o),v=await r.json();
+  if(!r.ok)throw Error(v.error||'error');
+  return v;
+}
+async function send(path,body={}){
+  busy++;
+  try{state=await ask(path,body);failure=''}
+  catch(e){failure=e.name==='Error'?e.message:'Sin conexión con el ampli'}
+  finally{busy--}
+  draw();
+}
+async function poll(){
+  if(!busy&&!document.hidden){
+    try{const s=await ask('status');if(!busy){state=s;if(failure==='Sin conexión con el ampli')failure='';draw()}}
+    catch(e){failure='Sin conexión con el ampli';draw()}
+  }
+  setTimeout(poll,document.hidden?2000:300);
+}
+// A slider sends at most one change at a time, and always the last one.
+function slide(id,path,extra){
+  const el=$(id);
+  el.addEventListener('input',()=>{
+    touched[id]=Date.now();el.nextElementSibling.value=el.value+' dB';
+    const target=extra();
+    pending[id]=()=>ask(path,{...target,[id]:Number(el.value)});
+    flush(id);
+  });
+}
+const flying={};
+async function flush(id){
+  if(flying[id])return;
+  flying[id]=true;busy++;
+  while(pending[id]){const f=pending[id];delete pending[id];try{state=await f()}catch(e){failure=e.message}}
+  flying[id]=false;busy--;touched[id]=Date.now();
+}
+function press(el,on){el.setAttribute('aria-pressed',on)}
+function text(el,t){if(el.textContent!==t)el.textContent=t}
+function range(id,v){
+  const el=$(id);
+  if(Date.now()-(touched[id]||0)<700)return;
+  el.value=v;el.nextElementSibling.value=Math.round(v)+' dB';
+}
+function meter(id,db){
+  $(id).style.transform=`scaleX(${Math.max(0,Math.min(1,(db+60)/60))})`;
+  $(id).className=db>-1?'hot':'';$(id+'_db').value=db<=-90?'–':db+' dB';
+}
+function draw(){
+  if(!state){text($('note'),failure);return}
+  const s=now(),grid=$('sounds');
+  text($('note'),failure||state.error&&state.on&&!state.running&&('Sin sonido: '+state.error)||state.warning);
+  while(grid.children.length>state.sounds.length)grid.lastChild.remove();
+  state.sounds.forEach((v,i)=>{
+    let b=grid.children[i];
+    if(!b){b=document.createElement('button');b.onclick=()=>send('select',{id:Number(b.dataset.id)});grid.append(b)}
+    b.dataset.id=v.id;text(b,v.name||'Sin nombre');press(b,i===state.current);
+  });
+  const lit=!!s.pedal&&s.pedal_on;
+  press($('stomp'),lit);$('stomp').disabled=!s.pedal;
+  text($('stomp').firstChild,s.pedal?(lit?'Pedal encendido':'Pedal apagado'):'Sin pedal');
+  text($('stomp').lastChild,s.pedal?base(s.pedal):'Elige uno en «Editar este sonido»');
+  text($('audio'),state.on?(state.running?'Sonando':'Arrancando…'):'Parado');press($('audio'),state.on);
+  GLOBAL.forEach(k=>range(k,state[k]));SOUND.forEach(k=>range(k,s[k]));
+  meter('in',state.in_db);meter('out',state.out_db);
+  if(document.activeElement!==$('name'))$('name').value=s.name;
+  document.querySelectorAll('[data-file]').forEach(b=>text(b,s[b.dataset.file]?base(s[b.dataset.file]):'Ninguno'));
+  text($('gate_on'),state.gate_on?'Encendida':'Apagada');
+  text($('info'),state.buffer?`Buffer ${state.buffer.join(' × ')} · cortes ${state.xruns} · tiempo real ${state.realtime?'sí':'no'}`:'');
+}
+function fill(){
+  const kind=picking==='ir'?'ir':'nam',words=$('search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const chosen=now()[picking],list=$('list'),order=picking==='pedal'?'Pedals/':'Amps/';
+  let files=library[kind].filter(p=>words.every(w=>p.toLowerCase().includes(w)));
+  if(kind==='nam')files=[...files.filter(p=>p.startsWith(order)),...files.filter(p=>!p.startsWith(order))];
+  const total=files.length,shown=files.slice(0,150);
+  if(chosen&&!words.length)shown.unshift(...shown.includes(chosen)?[]:[chosen]);
+  list.replaceChildren(...['',...shown].map(p=>{
+    const b=document.createElement('button'),t=document.createElement('span'),d=document.createElement('small');
+    t.textContent=p?base(p):'Ninguno';d.textContent=p?folder(p):'';b.append(t,d);press(b,p===chosen);
+    b.onclick=async()=>{$('picker').close();await send('sound',{id:target,[picking]:p})};return b}));
+  if(total>shown.length){const m=document.createElement('p');m.textContent=`Hay ${total}. Escribe para acotar.`;list.append(m)}
+  list.scrollTop=0;
+}
+let target=0;
+document.querySelectorAll('[data-file]').forEach(b=>b.onclick=async()=>{
+  picking=b.dataset.file;target=now().id;
+  try{library=await ask('library')}catch(e){failure='No se puede leer la biblioteca';return draw()}
+  text($('title'),{pedal:'Elegir pedal',amp:'Elegir ampli',ir:'Elegir pantalla'}[picking]);
+  $('search').value='';fill();$('picker').showModal();
+});
+$('search').oninput=fill;$('close').onclick=()=>$('picker').close();
+GLOBAL.forEach(k=>slide(k,'global',()=>({})));SOUND.forEach(k=>slide(k,'sound',()=>({id:now().id})));
+$('stomp').onclick=()=>send('stomp');
+$('audio').onclick=()=>send('audio-toggle');
+$('gate_on').onclick=()=>send('global',{gate_on:!state.gate_on});
+let naming=0;
+$('name').onfocus=()=>{naming=now().id};
+$('name').onchange=()=>send('sound',{id:naming||now().id,name:$('name').value.trim()||'Sonido'});
+$('add').onclick=()=>send('add',{id:now().id});
+$('up').onclick=()=>send('move',{id:now().id,up:true});
+$('down').onclick=()=>send('move',{id:now().id,up:false});
+$('delete').onclick=()=>{const s=now();if(confirm(`¿Borrar «${s.name}»?`))send('delete',{id:s.id})};
+$('poweroff').onclick=()=>{if(confirm('¿Apagar la Raspberry Pi?'))send('poweroff')};
+poll();
+</script>
+</body>
+</html>

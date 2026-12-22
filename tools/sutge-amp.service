@@ -1,0 +1,21 @@
+[Unit]
+Description=SUTGE Amp, NAM and IR guitar amplifier
+After=sound.target sutge.service
+Conflicts=sutge.service
+StartLimitIntervalSec=0
+
+[Service]
+User=@USER@
+SupplementaryGroups=audio
+ExecStart=/usr/local/bin/sutge-amp serve --port 80
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+LimitRTPRIO=80
+LimitMEMLOCK=infinity
+OOMScoreAdjust=-900
+UMask=0077
+Restart=always
+RestartSec=1
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target
