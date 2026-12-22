@@ -53,3 +53,13 @@ qué, y se sospecha de la frecuencia de la CPU en reposo.
 - Según Blokas satura a 2,5 Vpp con ganancia 0 dB (+1,14 dBu), y el final del
   recorrido de GAIN actúa casi como un interruptor de +20 dB.
   Fuente: https://blokas.io/pisound/docs/audio/
+
+### Bajo real, GAIN al mínimo
+Bajo → Bonafide → Pisound, 45 s tocando normal y fuerte (`sutge level`).
+
+- Pico más alto: −10,7 dBFS. Ninguna muestra saturada.
+- Tocando, los picos suelen quedar entre −20 y −12 dBFS.
+- Canal derecho, sin conectar: −110 dBFS de ruido total. En la medida anterior,
+  con el GAIN en otra posición, eran −102 dBFS.
+
+Con GAIN al mínimo sobran unos 10 dB antes de saturar. Falta repetirlo con guitarra.
