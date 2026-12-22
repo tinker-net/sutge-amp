@@ -33,6 +33,12 @@ impl Level {
     }
 }
 
+/// Gate threshold for a noise level heard by [`Controls::gate_heard`]. The gate
+/// closes 6 dB below its threshold, so 9 dB leaves 3 dB of certainty.
+pub fn threshold_for(noise: f32) -> f32 {
+    (20.0 * noise.max(1e-6).log10() + 9.0).clamp(-80.0, -30.0)
+}
+
 /// Settings that belong to one sound.
 pub struct RigControls {
     pub input_db: Level,
@@ -64,6 +70,7 @@ pub struct Controls {
     /// Times a rig produced invalid audio and was restarted.
     pub faults: AtomicU32,
     pub gate_open: AtomicBool,
+    gate_heard: AtomicU32,
     incoming: AtomicPtr<Rig>,
     outgoing: AtomicPtr<Rig>,
 }
@@ -84,6 +91,11 @@ impl Controls {
     pub fn peaks(&self) -> (f32, f32) {
         let take = |a: &AtomicU32| f32::from_bits(a.swap(0, Relaxed));
         (take(&self.in_peak), take(&self.out_peak))
+    }
+    /// Highest level the gate has heard since the last call, linear. It is what
+    /// `gate_db` is compared with; it is neither the input peak nor its RMS.
+    pub fn gate_heard(&self) -> f32 {
+        f32::from_bits(self.gate_heard.swap(0, Relaxed))
     }
 }
 impl Drop for Controls {
@@ -236,6 +248,7 @@ struct Gate {
     hold: usize,
     open: bool,
     gain: f32,
+    heard: f32,
 }
 impl Gate {
     fn run(&mut self, on: bool, threshold: f32, input: &[f32], gain: &mut [f32]) {
@@ -247,10 +260,12 @@ impl Gate {
         let rise = 1.0 - (-1.0 / (0.0005 * rate)).exp();
         // 60 dB in 300 ms.
         let fall = 10f32.powf(-3.0 / (0.3 * rate));
+        self.heard = 0.0;
         for (x, g) in input.iter().zip(gain) {
             self.low[0] += smooth * (x - self.low[0]);
             self.low[1] += smooth * (self.low[0] - self.low[1]);
             self.envelope = self.low[1].abs().max(self.envelope * decay);
+            self.heard = self.heard.max(self.envelope);
             if self.envelope > threshold {
                 self.open = true;
                 self.hold = HOLD;
@@ -311,6 +326,7 @@ impl Engine {
             rounded: AtomicU32::new(0),
             faults: AtomicU32::new(0),
             gate_open: AtomicBool::new(false),
+            gate_heard: AtomicU32::new(0),
             incoming: AtomicPtr::new(null_mut()),
             outgoing: AtomicPtr::new(null_mut()),
         });
@@ -325,6 +341,7 @@ impl Engine {
                 hold: 0,
                 open: false,
                 gain: 1.0,
+                heard: 0.0,
             },
             volume: Gain(0.0),
         };
@@ -350,6 +367,7 @@ impl Engine {
             gate,
         );
         c.gate_open.store(self.gate.open, Relaxed);
+        c.gate_heard.fetch_max(self.gate.heard.to_bits(), Relaxed);
 
         // A change starts only when there is room to hand back the old rig.
         if self.next.is_none() && c.outgoing.load(Acquire).is_null() {

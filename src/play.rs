@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering::*};
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
-use sutge_amp::chain::{Controls, Engine, Level, Rig, RigControls};
+use sutge_amp::chain::{threshold_for, Controls, Engine, Level, Rig, RigControls};
 use sutge_amp::{ir::Cabinet, nam::Capture, nam::Size, pcm::Duplex, rt, wav, MAX_BLOCK, RATE};
 
 pub const USAGE: &str =
@@ -13,7 +13,7 @@ pub const USAGE: &str =
              SOUND: --amp FILE [--pedal FILE] [--ir FILE] [--input-db N] [--level-db N]
              the volume starts at -20 dB; type h for the keys";
 const KEYS: &str = "keys, each followed by Enter: s stomp | 1..9 sound | + - volume 3 dB | \
-g gate | m mute | i info | q quit";
+g gate | n measure noise and set the gate | m mute | i info | q quit";
 
 struct Sound {
     amp: PathBuf,
@@ -97,13 +97,15 @@ fn info(c: &Controls, s: &Stats, block: usize) {
     let db = |v: f32| 20.0 * v.max(1e-6).log10();
     let (i, o) = c.peaks();
     println!(
-        "in {:.1} dBFS, out {:.1} dBFS, volume {:.0} dB, gate {} | rounded {} | xruns {} | slowest block {} of {} us | faults {} | real-time {}",
+        "in {:.1} dBFS, out {:.1} dBFS, volume {:.0} dB, gate {} at {:.0} dB hearing {:.0} | rounded {} | xruns {} | slowest block {} of {} us | faults {} | real-time {}",
         db(i), db(o), c.volume_db.get(),
         match (c.gate_on.load(Relaxed), c.gate_open.load(Relaxed)) {
             (false, _) => "off",
             (true, true) => "open",
             (true, false) => "closed",
         },
+        c.gate_db.get(),
+        db(c.gate_heard()),
         c.rounded.swap(0, Relaxed), s.xruns.load(Relaxed), s.slowest_us.swap(0, Relaxed),
         1_000_000 * block / RATE as usize, c.faults.load(Relaxed), s.realtime.load(Relaxed) == 1,
     );
@@ -203,6 +205,20 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 println!("volume {:.0} dB", c.volume_db.get());
             }
             "i" => info(&c, &stats, block),
+            "n" => {
+                println!("mute the strings and wait 3 seconds...");
+                std::thread::sleep(Duration::from_secs(1));
+                c.gate_heard();
+                std::thread::sleep(Duration::from_secs(3));
+                let noise = c.gate_heard();
+                c.gate_db.set(threshold_for(noise));
+                c.gate_on.store(true, Relaxed);
+                println!(
+                    "noise {:.0} dB, gate set at {:.0} dB",
+                    20.0 * noise.max(1e-6).log10(),
+                    c.gate_db.get()
+                );
+            }
             "q" => STOP.store(true, Relaxed),
             other => match other.parse::<usize>() {
                 Ok(n) if (1..=sounds.len()).contains(&n) => match sounds[n - 1].build(block) {

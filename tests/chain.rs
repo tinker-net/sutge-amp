@@ -173,6 +173,29 @@ fn gate_silences_noise_and_leaves_notes_alone() {
     assert!(attack < -20.0, "attack {attack:.1} dB");
 }
 
+/// Noise like the one measured with a bass: hum with harmonics and high tones.
+#[test]
+fn measured_threshold_closes_on_that_noise() {
+    let hum = |i: usize| {
+        let t = i as f32 / 48e3 * std::f32::consts::TAU;
+        (1..=20).map(|k| (t * 100.0 * k as f32).cos()).sum::<f32>() * 1.5e-4
+            + 5e-4 * (t * 14_278.0).sin()
+    };
+    let x: Vec<f32> = (0..96_000).map(hum).collect();
+    let (mut e, c) = Engine::new(bare(), 0.0);
+    run(&mut e, &x, |_| {});
+    let noise = c.gate_heard();
+    let rms = (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
+    assert!(noise > 1.5 * rms, "peaks matter: {noise} against {rms}");
+    c.gate_db.set(threshold_for(noise));
+    c.gate_on.store(true, Relaxed);
+    // It must stay shut after a note, not only when it starts closed.
+    let mut y: Vec<f32> = notes(24_000).iter().zip(&x).map(|(a, b)| a + b).collect();
+    y.extend(&x);
+    let y = run(&mut e, &y, |_| {});
+    assert!(y[72_000..].iter().all(|v| v.abs() < 1e-5));
+}
+
 #[test]
 fn output_is_protected_but_untouched_below_the_knee() {
     let x: Vec<f32> = (0..9600).map(|i| 3.0 * (i as f32 * 0.03).sin()).collect();

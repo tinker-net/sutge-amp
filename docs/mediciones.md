@@ -128,3 +128,9 @@ el bloque más lento, 381 de 666 µs. Falta repetirlo con tiempo real.
 ## Pisound sola con el cargador de pared
 Sin nada en la entrada: entre −114 y −121 dBFS por banda. El cargador no ensucia
 la tarjeta por sí mismo.
+
+## Umbral de la puerta
+La puerta compara picos por debajo de unos 1,5 kHz, no el nivel medio. Con el
+bajo en reposo y el cargador, el medio era −66 dBFS y los picos, −55. Por eso un
+umbral fijo de −55 no servía. La tecla `n` de `sutge play` mide el ruido 3 s y
+pone el umbral 9 dB por encima de lo que oye la puerta.
