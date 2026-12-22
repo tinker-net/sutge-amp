@@ -1,0 +1,15 @@
+# CLAUDE.md
+
+SUTGE Amp: NAM A1/A2 and IR guitar amplifier for one Raspberry Pi 5 with a
+Pisound, written from scratch in Rust. The specification is
+`docs/especificacion.md`; every requirement has a code and a way to check it.
+Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
+
+- Docs in Spanish, code and commits in English. `main` is the only branch.
+- The previous amplifier lives in `~/SUTGE` and is the one in use: never modify
+  it. It is stopped only by its owner. Only one program can hold the Pisound.
+- The output goes to an FRFR monitor: never play sound without telling the user.
+- `cargo test`, `cargo clippy`, `tools/parity.sh LIBRARY NAM_CORE_DIR`.
+- Captures and IRs are commercial: never commit them or audio made from them.
+- NAM Core is only a test reference. As few dependencies as possible.
+- The audio thread never allocates, locks, logs or parses.

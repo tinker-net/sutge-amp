@@ -1,0 +1,28 @@
+[package]
+name = "sutge-amp"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "SUTGE Amp: a NAM and IR guitar amplifier for Raspberry Pi 5 and Pisound"
+publish = false
+
+[lib]
+name = "sutge_amp"
+
+[[bin]]
+name = "sutge"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+realfft = "3"
+serde_json = "1"
+
+[profile.release]
+debug = 1
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+
+[profile.test]
+opt-level = 2

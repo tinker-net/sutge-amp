@@ -1,0 +1,44 @@
+# Especificación
+
+Cada requisito tiene un código y una forma de comprobarlo.
+Estado: ✔ cumplido y comprobado · ◐ parcial · ○ por hacer.
+
+## Sonido
+| Código | Requisito | Estado |
+|---|---|---|
+| S-1 | Solo capturas NAM A1 estándar y A2 (Full y Lite). Lo demás se rechaza con un mensaje claro | ✔ `tests/reference.rs` |
+| S-2 | Cada captura suena como en NAM Core: diferencia menor de −90 dB | ✔ `tools/parity.sh` |
+| S-3 | IR completos, hasta 4 s, a su nivel original y sin latencia añadida | ✔ prueba en `src/ir.rs` |
+| S-4 | Nivel de entrada correcto: si la captura declara `input_level_dbu`, se compensa respecto a la Pisound (+1,14 dBu a fondo de escala con GAIN al mínimo). El ajuste es visible y se puede cambiar | ○ el dato ya se lee |
+| S-5 | Sin AGC ni normalización ocultos | ✔ no existen |
+| S-6 | Arranques, cambios y Stomp sin chasquidos ni restos de sonido anterior | ◐ solo el arranque |
+
+## Tiempo real
+| Código | Requisito | Estado |
+|---|---|---|
+| T-1 | El hilo de audio no reserva memoria, no espera y no interpreta texto | ◐ motor sí; falta la cadena |
+| T-2 | Buffer de 2 ms o menos por sentido, sin cortes en 8 horas | ○ |
+| T-3 | Pedal A1 + ampli A1 + IR: menos del 20 % de un núcleo | ◐ sí en `bench`; en vivo, 19–23 % según el bloque |
+| T-4 | La carga es uniforme: ningún bloque cuesta mucho más que la media | ✔ IR repartido |
+| T-5 | Si un tamaño de buffer no se sostiene, se detecta y se dice | ✔ `sutge live` |
+| T-6 | Temperatura estable durante horas, lejos del límite de la CPU | ○ |
+
+## A prueba de fallos
+| Código | Requisito | Estado |
+|---|---|---|
+| F-1 | El audio no depende de la web: si esta cae, se sigue tocando y el botón responde | ○ |
+| F-2 | Un corte de luz nunca impide arrancar: escritura atómica y copia del último estado bueno | ○ |
+| F-3 | Una petición lenta o maliciosa no bloquea ni controla el ampli | ○ |
+| F-4 | Un archivo dañado se rechaza sin detener el audio | ◐ carga sí; falta la cadena |
+
+## Funciones
+| Código | Requisito | Estado |
+|---|---|---|
+| P-1 | Efectos: puerta, compresor, EQ, modulación, delay y reverb, elegidos por calidad | ○ |
+| P-2 | Afinador preciso y metrónomo | ○ |
+| P-3 | Presets con cambio sin corte y colas que siguen sonando | ○ |
+| P-4 | Web, botón de la Pisound y hotspot | ○ |
+
+## Fuera de alcance
+- Emular o modelar equipos.
+- ToneX: solo en una rama experimental futura.

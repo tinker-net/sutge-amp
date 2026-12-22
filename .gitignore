@@ -1,0 +1,5 @@
+target/
+*.nam
+*.wav
+*.f32
+*.log
