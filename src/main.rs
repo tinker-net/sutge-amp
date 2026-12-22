@@ -13,6 +13,7 @@ const USAGE: &str = "sutge info   FILE.nam...
 sutge render IN.f32 OUT.f32 STAGES   mono float32 at 48 kHz, no level change
 sutge parity IN.f32 LIST             compare with reference outputs (see tools/)
 sutge bench  STAGES
+sutge level  [--seconds N]           input meter, both channels, output muted
 sutge live   STAGES [--seconds N] [--device D] [--periods N] [--out-db N]
              output stays muted unless --out-db is given
 STAGES: [--nam FILE | --lite FILE]... [--ir FILE] [--block 16|32|64]";
@@ -285,6 +286,55 @@ fn live(a: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// Input meter. The first second is skipped: the converter is still settling.
+fn level(a: &Args) -> Result<(), String> {
+    const BLOCK: usize = 64;
+    let mut pcm = Duplex::open(&a.device, BLOCK, 8).map_err(|e| e.0)?;
+    let mut io = [0i32; BLOCK * 2];
+    let db = |v: f64| 20.0 * v.max(1e-9).log10();
+    let (mut top, mut clipped) = ([0f64; 2], 0usize);
+    pcm.start().map_err(|e| e.0)?;
+    let per_line = RATE as usize / BLOCK / 2;
+    for line in 0..2 + (a.seconds * 2.0) as usize {
+        let (mut peak, mut power) = ([0f64; 2], [0f64; 2]);
+        for _ in 0..per_line {
+            if !pcm.read(&mut io).map_err(|e| e.0)? {
+                pcm.start().map_err(|e| e.0)?;
+                continue;
+            }
+            for s in io.chunks_exact(2) {
+                for c in 0..2 {
+                    let v = (s[c] as f64 / 2_147_483_648.0).abs();
+                    peak[c] = peak[c].max(v);
+                    power[c] += v * v;
+                    clipped += (line >= 2 && v > 0.999) as usize;
+                }
+            }
+            io.fill(0);
+            if !pcm.write(&mut io).map_err(|e| e.0)? {
+                pcm.start().map_err(|e| e.0)?;
+            }
+        }
+        if line >= 2 {
+            let rms = power.map(|p| db((p / (per_line * BLOCK) as f64).sqrt()));
+            println!(
+                "left peak {:6.1} rms {:6.1} | right peak {:6.1} rms {:6.1} dBFS",
+                db(peak[0]),
+                rms[0],
+                db(peak[1]),
+                rms[1]
+            );
+            (0..2).for_each(|c| top[c] = top[c].max(peak[c]));
+        }
+    }
+    println!(
+        "highest peak: left {:.1}, right {:.1} dBFS; clipped samples: {clipped}",
+        db(top[0]),
+        db(top[1])
+    );
+    Ok(())
+}
+
 fn run() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (command, rest) = args.split_first().ok_or(USAGE)?;
@@ -319,6 +369,7 @@ fn run() -> Result<(), String> {
         "parity" => parity(&a),
         "bench" => bench(&a),
         "live" => live(&a),
+        "level" => level(&a),
         _ => Err(USAGE.into()),
     }
 }
