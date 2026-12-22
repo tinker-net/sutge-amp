@@ -63,3 +63,17 @@ Bajo → Bonafide → Pisound, 45 s tocando normal y fuerte (`sutge level`).
   con el GAIN en otra posición, eran −102 dBFS.
 
 Con GAIN al mínimo sobran unos 10 dB antes de saturar. Falta repetirlo con guitarra.
+
+### Ruido con el bajo conectado (sin resolver)
+En la primera escucha se oyó un hiss. Bonafide y ampli iban con pilas; lo único
+de la cadena enchufado a la red era el cargador de la Pi. `tools/noise.py`:
+
+| Banda | Con el bajo | Entrada vacía |
+|---|---|---|
+| 1–5 kHz | −70 dBFS | −118 dBFS |
+| 5–10 kHz | −73 dBFS | −117 dBFS |
+| 10–15 kHz | −65 dBFS | sin medir |
+
+Tonos en 14,28 kHz con copias cada 100 Hz, en 8 y 16 kHz, y armónicos de 100 Hz.
+Con silencio digital a la entrada, el motor da silencio digital.
+Siguiente prueba: alimentar la Pi con una batería externa.
