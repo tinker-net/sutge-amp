@@ -64,6 +64,8 @@ pub struct Amp {
     /// Slot in use, or the one that will sound when the audio is turned on.
     last: usize,
     favorites: BTreeSet<String>,
+    /// Chosen lately, the last one first.
+    recent: Vec<String>,
     appearance: BTreeMap<String, String>,
     metronome: metronome::Settings,
     /// While tuning: whether to go back to playing afterwards.
@@ -106,6 +108,8 @@ fn picture_name(key: &str) -> bool {
         && key.bytes().all(|b| ok(b) || b == b'-' || b == b'_')
 }
 
+/// Captures and cabinets remembered as recent.
+const RECENT: usize = 60;
 /// Memory of the amplifier, as it was saved.
 struct Memory {
     presets: Vec<Preset>,
@@ -113,6 +117,8 @@ struct Memory {
     block: usize,
     periods: usize,
     favorites: BTreeSet<String>,
+    /// Chosen lately, the last one first.
+    recent: Vec<String>,
     appearance: BTreeMap<String, String>,
 }
 impl Memory {
@@ -137,6 +143,10 @@ impl Memory {
             last: slot(&s["last"]).unwrap_or(0),
             block: or(size("buffer"), BLOCKS.contains(&size("buffer")), 64),
             periods: or(size("periods"), (2..=4).contains(&size("periods")), 3),
+            recent: disk::load(&data.join("recent.json"), |v| {
+                serde_json::from_value(v.clone()).ok()
+            })
+            .unwrap_or_default(),
             favorites: disk::load(&data.join("favorites.json"), |v| {
                 serde_json::from_value(v.clone()).ok()
             })
@@ -182,6 +192,7 @@ impl Amp {
             config,
             last: m.last,
             favorites: m.favorites,
+            recent: m.recent,
             appearance: m.appearance,
             metronome: Default::default(),
             tuner: None,
@@ -320,6 +331,9 @@ impl Amp {
             }
         }
         let p = self.even(i, p)?;
+        self.set(i, p)
+    }
+    fn set(&mut self, i: usize, p: Preset) -> Result<(), String> {
         if self.on() {
             self.play(&p)?;
         }
@@ -371,6 +385,10 @@ impl Amp {
 
     pub fn command(&mut self, name: &str, v: &Value) -> Result<(), String> {
         match name {
+            // Back to a sound as it was, MASTER included.
+            "edit" if v["exact"] == true => {
+                self.set(slot(&v["slot"])?, Preset::parse(&v["preset"])?)?
+            }
             "edit" | "save" => self.edit(slot(&v["slot"])?, Preset::parse(&v["preset"])?)?,
             "apply" => {
                 self.edit(slot(&v["slot"])?, Preset::parse(&v["preset"])?)?;
@@ -472,6 +490,14 @@ impl Amp {
                 }
                 self.save_file("favorites.json", json!(self.favorites))?;
             }
+            "recent" => {
+                let path = string(v, "path")?;
+                self.library.file(path)?;
+                self.recent.retain(|f| f != path);
+                self.recent.insert(0, path.into());
+                self.recent.truncate(RECENT);
+                self.save_file("recent.json", json!(self.recent))?;
+            }
             "appearance" => {
                 let values = v["values"].as_object().ok_or("Invalid appearance map")?;
                 let merge = v["merge"] == true;
@@ -518,8 +544,10 @@ impl Amp {
                 }
                 self.library.delete(path, kind)?;
                 self.favorites.retain(|f| !inside(f));
+                self.recent.retain(|f| !inside(f));
                 self.appearance.retain(|f, _| !inside(f));
                 self.save_file("favorites.json", json!(self.favorites))?;
+                self.save_file("recent.json", json!(self.recent))?;
                 self.save_file("appearance.json", json!(self.appearance))?;
             }
             _ => return Err("Not found".into()),
@@ -537,6 +565,7 @@ impl Amp {
             *s = self.presets[self.last].structure();
         }
         self.favorites = self.favorites.iter().map(to).collect();
+        self.recent = self.recent.iter().map(to).collect();
         self.appearance = std::mem::take(&mut self.appearance)
             .into_iter()
             .map(|(f, k)| (to(&f), k))
@@ -544,6 +573,7 @@ impl Amp {
         self.unsaved.presets = true;
         self.save_now()?;
         self.save_file("favorites.json", json!(self.favorites))?;
+        self.save_file("recent.json", json!(self.recent))?;
         self.save_file("appearance.json", json!(self.appearance))
     }
 
@@ -750,6 +780,7 @@ impl Amp {
         v["telemetry"] = self.telemetry();
         v["poweroff_enabled"] = true.into();
         v["favorites"] = json!(self.favorites);
+        v["recent"] = json!(self.recent);
         v["amp_art"] = json!(self.pictures());
         v["appearance"] = json!(self.appearance);
         v["logs"] = json!(logs);
