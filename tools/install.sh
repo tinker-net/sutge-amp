@@ -46,6 +46,13 @@ fi
 
 sudo mv "$bin.new" "$bin"
 sed "s/@USER@/$(id -un)/" tools/sutge-amp.service | sudo tee "$unit" >/dev/null
+# The Pisound button: what its gestures call. The gestures stay as they are.
+if exists pisound-btn.service; then
+  sudo install -m 755 tools/button.sh /usr/local/bin/sutge-button
+  for a in stomp next identify audio hotspot shutdown; do
+    sudo ln -sfn sutge-button "/usr/local/bin/sutge-button-$a"
+  done
+fi
 sudo systemctl daemon-reload
 if exists sutge.service; then sudo systemctl disable --now sutge.service; fi
 sudo systemctl enable sutge-amp.service
