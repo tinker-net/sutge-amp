@@ -1810,11 +1810,13 @@ html body #captureDialog[open]{display:flex;flex-direction:column;box-sizing:bor
 html body #captureDialog .picker-grid{flex:1 1 0;height:auto;min-height:80px;overflow:hidden}
 html body #captureDialog .picker-grid>*{min-height:0}
 html body #captureDialog .picker-head,html body #captureDialog .catalog-toolbar,html body #captureDialog .catalog-navigation,html body #captureDialog #catalogFilters,html body #captureDialog .picker-footer{flex:0 0 auto}
-.match-gain{order:9;display:block;min-height:20px;margin:2px 0 0}
-html body .knob button.match-gain{width:auto;max-width:100%;padding:3px 7px;font-size:9px;line-height:12px;font-weight:650;letter-spacing:.4px;white-space:nowrap;color:#a3a19e;background:#1b1a18;border:1px solid #55524c;border-radius:4px;box-shadow:none;cursor:pointer}
+/* Beside their knob, never below it: the bar must not grow. */
+.controls-panel .knob{--dial:clamp(36px,3.8vw,68px)}
+@media(max-width:1000px){.controls-panel .knob{--dial:clamp(34px,6.6vw,56px)}}
+@media(max-width:560px){.controls-panel .knob{--dial:clamp(34px,11vw,45px)}}
+html body .knob button.match-gain{position:absolute;z-index:3;left:calc(50% + var(--dial)/2 + 4px);top:calc(18px + var(--dial)/2);transform:translateY(-50%);width:min-content;min-width:0!important;min-height:0!important;margin:0;padding:3px 4px;font-size:8px;line-height:9px;font-weight:650;letter-spacing:.2px;text-align:center;white-space:normal;color:#a3a19e;background:#1b1a18;border:1px solid #55524c;border-radius:4px;box-shadow:none;cursor:pointer}
 html body .knob button.match-gain.on{color:#1a1510;background:#d9aa64;border-color:#d9aa64}
 html body .knob button.match-gain:disabled{opacity:.4;cursor:default}
-@media(max-width:600px){html body .knob button.match-gain{padding:3px 4px;font-size:8px;letter-spacing:0}}
 html body .knob button.match-gain.shut{color:#ff9a90;border-color:#8a3d36}
 .rail-slider{display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr) 58px;align-items:center;gap:10px}
 .rail-slider output{text-align:right;font-variant-numeric:tabular-nums}
@@ -2212,7 +2214,7 @@ function learnGate(){
 }
 function drawGate(data){
  const b=el("gateAuto"),on=Number(el("gate").value)>-81;
- b.textContent=gateLearn?"LISTENING":"AUTO";b.classList.toggle("on",!!gateLearn);
+ b.textContent=gateLearn?"WAIT":"AUTO";b.classList.toggle("on",!!gateLearn);
  // Lit in a dim red while the gate is shut.
  b.classList.toggle("shut",!gateLearn&&on&&data.valid&&data.gate_open===false);
  if(!gateLearn)return;
@@ -2262,7 +2264,7 @@ for(const [key,[min,max,step]] of Object.entries(ranges)){
  out.addEventListener("blur",()=>{commit();update();});
  out.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();out.blur();}if(e.key==="Escape"){e.preventDefault();cancelEdit=true;out.blur();}});
  let drag=null;dial.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();input.focus();drag={y:e.clientY,x:e.clientX,v:Number(input.value)};dial.setPointerCapture(e.pointerId);});dial.addEventListener("pointermove",e=>{if(!drag)return;const delta=(drag.y-e.clientY+e.clientX-drag.x)*(max-min)/(e.shiftKey?2000:200);drag.v=Math.max(min,Math.min(max,drag.v+delta));drag.y=e.clientY;drag.x=e.clientX;setValue(Math.round((drag.v-min)/step)*step+min);});for(const ev of ["pointerup","pointercancel","lostpointercapture"])dial.addEventListener(ev,()=>drag=null);
- if(key==="input"){const b=document.createElement("button");b.type="button";b.id="matchGain";b.className="match-gain";b.textContent="MATCH GAIN";b.setAttribute("aria-pressed","false");b.onclick=()=>{const o=el("level_match");o.checked=!o.checked;o.dispatchEvent(new Event("change",{bubbles:true}));};label.append(b);}else if(key==="gate"){const b=document.createElement("button");b.type="button";b.id="gateAuto";b.className="match-gain";b.textContent="AUTO";b.title="Mute the strings and press: it listens for 2 seconds and sets the threshold just above the noise";b.onclick=learnGate;label.append(b);}else{const b=document.createElement("span");b.className="match-gain";b.setAttribute("aria-hidden","true");label.append(b);}
+ if(key==="input"){const b=document.createElement("button");b.type="button";b.id="matchGain";b.className="match-gain";b.textContent="MATCH GAIN";b.setAttribute("aria-pressed","false");b.onclick=()=>{const o=el("level_match");o.checked=!o.checked;o.dispatchEvent(new Event("change",{bubbles:true}));};label.append(b);}else if(key==="gate"){const b=document.createElement("button");b.type="button";b.id="gateAuto";b.className="match-gain";b.textContent="AUTO";b.title="Mute the strings and press: it listens for 2 seconds and sets the threshold just above the noise";b.onclick=learnGate;label.append(b);}
  el("controls").append(label);update();
 }
 function requestDeadline(path,body){
