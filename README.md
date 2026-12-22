@@ -22,5 +22,6 @@ tools/compare.py                              # ampli, tono y compresor contra S
 tools/parity.sh BIBLIOTECA CARPETA_NAM_CORE   # cada captura contra NAM Core
 target/release/sutge                          # muestra las órdenes
 target/release/sutge check                    # la tarjeta real, en silencio
+tools/page.sh BIBLIOTECA                      # maneja la página entera en silencio (node)
 tools/effects.py                              # duración, densidad y coste de cada reverb
 ```

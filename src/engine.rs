@@ -35,6 +35,8 @@ fn get(a: &AtomicU32) -> f32 {
 pub struct Meters {
     input: AtomicU32,
     output: AtomicU32,
+    gate: AtomicU32,
+    gate_open: AtomicBool,
     /// Into the captures, out of them, after the cabinets, before the output
     /// protection. Highest since they were last read.
     inside: [AtomicU32; 4],
@@ -56,6 +58,10 @@ impl Meters {
     /// Input and output peaks of the last 50 ms.
     pub fn levels(&self) -> (f32, f32) {
         (get(&self.input), get(&self.output))
+    }
+    /// What the noise gate hears, and whether it is open.
+    pub fn gate(&self) -> (f32, bool) {
+        (get(&self.gate), self.gate_open.load(Relaxed))
     }
     pub fn inside(&self) -> [f32; 4] {
         std::array::from_fn(|i| f32::from_bits(self.inside[i].swap(0, Relaxed)))
@@ -259,6 +265,7 @@ impl Engine {
         if clips > 0 {
             m.input_clips.fetch_add(clips as u32, Relaxed);
         }
+        let (key, open) = self.current.gate();
         let p = &mut self.current.peaks;
         p[3] = p[3].max(before);
         self.meter = (
@@ -269,6 +276,8 @@ impl Engine {
         if self.meter.0 >= METER {
             put(&m.input, self.meter.1);
             put(&m.output, self.meter.2);
+            put(&m.gate, key);
+            m.gate_open.store(open, Relaxed);
             self.meter = (0, 0.0, 0.0);
             // Positive floats order like their bits.
             for (a, v) in m.inside.iter().zip(std::mem::take(p)) {

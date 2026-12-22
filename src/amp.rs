@@ -739,7 +739,9 @@ impl Amp {
         let m = &self.controls.meters;
         let (input, output) = if on { m.levels() } else { (0.0, 0.0) };
         let mut v = json!({
-            "valid": on, "input": input, "output": output, "pitch": self.tuner_reading(),
+            "valid": on, "input": input, "output": output,
+            "input_clips": m.input_clips.load(Relaxed),
+            "gate_key": m.gate().0, "gate_open": m.gate().1, "pitch": self.tuner_reading(),
             "metro_beat": if on { m.beat() } else { 0 }, "instance": self.instance,
         });
         if seen != (self.instance.as_str(), &self.button_revision.to_string()) {

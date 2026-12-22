@@ -296,3 +296,15 @@ el sonido fijo): el bloque usó 0,66–0,77 ms de procesador, pero tardó 2,2–
 En el servicio instalado no se reproduce: 0 cortes en 103 s, con A2 e IR, con los seis
 sonidos de la comprobación y con cuatro programas ocupando la Pi; otros programas
 no interrumpen el hilo. Causa sin conocer; el servicio anota cada corte.
+
+## Match Gain, puerta y página
+- Volumen al encender Match Gain, 24 amplis, con guitarra sintética: tocando fuerte,
+  +0,2 dB de mediana (−2,5 a +5,3); flojo, −2,4 (−9,7 a +1,4). Es una ganancia fija:
+  no puede cuadrar a la vez a todos los niveles.
+- Puerta: escucha entre 90 y 1500 Hz, abre en el umbral y cierra 6 dB por debajo.
+  Al apagar la cuerda baja 60 dB en menos de 0,4 s; una nota que se apaga sola no
+  tiembla. Un zumbido de 50 Hz a −44 dBFS y un pitido de 14 kHz a −34 no la abren con
+  el umbral en −50. Solo con señales sintéticas; el ruido que suena bajo la nota
+  sigue ahí.
+- `tools/page.sh`: 30 comprobaciones con la página real y un DOM simulado. No prueba
+  el aspecto.
