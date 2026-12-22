@@ -1,7 +1,7 @@
 # Pendientes
 
-1. `tools/install.sh`: primera vez en la Pisound con tiempo real. Sin él hay
-   cortes sueltos (ver mediciones); con él no debe haber ninguno.
+1. Cortes sueltos que solo salen en la comprobación del instalador: buscar la causa
+   (ver mediciones). En el servicio instalado, ninguno hasta ahora.
 2. Prueba con guitarra: sonido, botón, cambios, afinador, página en el móvil.
 3. Prueba de horas con temperatura (T-2, T-6).
 4. Latencia real con un cable de salida a entrada.

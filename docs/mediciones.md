@@ -289,3 +289,10 @@ del servicio (`journalctl -u sutge-amp`). Falta saber la causa con tiempo real.
 - Corrección en la Pisound: 1,14 − 15 = −13,9 dB. Super Reverb VB Clean WRM, nota a
   −10 dBFS: distorsión de 17,9 a 2,3 % (A2) y de 19,8 a 1,1 % (A1); 9 y 7 dB menos
   de volumen.
+
+## Cortes sueltos de la comprobación
+En dos instalaciones con tiempo real, un corte por pasada (uno tras un cambio, otro con
+el sonido fijo): el bloque usó 0,66–0,77 ms de procesador, pero tardó 2,2–2,6 ms.
+En el servicio instalado no se reproduce: 0 cortes en 103 s, con A2 e IR, con los seis
+sonidos de la comprobación y con cuatro programas ocupando la Pi; otros programas
+no interrumpen el hilo. Causa sin conocer; el servicio anota cada corte.
