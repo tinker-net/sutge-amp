@@ -1,9 +1,8 @@
 //! `sutge serve`: the whole amplifier as an appliance. It starts silent, with
 //! everything ready to sound when it is asked to.
 use crate::amp::{saved_buffer, silent_engine, Amp, MAX_PICTURE};
-use crate::cloud::Cloud;
 use crate::http::{self, Content, Request, Response};
-use crate::{assets, backup, device, info, rt};
+use crate::{assets, backup, device, info, level, preset::Preset, rt};
 use serde_json::{json, Value};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
@@ -17,7 +16,6 @@ const MAX_FILE: usize = 32 << 20;
 
 struct App {
     amp: Mutex<Amp>,
-    cloud: Mutex<Cloud>,
 }
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     // A request that panicked must not take the controls away from the rest.
@@ -109,21 +107,27 @@ fn post(app: &App, q: &mut Request) -> Result<Response, String> {
                 info::capture(&raw)?
             });
         }
-        "tone3000/download" => {
-            let v = q.json()?;
-            let d = lock(&app.cloud).download(&v)?;
-            let mut amp = lock(&app.amp);
-            if amp.library.file(&d.name).is_err() {
-                amp.library.create_folder("TONE3000")?;
-                amp.library.upload(&d.name, &d.data)?;
+        // How the level of a preset would be corrected.
+        "level" => {
+            let p = Preset::parse(&q.json()?["preset"])?;
+            let chain = p.stages();
+            let mut files = vec![];
+            for s in &chain {
+                files.push(lock(&app.amp).library.file(&s.path)?);
             }
-            return ok(json!({"file": d.name}));
+            let mut declared = vec![];
+            for f in files {
+                let raw = std::fs::read(f).map_err(|e| e.to_string())?;
+                declared.push(info::levels(&raw)?);
+            }
+            let plan = level::plan(&chain.iter().zip(declared).collect::<Vec<_>>());
+            return ok(match plan {
+                Some(p) => json!({"known": true, "estimated": p.estimated,
+                    "db": 20.0 * p.guitar.log10()}),
+                None => json!({"known": false, "captures": chain.len()}),
+            });
         }
         _ => {}
-    }
-    if let Some(op) = name.strip_prefix("tone3000/") {
-        let v = q.json()?;
-        return ok(lock(&app.cloud).action(op, &v)?);
     }
     if name == "backup/export" || name == "backup/restore" {
         let mut amp = lock(&app.amp);
@@ -352,7 +356,6 @@ pub fn run(args: &[String], stop: &AtomicBool) -> Result<(), String> {
     let (amp, audio) = prepare(o)?;
     let device = amp.device.clone();
     let app = Arc::new(App {
-        cloud: Mutex::new(Cloud::new(&amp.data)),
         amp: Mutex::new(amp),
     });
 

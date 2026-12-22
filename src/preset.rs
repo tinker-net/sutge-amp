@@ -92,7 +92,8 @@ preset! {
     bypass_ir: bool = false,
     bypass_ir_a: bool = false,
     bypass_ir_b: bool = false,
-    // Front panel.
+    // Front panel. `level_match` gives captures the level they were made with.
+    level_match: Option<bool> = None,
     input: f64 = 1.0,
     output: f64 = 0.15,
     bass: f64 = 0.0,
@@ -172,6 +173,14 @@ impl Preset {
         }
         if (0.2..0.3).contains(&self.decay) {
             self.decay = 0.3;
+        }
+        // Presets from before this existed keep sounding as they did.
+        if self.level_match.is_none() {
+            let captures = self
+                .files()
+                .iter()
+                .any(|f| f.to_lowercase().ends_with(".nam"));
+            self.level_match = Some(!captures);
         }
         // An IR in the amplifier's place is a cabinet.
         if self.second.to_lowercase().ends_with(".wav") {
@@ -479,6 +488,7 @@ impl Preset {
         }
         let f = |v: f64| v as f32;
         Knobs {
+            level_match: self.level_match == Some(true),
             input: f(self.input),
             output: f(self.output),
             tone: [f(self.bass), f(self.mid), f(self.treble)],
@@ -511,6 +521,7 @@ pub const MAX_STAGES: usize = 18;
 
 #[derive(Clone, Copy)]
 pub struct Knobs {
+    pub level_match: bool,
     pub input: f32,
     pub output: f32,
     pub tone: [f32; 3],

@@ -13,7 +13,7 @@ use crate::dsp::{
     Glide,
 };
 use crate::preset::{Knobs, Preset};
-use crate::{ir::Cabinet, nam::Capture, nam::Size, rt, CHUNK, FRAME_STEP, MAX_BLOCK, RATE};
+use crate::{ir::Cabinet, level, nam::Capture, nam::Size, rt, CHUNK, FRAME_STEP, MAX_BLOCK, RATE};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
@@ -43,6 +43,8 @@ struct Stage {
     /// in, it would thump into the amp at every press of the switch.
     rest: f32,
     gain: [Glide; 2],
+    /// To give the capture its own level: see `level`.
+    level: [f32; 2],
 }
 impl Stage {
     fn run(&mut self, trims: [f32; 2], x: &[f32], out: &mut [f32], peaks: &mut [f32; 4]) {
@@ -81,6 +83,9 @@ struct Voice {
     reverb_post: bool,
     gate: Gate,
     input: Glide,
+    level: Glide,
+    /// What `level` is when it is on.
+    matched: f32,
     comp_pre: Compressor,
     modulation: Vec<Modulation>,
     before: Echoes,
@@ -122,6 +127,9 @@ impl Voice {
             r.run(k.reverb, k.decay, false, [&mut *x, &mut []]);
         }
 
+        let level = if k.level_match { self.matched } else { 1.0 };
+        x.iter_mut().for_each(|x| *x *= self.level.to(level));
+
         // Captures. `split` tells that left and right already differ.
         let mut split = false;
         let mut cabinets = !self.own_cabinets;
@@ -132,6 +140,11 @@ impl Voice {
         let to = balance + (k.balance - balance) * (n as f32 / 480.0).min(1.0);
         let mut amp = 0;
         for (s, trims) in self.stages.iter_mut().zip(k.trims) {
+            let trims = if k.level_match {
+                [trims[0] * s.level[0], trims[1] * s.level[1]]
+            } else {
+                trims
+            };
             s.run(trims, x, wet, peaks);
             if s.stomp {
                 // It runs even when it is off: a stopped capture would come
@@ -315,7 +328,8 @@ impl Rig {
             })
         };
         let mut stages = vec![];
-        for (s, trims) in p.stages().iter().zip(knobs.trims) {
+        let chain = p.stages();
+        for (s, trims) in chain.iter().zip(knobs.trims) {
             let size = if s.lite { Size::Lite } else { Size::Full };
             let mut capture =
                 Capture::load(&find(&s.path)?, size).map_err(|e| named(&s.path, e))?;
@@ -331,7 +345,20 @@ impl Rig {
                 cab: s.cab,
                 rest: rest[0],
                 gain: trims.map(Glide),
+                level: [1.0; 2],
             });
+        }
+        let declared = stages.iter().map(|s| &s.capture);
+        let declared = declared.map(|c| [c.input_level_dbu, c.output_level_dbu]);
+        let mut matched = 1.0;
+        if let Some(plan) = level::plan(&chain.iter().zip(declared).collect::<Vec<_>>()) {
+            matched = plan.guitar;
+            for (s, level) in stages.iter_mut().zip(plan.stages) {
+                s.level = level;
+                if knobs.level_match {
+                    s.gain = [0, 1].map(|i| Glide(s.gain[i].0 * level[i]));
+                }
+            }
         }
         let cabinet = |path: &str| -> Result<Option<Cabinet>, String> {
             if path.is_empty() {
@@ -356,6 +383,8 @@ impl Rig {
                 reverb_post,
                 gate: Gate::default(),
                 input: Glide(knobs.input),
+                level: Glide(if knobs.level_match { matched } else { 1.0 }),
+                matched,
                 comp_pre: Compressor::default(),
                 modulation: (0..sides)
                     .map(|i| Modulation::new(p.modulation_kind(), 0.25 * i as f32))

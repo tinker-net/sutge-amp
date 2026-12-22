@@ -25,6 +25,7 @@ pub struct Capture {
     net: Net,
     /// Analogue level, in dBu, that the capture expects at digital full scale.
     pub input_level_dbu: Option<f32>,
+    pub output_level_dbu: Option<f32>,
     pub loudness: Option<f32>,
 }
 
@@ -85,6 +86,7 @@ impl Capture {
         let mut c = Capture {
             net,
             input_level_dbu: meta("input_level_dbu"),
+            output_level_dbu: meta("output_level_dbu"),
             loudness: meta("loudness"),
         };
         c.settle();

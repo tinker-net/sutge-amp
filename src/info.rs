@@ -1,6 +1,24 @@
 //! What a file says about itself, for the information panels.
 use serde_json::{json, Map, Value};
 
+/// Input and output levels that a capture declares, in dBu.
+pub fn levels(raw: &[u8]) -> Result<crate::level::Declared, String> {
+    #[derive(serde::Deserialize)]
+    struct File {
+        metadata: Option<Value>,
+        config: Option<Value>,
+    }
+    let f: File = serde_json::from_slice(raw).map_err(|e| e.to_string())?;
+    let config = f.config.unwrap_or_default();
+    let full = config["submodels"].as_array().and_then(|s| s.last());
+    let inner = full.map(|s| &s["model"]["metadata"]);
+    let outer = f.metadata.unwrap_or_default();
+    Ok(["input_level_dbu", "output_level_dbu"].map(|k| {
+        let v = outer[k].as_f64().or_else(|| inner?[k].as_f64());
+        v.map(|v| v as f32)
+    }))
+}
+
 fn clean(v: &Value, depth: u32) -> Value {
     match v {
         _ if depth > 5 => "[nested data]".into(),

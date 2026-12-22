@@ -278,3 +278,14 @@ tiempo real. Repetida sin él: 3 cortes, con 0,46–0,53 ms de procesador por bl
 de 1,33 ms; el sistema tuvo parado al motor. Ahora solo rechaza si el motor es
 lento o hay más de 2 cortes, y cada corte queda explicado, también en el registro
 del servicio (`journalctl -u sutge-amp`). Falta saber la causa con tiempo real.
+
+## Nivel de entrada de las capturas
+- 168 A2 declaran +15 dBu. Las 186 A1 y los pedales no dicen nada; Amalgam publica
+  «typically around +15 dBu» (amalgamcaptures.com/faq).
+- 30 amplis están en A1 y A2. Diferencia de nivel entre formatos: mediana −0,1 dB
+  comparando la señal y −0,7 dB comparando dónde comprimen; media +0,8 ± 1,1 dB.
+  Una captura suelta se desvía hasta 15 dB (desviación típica 6): no se puede deducir una a
+  una, solo en conjunto.
+- Corrección en la Pisound: 1,14 − 15 = −13,9 dB. Super Reverb VB Clean WRM, nota a
+  −10 dBFS: distorsión de 17,9 a 2,3 % (A2) y de 19,8 a 1,1 % (A1); 9 y 7 dB menos
+  de volumen.

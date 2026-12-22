@@ -10,7 +10,8 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
   it. It is stopped only by its owner. Only one program can hold the Pisound.
 - The output goes to an FRFR monitor: never play sound without telling the user.
 - SUTGE 0.8 is the yardstick for sound, page and behaviour. The page
-  (`assets/web.html`) is an exact copy of its page. Ask before changing any of it.
+  (`assets/web.html`) is that page without TONE3000 (removed by the owner) and
+  with the capture level switch. Ask before changing any of it.
 - Modulation, analogue and tape echo and the reverbs are not those of 0.8: the
   owner found them artificial and asked to replace them (December 2026).
 - Audio always starts off.

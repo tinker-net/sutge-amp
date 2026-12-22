@@ -9,7 +9,7 @@ Estado: ✔ cumplido y comprobado · ◐ parcial · ○ por hacer.
 | S-1 | Solo capturas NAM A1 estándar y A2 (Full y Lite). Lo demás se rechaza con un mensaje claro | ✔ `tests/reference.rs` |
 | S-2 | Cada captura suena como en NAM Core: diferencia menor de −90 dB | ✔ `tools/parity.sh` |
 | S-3 | IR completos, hasta 4 s, a su nivel original y sin latencia añadida | ✔ prueba en `src/ir.rs` |
-| S-4 | Nivel de entrada correcto: si la captura declara `input_level_dbu`, se compensa respecto a la Pisound (+1,14 dBu a fondo de escala con GAIN al mínimo). El ajuste es visible y se puede cambiar | ○ el dato ya se lee |
+| S-4 | Nivel de entrada correcto: cada captura recibe la guitarra al nivel con que se grabó, según su `input_level_dbu`; las de Amalgam que no lo dicen, a +15 dBu; si no se sabe, no se toca. Pisound: +1,14 dBu a fondo de escala con GAIN al mínimo. Se ve y se apaga en la página | ✔ `src/level.rs`; falta oírlo con guitarra |
 | S-5 | Sin AGC ni normalización ocultos | ✔ no existen |
 | S-6 | Arranques, cambios y Stomp sin chasquidos ni restos de sonido anterior | ✔ `tests/engine.rs` |
 

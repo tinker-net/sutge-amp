@@ -717,7 +717,6 @@ impl Amp {
         v["folders"] = json!(index.folders);
         v["instance"] = self.instance.as_str().into();
         v["telemetry"] = self.telemetry();
-        v["cloud_enabled"] = true.into();
         v["poweroff_enabled"] = true.into();
         v["favorites"] = json!(self.favorites);
         v["amp_art"] = json!(self.pictures());

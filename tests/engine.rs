@@ -77,7 +77,13 @@ fn folder() -> &'static PathBuf {
             let mut y = [0.0; BLOCK];
             parse(&w).process(&[0.0; BLOCK], &mut y);
             w[end - 2] -= y[0] / w[end - 1];
-            std::fs::write(dir.join(name), a1_json(&w).to_string()).unwrap();
+            let mut file = a1_json(&w);
+            for name in [name.to_string(), format!("amalgam {name}")] {
+                std::fs::write(dir.join(name), file.to_string()).unwrap();
+            }
+            // The same sound, saying what level it was made with.
+            file["metadata"] = json!({"input_level_dbu": 12, "output_level_dbu": 9});
+            std::fs::write(dir.join(format!("said {name}")), file.to_string()).unwrap();
         }
         for (name, seed) in [("cab.wav", 5), ("cab2.wav", 6)] {
             let mut r = Rng(seed);
@@ -402,4 +408,43 @@ fn real_pedals_switch_silently() {
         worst = (worst.0.max(r.0), worst.1.max(r.1));
     }
     assert!(worst.0 < 1e-4 && worst.1 < 6e-4, "{worst:?}");
+}
+
+/// Matching the level is the same as doing it by hand, and the amp gets the same
+/// guitar whether there is a pedal, switched off, or none.
+#[test]
+fn captures_get_the_level_they_were_made_with() {
+    let x = sine(196.0, round(SECOND / 2), 0.3);
+    let render = |mut v: Value| {
+        v["ir"] = "cab.wav".into();
+        v["output"] = 0.3.into();
+        play(&mut start(v).0, &x)[0][SECOND / 4..].to_vec()
+    };
+    let far = |a: &[f32], b: &[f32]| {
+        let d: Vec<f32> = a.iter().zip(b).map(|(a, b)| a - b).collect();
+        peak(&d) / peak(b)
+    };
+    let by = |db: f32| 10f32.powf(db / 20.0);
+
+    let hand = |db: f32| render(json!({"second": "amp.nam", "input": by(db)}));
+    let said = render(json!({"second": "said amp.nam", "level_match": true}));
+    assert!(far(&said, &hand(1.14 - 12.0)) < 1e-4);
+    let maker = render(json!({"second": "amalgam amp.nam", "level_match": true}));
+    assert!(far(&maker, &hand(1.14 - 15.0)) < 1e-4);
+    // Unknown, switched off, or from before this existed: untouched.
+    for v in [
+        json!({"second": "amp.nam", "level_match": true}),
+        json!({"second": "said amp.nam", "level_match": false}),
+        json!({"second": "said amp.nam"}),
+    ] {
+        assert_eq!(render(v), hand(0.0));
+    }
+
+    let mut v = json!({"model": "said pedal.nam", "nam1_enabled": false,
+        "second": "amalgam amp.nam", "level_match": true});
+    assert!(far(&render(v.clone()), &maker) < 1e-4);
+    v["nam1_enabled"] = true.into();
+    let by_hand = render(json!({"model": "pedal.nam", "second": "amp.nam",
+        "input": by(1.14 - 12.0), "nam1_out_db": 9.0 - 15.0}));
+    assert!(far(&render(v), &by_hand) < 1e-4);
 }
