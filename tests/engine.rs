@@ -194,13 +194,21 @@ fn any_sound_follows_any_other_without_memory_faults_or_clicks() {
         let load = new.load;
         c.change(new);
         // The input goes round whole cycles: 75 Hz is 640 samples.
-        let y = play(&mut e, &sine(75.0, 640 * 60, 0.2));
+        // In some, the processor falls short while the new sound gets ready.
+        let x = sine(75.0, 640 * 60, 0.2);
+        let (first, rest) = x.split_at(BLOCK * (1 + 40 * (turn % 3)));
+        let mut y = play(&mut e, first);
+        if turn % 3 > 0 {
+            e.relieve();
+        }
+        let more = play(&mut e, rest);
+        y.iter_mut().zip(more).for_each(|(y, m)| y.extend(m));
         c.collect();
         let worst = click(&y[0]).max(click(&y[1]));
         // Two sounds may overlap, and pieces of 640 are not of 64 x 640.
         // The margin is a step of 0.0001, 80 dB below full scale. When both do
         // not fit at once the new one starts cold, after a silence.
-        let together = load + loads < 0.45;
+        let together = load + loads < 0.45 && turn % 3 == 0;
         let limit = 1.5 * (calm[last] + calm[next]) + if together { 3e-4 } else { 1e-3 };
         if worst >= limit {
             for (side, y) in y.iter().enumerate() {

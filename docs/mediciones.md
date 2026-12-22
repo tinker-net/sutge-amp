@@ -290,12 +290,17 @@ del servicio (`journalctl -u sutge-amp`). Falta saber la causa con tiempo real.
   −10 dBFS: distorsión de 17,9 a 2,3 % (A2) y de 19,8 a 1,1 % (A1); 9 y 7 dB menos
   de volumen.
 
-## Cortes sueltos de la comprobación
-En dos instalaciones con tiempo real, un corte por pasada (uno tras un cambio, otro con
-el sonido fijo): el bloque usó 0,66–0,77 ms de procesador, pero tardó 2,2–2,6 ms.
-En el servicio instalado no se reproduce: 0 cortes en 103 s, con A2 e IR, con los seis
-sonidos de la comprobación y con cuatro programas ocupando la Pi; otros programas
-no interrumpen el hilo. Causa sin conocer; el servicio anota cada corte.
+## Cortes de la comprobación: dos causas
+Reproducidos con la memoria y el disco ocupados, como tras compilar
+(grabación del planificador con ftrace):
+1. Paradas de hasta 58 ms dentro del motor con menos de 1 ms de procesador: `kcompactd`
+   mueve páginas, también las bloqueadas, y el audio espera en `migration_entry_wait` si
+   toca una. Con `vm.compact_unevictable_allowed=0` no se repite (3 pasadas);
+   bloqueos de memoria del hilo, de 24 a 2. Lo pone el servicio al arrancar y lo
+   devuelve a 1 al parar.
+2. Al cambiar entre dos sonidos pesados corren los dos a la vez 170 ms: 0,75–0,86 ms
+   por bloque de 0,67. La estimación se hace al cargar y se queda corta con la memoria
+   ocupada. Si un bloque pasa del 70 % de su tiempo, el cambio sigue por turnos.
 
 ## Match Gain, puerta y página
 - Volumen al encender Match Gain, 24 amplis, con guitarra sintética: tocando fuerte,

@@ -30,12 +30,16 @@ running=""
 for s in sutge-amp sutge; do
   if systemctl is-active --quiet "$s"; then running=$s; sudo systemctl stop "$s"; fi
 done
+# As the service does. Building has just filled the memory, so it matters here.
+still() { sudo sysctl -q "vm.compact_unevictable_allowed=$1" || true; }
+still 0
 echo "Comprobando el audio en silencio, alrededor de un minuto..."
 if ! sudo systemd-run --quiet --wait --pipe --collect -p "User=$(id -un)" \
   -p SupplementaryGroups=audio -p LimitRTPRIO=80 -p LimitMEMLOCK=infinity -p UMask=0077 \
   "$bin.new" check; then
   echo "No supera la comprobación: no se instala y todo queda como estaba."
   sudo rm -f "$bin.new"
+  still 1
   [[ -z $running ]] || sudo systemctl start "$running"
   exit 1
 fi

@@ -17,6 +17,8 @@ pub const KNEE: f32 = 0.9;
 /// Two sounds run together during a change only if they fit in this much time.
 /// The processor may be at 1.5 GHz then, and take 0.1 s to reach 2.4.
 const ROOM: f32 = 0.45;
+/// Most of a cabinet and of a capture is over in this time, 43 ms.
+const SEAM: usize = 2048;
 /// A new meter reading every 50 ms.
 const METER: usize = RATE as usize / 20;
 /// The longest that old repeats go on after a change of sound.
@@ -138,6 +140,8 @@ struct Change {
     elapsed: usize,
     /// Both sounds do not fit at once: one leaves, then the other enters.
     in_turn: bool,
+    /// When the new sound starts to be heard.
+    warm: usize,
     /// The new sound goes on with the old delay and reverb.
     shared: bool,
 }
@@ -286,6 +290,20 @@ impl Engine {
         }
     }
 
+    /// The last block took too long. If a new sound is getting ready beside the
+    /// old one, unheard as yet, they take turns instead: an estimate made at
+    /// rest falls short when other programs keep the memory busy.
+    pub fn relieve(&mut self) {
+        if let Some(c) = &mut self.change {
+            if !c.in_turn && c.elapsed < WARM {
+                (c.in_turn, c.elapsed) = (true, 0);
+                // It will have missed a piece of guitar: that seam must fade
+                // from its memory before it is heard.
+                c.warm = FADE + SEAM;
+            }
+        }
+    }
+
     fn start_change(&mut self, c: &Controls) {
         if self.change.is_some() || c.incoming.load(Relaxed).is_null() {
             return;
@@ -298,8 +316,10 @@ impl Engine {
         if !p.is_null() {
             // SAFETY: the mailbox owned this rig and now we do.
             let rig = unsafe { Box::from_raw(p) };
+            let in_turn = self.current.load + rig.load > ROOM;
             self.change = Some(Change {
-                in_turn: self.current.load + rig.load > ROOM,
+                in_turn,
+                warm: if in_turn { FADE } else { WARM },
                 rig,
                 elapsed: 0,
                 shared: false,
@@ -324,9 +344,9 @@ impl Engine {
             }
             Some(ch) => {
                 ch.rig.listen();
-                let warm = if ch.in_turn { FADE } else { WARM };
-                let old = !ch.in_turn || ch.elapsed < warm;
-                let new = !ch.in_turn || ch.elapsed >= warm;
+                let warm = ch.warm;
+                let old = !ch.in_turn || ch.elapsed < FADE;
+                let new = !ch.in_turn || ch.elapsed >= FADE;
                 left.fill(0.0);
                 right.fill(0.0);
                 if old {

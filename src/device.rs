@@ -198,6 +198,9 @@ fn stream(
             total += us;
             slowest = slowest.max(us);
             late += (us > deadline) as u32;
+            if us > 0.7 * deadline {
+                engine.relieve();
+            }
             ok = pcm.write(&mut io)?;
             if blocks == window || (blocks > 1 && blocks * block % (RATE as usize) < block) {
                 let w = pcm.waiting();
