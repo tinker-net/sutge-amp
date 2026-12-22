@@ -64,7 +64,7 @@ Bajo → Bonafide → Pisound, 45 s tocando normal y fuerte (`sutge level`).
 
 Con GAIN al mínimo sobran unos 10 dB antes de saturar. Falta repetirlo con guitarra.
 
-### Ruido con el bajo conectado (sin resolver)
+### Ruido con el bajo conectado
 En la primera escucha se oyó un hiss. Bonafide y ampli iban con pilas; lo único
 de la cadena enchufado a la red era el cargador de la Pi. `tools/noise.py`:
 
@@ -91,3 +91,18 @@ Con la Pi alimentada por una batería externa (una sola medida):
 Los tonos de 14,28 y 8 kHz bajan 9–11 dB pero siguen, con copias cada 100 Hz y
 toda la cadena a pilas: hay otra fuente de ruido de red, captada por el aire.
 Falta repetir cargador y batería sin mover el bajo, para confirmar la mejora.
+
+Origen del resto, con batería, tono abierto y sin mover nada (Jazz Bass pasivo;
+una a tres medidas por posición):
+
+| Banda | Dos pastillas | Solo puente | Solo mástil | Volúmenes a cero |
+|---|---|---|---|---|
+| 20 Hz–1 kHz | −83 | −83 | −80 a −84 | −84 |
+| 1–5 kHz | −88 | −87 | −86 a −88 | −107 |
+| 5–10 kHz | −76 a −83 | −87 a −89 | −90 a −92 | −111 a −112 |
+| 10–15 kHz | −75 | −78 | −77 a −79 | −103 |
+
+- Por encima de 1 kHz el ruido entra en el bajo, antes de los volúmenes.
+- Por debajo de 1 kHz no depende de los volúmenes: entra después.
+- Dos pastillas no cancelan nada, lo que hace pensar en captación eléctrica, la
+  que se reduce apantallando. Sin comprobar.
