@@ -37,7 +37,7 @@ Estado: ✔ cumplido y comprobado · ◐ parcial · ○ por hacer.
 |---|---|---|
 | P-1 | Efectos: puerta, compresor, EQ, modulación, delay y reverb, elegidos por calidad | ◐ puerta hecha, apagada de inicio; se ajustará con guitarra |
 | P-2 | Afinador preciso y metrónomo | ○ |
-| P-3 | Presets con cambio sin corte y colas que siguen sonando | ✔ cambio en unos 0,2 s; las colas llegarán con los efectos |
+| P-3 | Presets con cambio sin corte y colas que siguen sonando | ✔ cambio en unos 0,2 s; las colas siguen sonando |
 | P-4 | Web, botón de la Pisound y hotspot | ◐ web y botón hechos; el hotspot sigue siendo el del SUTGE anterior |
 
 ## Fuera de alcance

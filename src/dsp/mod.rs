@@ -2,11 +2,10 @@
 pub mod delay;
 pub mod dynamics;
 pub mod eq;
-#[rustfmt::skip]
-pub mod faust;
 pub mod metronome;
 pub mod modulation;
 pub mod reverb;
+pub mod space;
 pub mod tuner;
 
 pub const SR: f32 = crate::RATE as f32;
@@ -65,7 +64,7 @@ impl Line {
         self.data[self.at] = x;
         self.at = (self.at + 1) & (self.data.len() - 1);
     }
-    fn tap(&self, n: usize) -> f32 {
+    pub fn tap(&self, n: usize) -> f32 {
         self.data[self.at.wrapping_sub(n) & (self.data.len() - 1)]
     }
     pub fn linear(&self, d: f32) -> f32 {

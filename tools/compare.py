@@ -68,18 +68,11 @@ CASES = {
     "two pedals": dict(full, pedals=[dict(id="p1", model=P2, enabled=True, slim=1, input_trim_db=0, output_trim_db=0)], pedal_order=["p1", "nam1"]),
     "your sound": dict(full, input=.426667, bass=-10, mid=-11, treble=-2),
 }
-for i, n in enumerate(["tremolo", "harmonic", "phaser", "chorus"], 1):
-    CASES[n] = dict(amp, chorus=.7, modulation_type=i, chorus_rate=2.3, chorus_depth=.6)
-    CASES[n + " post stereo"] = dict(CASES[n], mod_post=1, stereo=1)
-for i, n in enumerate(["digital", "analog", "tape"]):
-    CASES[n] = dict(amp, delay=.5, delay_type=i, delay_ms=310, delay_feedback=.5)
-    CASES[n + " pre"] = dict(CASES[n], delay_post=0)
-    CASES[n + " ping"] = dict(CASES[n], stereo=1, pingpong=1)
-for i, n in enumerate(["room", "hall", "plate", "spring"], 3):
-    CASES[n] = dict(amp, reverb=.4, reverb_type=i, decay=2)
-    CASES[n + " stereo"] = dict(CASES[n], stereo=1, ir2=I2)
+# The rest of the effects are new and sound different on purpose: tools/effects.py.
+CASES["digital"] = dict(amp, delay=.5, delay_ms=310, delay_feedback=.5)
+CASES["digital pre"] = dict(CASES["digital"], delay_post=0)
+CASES["digital ping"] = dict(CASES["digital"], stereo=1, pingpong=1)
 CASES["spring ir"] = dict(amp, reverb=.4, reverb_type=6, spring_ir=I2)
-CASES["hall pre"] = dict(amp, reverb=.4, reverb_post=0)
 
 
 def run(item):

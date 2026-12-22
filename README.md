@@ -18,11 +18,9 @@ La primera vez trae presets y biblioteca de `~/.local/share/sutge` sin tocarlos.
 
 ```sh
 cargo test
-tools/compare.py                              # cada efecto contra SUTGE 0.8
+tools/compare.py                              # ampli, tono y compresor contra SUTGE 0.8
 tools/parity.sh BIBLIOTECA CARPETA_NAM_CORE   # cada captura contra NAM Core
 target/release/sutge                          # muestra las órdenes
 target/release/sutge check                    # la tarjeta real, en silencio
-tools/faust.sh                                # regenera src/dsp/faust
+tools/effects.py                              # duración, densidad y coste de cada reverb
 ```
-
-Los efectos de `dsp/` llevan su propia licencia: ver `dsp/README.md`.

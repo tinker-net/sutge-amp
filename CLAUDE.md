@@ -11,6 +11,8 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
 - The output goes to an FRFR monitor: never play sound without telling the user.
 - SUTGE 0.8 is the yardstick for sound, page and behaviour. The page
   (`assets/web.html`) is an exact copy of its page. Ask before changing any of it.
+- Modulation, analogue and tape echo and the reverbs are not those of 0.8: the
+  owner found them artificial and asked to replace them (December 2026).
 - Audio always starts off.
 - `cargo test`, `cargo clippy`, `tools/compare.py`, `tools/parity.sh LIBRARY NAM_CORE_DIR`.
 - Captures and IRs are commercial: never commit them or audio made from them.

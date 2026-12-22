@@ -249,3 +249,25 @@ un salto de unos −74 dBFS como mucho. La pulsación física falta probarla a m
 ## Uso normal: ampli A2 y dos IR
 Instalado, con tiempo real, 8 combinaciones: 9 % del tiempo, 1,1 W y 0 cortes con
 4,0 y con 2,7 ms de buffer. Se queda en 64 × 3 (4 ms) por decisión de uso.
+
+## Efectos nuevos
+Sustituyen a los de 0.8 en modulación, eco analógico, eco de cinta y reverbs.
+Coste en puntos de CPU de un núcleo, con ampli A2 aparte (`tools/effects.py`):
+
+| | Antes | Ahora |
+|---|---|---|
+| Room | 2,3 | 0,5 |
+| Hall | 0,3 | 0,5 |
+| Plate | 0,2 | 0,5 |
+| Spring | 0,7 | 0,7 |
+| Eco de cinta, mono | 1,2 | 0,4 |
+| Eco analógico, mono | 0,2 | 0,4 |
+
+- Con el mando en 1,5 s, duración a 1 kHz: Room 1,48; Hall 1,48; Plate 1,59;
+  Spring 1,45. Antes: 1,70; 1,93; 1,84; 1,60.
+- La Plate tarda 48 ms en ser densa (antes 348) y abre en estéreo: parecido entre
+  lados 0,02 (antes 0,90).
+- Spring: picos de 14,6 dB, más que la antigua (11,2). Falta juzgarla de oído.
+- Phaser con la mezcla de inicio: 9,7 dB de movimiento (antes 0,9). Trémolo: 3,9
+  (antes 1,7).
+- Todo medido con señales, no de oído.

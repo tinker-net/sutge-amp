@@ -1,5 +1,8 @@
-//! Digital delay, analogue bucket brigade and tape echo, mono or stereo.
-use super::{faust::Tape, Glide, Line, Mix, SR};
+//! Digital delay, analogue pedal and tape echo, mono or stereo.
+//!
+//! All three are one loop. In the last two each repeat passes again through the
+//! same wear: it loses top and bass, is rounded when loud, and drifts in time.
+use super::{Glide, Line, Mix, SR};
 use std::f32::consts::TAU;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -9,27 +12,52 @@ pub enum Kind {
     Tape,
 }
 
+/// Wear of one pass, for a character `c` from 0 to 1.
+struct Wear {
+    /// Low pass and high pass, as one-pole coefficients.
+    top: f32,
+    bass: f32,
+    /// Slow drift and fast flutter, in samples.
+    drift: f32,
+    flutter: f32,
+    drive: f32,
+}
+impl Kind {
+    fn wear(self, c: f32) -> Wear {
+        match self {
+            // Dark from the start, steady, soft.
+            Kind::Analog => Wear {
+                top: 0.42 - 0.22 * c,
+                bass: 0.013,
+                drift: 2.0 + 5.0 * c,
+                flutter: 0.0,
+                drive: 0.7 + 1.1 * c,
+            },
+            // Open and fresh when clean; unsteady and saturated when worn.
+            _ => Wear {
+                top: 0.66 - 0.30 * c,
+                bass: 0.0085,
+                drift: 3.0 + 17.0 * c * c,
+                flutter: 0.3 + 1.5 * c,
+                drive: 0.9 + 1.9 * c,
+            },
+        }
+    }
+}
+
 struct Side {
     line: Line,
     low: [f32; 2],
-    head: f32,
-    record: [f32; 2],
-    clock: f32,
-    held: f32,
+    bass: f32,
     last: f32,
-    tape: Option<Box<Tape>>,
 }
 impl Side {
-    fn new(kind: Kind) -> Self {
+    fn new() -> Self {
         Self {
             line: Line::new(49_000),
             low: [0.0; 2],
-            head: 0.0,
-            record: [0.0; 2],
-            clock: 0.0,
-            held: 0.0,
+            bass: 0.0,
             last: 0.0,
-            tape: (kind == Kind::Tape).then(Tape::boxed),
         }
     }
 }
@@ -51,11 +79,8 @@ pub struct Delay {
     samples: f32,
     feedback: Glide,
     character: Glide,
-    wow: f32,
-    flutter: f32,
-    /// Clock rate and filter of the bucket brigade, and what they were made for.
-    bucket: (f32, f32),
-    made_for: (f32, f32),
+    /// Three slow movements that never line up again.
+    phase: [f32; 3],
 }
 
 impl Delay {
@@ -63,15 +88,12 @@ impl Delay {
         Self {
             kind,
             ping: ping && stereo,
-            sides: (0..1 + stereo as usize).map(|_| Side::new(kind)).collect(),
+            sides: (0..1 + stereo as usize).map(|_| Side::new()).collect(),
             mix: Mix::default(),
             samples: p.ms * 48.0,
             feedback: Glide(p.feedback),
             character: Glide(p.character),
-            wow: 0.0,
-            flutter: 0.0,
-            bucket: (1.0, 0.4),
-            made_for: (-1.0, -1.0),
+            phase: [0.0; 3],
         }
     }
     /// Time for the repeats to fade by 100 dB.
@@ -102,26 +124,13 @@ impl Delay {
             let feedback = self.feedback.to(p.feedback);
             let c = self.character.to(p.character);
             let wet_gain = self.mix.wet.to(p.amount);
-            self.wow = (self.wow + 0.45 / SR).fract();
-            self.flutter = (self.flutter + 7.7 / SR).fract();
-            let mut d = self.samples;
-            let (f1, f2) = match self.kind {
-                Kind::Digital => (1.0, 1.0),
-                Kind::Analog => {
-                    if self.made_for != (self.samples, c) {
-                        self.made_for = (self.samples, c);
-                        let clock = SR.min(4096.0 * SR / self.samples.max(960.0));
-                        let hz = 12_000f32.min(clock * (0.22 + 0.16 * (1.0 - c)));
-                        self.bucket = (clock / SR, 1.0 - (-TAU * hz / SR).exp());
-                    }
-                    (self.bucket.1, self.bucket.1)
+            let worn = self.kind != Kind::Digital;
+            let w = self.kind.wear(c);
+            if worn {
+                for (p, hz) in self.phase.iter_mut().zip([0.43, 0.171, 6.3]) {
+                    *p = (*p + hz / SR).fract();
                 }
-                Kind::Tape => {
-                    d += (0.25 + 1.5 * c)
-                        * (7.0 * (TAU * self.wow).sin() + 1.2 * (TAU * self.flutter).sin());
-                    (0.58 - 0.2 * c, 0.72 - 0.14 * c)
-                }
-            };
+            }
             let mut dry = [left[i], right.get(i).copied().unwrap_or(0.0)];
             let input = if p.amount > 0.0 && !ring {
                 dry
@@ -134,45 +143,27 @@ impl Delay {
                 self.sides.get(1).map_or(0.0, |s| s.last),
             ];
             for (n, s) in self.sides.iter_mut().enumerate() {
-                let mut wet = if self.kind == Kind::Tape {
-                    s.line.cubic(d)
+                let wet = if worn {
+                    // Each side drifts on its own, which opens the repeats.
+                    let at = |k: usize| (TAU * (self.phase[k] + 0.31 * n as f32)).sin();
+                    let d = w.drift * (at(0) + 0.6 * at(1)) + w.flutter * at(2);
+                    let z = s.line.cubic(self.samples + d);
+                    s.low[0] += w.top * (z - s.low[0]);
+                    s.low[1] += w.top * (s.low[0] - s.low[1]);
+                    s.bass += w.bass * (s.low[1] - s.bass);
+                    s.low[1] - s.bass
                 } else {
-                    s.line.linear(d)
+                    s.line.linear(self.samples)
                 };
-                if self.kind != Kind::Digital {
-                    s.low[0] += f1 * (wet - s.low[0]);
-                    s.low[1] += f2 * (s.low[0] - s.low[1]);
-                    s.head += 0.018 * (s.low[1] - s.head);
-                    wet = s.low[1];
-                    if self.kind == Kind::Tape {
-                        wet += 0.18 * s.head;
-                    }
-                }
                 let mut v = match (self.ping, n) {
                     (true, 0) => sum + feedback * before[1],
                     (true, _) => feedback * before[0],
                     _ => input[n] + feedback * wet,
                 };
-                if self.kind == Kind::Analog {
-                    // 4096 stages moved by a clock that depends on the time, so
-                    // long delays are darker. Two filters before the sampling.
-                    s.record[0] += self.bucket.1 * (v - s.record[0]);
-                    s.record[1] += self.bucket.1 * (s.record[0] - s.record[1]);
-                    s.clock += self.bucket.0;
-                    if s.clock >= 1.0 {
-                        s.clock -= 1.0;
-                        s.held = s.record[1];
-                    }
-                    v = s.held;
-                }
-                if let Some(tape) = &mut s.tape {
-                    tape.character(c);
-                    v = tape.one(v);
-                    v = if v.is_finite() {
-                        v.clamp(-2.0, 2.0)
-                    } else {
-                        0.0
-                    };
+                if worn {
+                    // Quiet notes pass as they are; loud ones cannot run away.
+                    let u = v * w.drive;
+                    v /= (1.0 + u * u).sqrt();
                 }
                 s.line.write(v);
                 s.last = wet;
@@ -186,14 +177,10 @@ impl Delay {
     }
     pub fn clear(&mut self) {
         self.mix = Mix::default();
-        (self.wow, self.flutter) = (0.0, 0.0);
+        self.phase = [0.0; 3];
         for s in &mut self.sides {
             s.line.clear();
-            (s.low, s.head, s.record) = ([0.0; 2], 0.0, [0.0; 2]);
-            (s.clock, s.held, s.last) = (0.0, 0.0, 0.0);
-            if let Some(t) = &mut s.tape {
-                t.instance_clear();
-            }
+            (s.low, s.bass, s.last) = ([0.0; 2], 0.0, 0.0);
         }
     }
 }

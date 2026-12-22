@@ -1,6 +1,6 @@
 //! Chorus, tremolo, harmonic tremolo and phaser.
 use super::{Line, Mix, SR};
-use std::f32::consts::TAU;
+use std::f32::consts::{PI, TAU};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
@@ -17,8 +17,9 @@ pub struct Modulation {
     phase: f32,
     mix: Mix,
     low: f32,
+    dark: f32,
     feedback: f32,
-    stages: [f32; 6],
+    stages: [f32; 4],
 }
 impl Modulation {
     /// `phase` separates the two sides of a stereo pair, from 0 to 1.
@@ -30,11 +31,20 @@ impl Modulation {
             phase,
             mix: Mix::default(),
             low: 0.0,
+            dark: 0.0,
             feedback: 0.0,
-            stages: [0.0; 6],
+            stages: [0.0; 4],
         }
     }
     pub fn run(&mut self, amount: f32, rate: f32, depth: f32, x: &mut [f32]) {
+        // Only the chorus is a blend. The others are whole from the middle of
+        // the control: diluted in the plain guitar they barely exist.
+        let amount = match self.kind {
+            Kind::Chorus => amount,
+            _ => (2.0 * amount).min(1.0),
+        };
+        // The same detuning at any speed: 20 cents at most, not a seasick wobble.
+        let sway = depth * (0.0116 * SR / (TAU * rate.max(0.05))).min(250.0);
         for v in x {
             if !self.mix.active(amount, 2400) {
                 return;
@@ -42,22 +52,35 @@ impl Modulation {
             let dry = *v;
             let input = if amount > 0.0 { dry } else { 0.0 };
             self.phase = (self.phase + rate / SR).fract();
-            let lfo = (TAU * self.phase).sin();
+            let turn = |offset: f32| (TAU * (self.phase + offset)).sin();
+            let lfo = turn(0.0);
+            // How closed the tremolo is: rounder than a sine, like a lamp.
+            let half = 0.5 + 0.5 * lfo;
+            let shut = half * half * (3.0 - 2.0 * half);
+            // Gives back some of the loudness that the tremolo takes.
+            let lift = 1.0 + 0.2 * depth;
             let wet = match self.kind {
                 Kind::Chorus => {
-                    let w = self.line.cubic(576.0 + depth * 240.0 * lfo);
-                    self.line.write(input);
-                    w
+                    // Three voices that drift apart; the bass stays in place.
+                    self.low += 0.018 * (input - self.low);
+                    self.line.write(input - self.low);
+                    let voices = self.line.cubic(337.0 + sway * lfo)
+                        + self.line.cubic(463.0 + sway * turn(1.0 / 3.0))
+                        + self.line.cubic(619.0 + sway * turn(2.0 / 3.0));
+                    self.dark += 0.62 * (0.6 * voices - self.dark);
+                    self.low + self.dark
                 }
-                Kind::Tremolo => dry * (1.0 - depth * 0.5 * (1.0 + lfo)),
+                Kind::Tremolo => dry * lift * (1.0 - depth * shut),
                 Kind::Harmonic => {
                     self.low += 0.088 * (input - self.low);
-                    self.low * (1.0 - depth * 0.5 * (1.0 + lfo))
-                        + (input - self.low) * (1.0 - depth * 0.5 * (1.0 - lfo))
+                    lift * (self.low * (1.0 - depth * shut)
+                        + (input - self.low) * (1.0 - depth * (1.0 - shut)))
                 }
                 Kind::Phaser => {
-                    let g = 0.12 + 0.72 * (0.5 + 0.5 * lfo) * depth;
-                    let mut s = input + 0.22 * self.feedback;
+                    // The sweep moves by octaves, as the ear counts.
+                    let t = PI / SR * 700.0 * (1.9 * depth * lfo).exp2();
+                    let g = (1.0 - t) / (1.0 + t);
+                    let mut s = input + 0.35 * self.feedback;
                     for z in &mut self.stages {
                         let y = *z - g * s;
                         *z = s + g * y;
@@ -74,6 +97,6 @@ impl Modulation {
         self.line.clear();
         self.mix = Mix::default();
         self.phase = self.start;
-        (self.low, self.feedback, self.stages) = (0.0, 0.0, [0.0; 6]);
+        (self.low, self.dark, self.feedback, self.stages) = (0.0, 0.0, 0.0, [0.0; 4]);
     }
 }

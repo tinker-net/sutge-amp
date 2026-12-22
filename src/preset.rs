@@ -1,6 +1,6 @@
 //! A sound: the capture chain, its effects and every knob. The JSON is the one
 //! that SUTGE 0.8 wrote, so its presets open here unchanged.
-use crate::dsp::{delay, eq, modulation, reverb};
+use crate::dsp::{delay, eq, modulation, space::Character};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -454,12 +454,12 @@ impl Preset {
             _ => delay::Kind::Digital,
         }
     }
-    pub fn reverb_kind(&self) -> reverb::Kind {
+    pub fn reverb_kind(&self) -> Character {
         match self.reverb_type as u8 {
-            3 => reverb::Kind::Room,
-            5 => reverb::Kind::Plate,
-            6 => reverb::Kind::Spring,
-            _ => reverb::Kind::Hall,
+            3 => Character::Room,
+            5 => Character::Plate,
+            6 => Character::Spring,
+            _ => Character::Hall,
         }
     }
 
