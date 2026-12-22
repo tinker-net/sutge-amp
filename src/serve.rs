@@ -294,7 +294,8 @@ pub fn check(args: &[String]) -> Result<(), String> {
         amp.command("apply", &json!({"slot": "1", "preset": p}))?;
         for _ in 0..ms / 50 {
             std::thread::sleep(Duration::from_millis(50));
-            amp.tick();
+            // Not `tick`: it would save these sounds over the real ones.
+            amp.controls.collect();
         }
         Ok(amp.device.xruns.load(Relaxed) - before)
     };
