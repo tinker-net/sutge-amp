@@ -283,6 +283,33 @@ impl Amp {
         }
         self.unsaved.since = Some(Instant::now());
     }
+    /// With an automatic MASTER, sets it when the sound is another one. Turning
+    /// the other knobs or pressing the pedal does not move it.
+    fn even(&mut self, i: usize, mut p: Preset) -> Result<Preset, String> {
+        if p.master_auto != Some(true) || !p.sounds() {
+            return Ok(p);
+        }
+        let old = &self.presets[i];
+        let same = old.master_auto == p.master_auto
+            && old.level_match == p.level_match
+            && old.structure() == p.structure();
+        if same {
+            p.output = old.output;
+            return Ok(p);
+        }
+        let library = &self.library;
+        let (mut rig, dial) = Rig::build(&p, &|name| library.file(name))?;
+        if let Some(v) = rig.even_master() {
+            p.output = (v as f64 * 1e6).round() / 1e6;
+            rig.set_master(v);
+        }
+        if self.on() {
+            dial.set(p.knobs());
+            self.controls.change(rig);
+            self.loaded = Some((p.structure(), dial));
+        }
+        Ok(p)
+    }
     /// Change a sound and make it the one in use. If it cannot be loaded
     /// nothing changes: neither what is heard nor what is saved.
     fn edit(&mut self, i: usize, p: Preset) -> Result<(), String> {
@@ -292,6 +319,7 @@ impl Amp {
                 self.library.file(&f)?;
             }
         }
+        let p = self.even(i, p)?;
         if self.on() {
             self.play(&p)?;
         }
@@ -357,6 +385,9 @@ impl Amp {
                 let changes = v["controls"].as_object().ok_or("Missing controls")?;
                 for (k, v) in changes {
                     now[k] = v.clone();
+                }
+                if changes.contains_key("output") {
+                    now["master_auto"] = false.into();
                 }
                 self.edit(i, Preset::parse(&now)?)?;
             }

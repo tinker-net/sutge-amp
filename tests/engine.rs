@@ -456,3 +456,27 @@ fn captures_get_the_level_they_were_made_with() {
         "input": by(1.14 - 12.0), "nam1_out_db": 9.0 - 15.0}));
     assert!(far(&render(v), &by_hand) < 1e-4);
 }
+
+#[test]
+fn an_automatic_master_evens_volume_and_leaves_room() {
+    let made = |v: Value| {
+        let mut r = rig(v);
+        let m = r.even_master().unwrap();
+        let [loud, peak] = r.test_chord().map(|v| v * m);
+        (m, loud, peak)
+    };
+    let quiet = made(json!({"second": "amp.nam", "ir": "cab.wav"}));
+    let loud = made(json!({"second": "amp.nam", "ir": "cab.wav", "nam2_out_db": 6.0}));
+    let ratio = quiet.0 / loud.0;
+    assert!((ratio - 1.995).abs() < 0.02 || quiet.0 == 1.0, "{ratio}");
+    // Where MASTER was before does not matter.
+    let other = made(json!({"second": "amp.nam", "ir": "cab.wav", "output": 0.9}));
+    assert_eq!(quiet.0, other.0);
+    for (m, loud, peak) in [quiet, loud] {
+        assert!(peak < 0.91 && loud < 0.121, "{m} {loud} {peak}");
+        assert!(peak > 0.89 || loud > 0.119 || m == 1.0, "{m} {loud} {peak}");
+    }
+    assert!(rig(json!({"second": "amp.nam", "nam2_out_db": 0.0}))
+        .even_master()
+        .is_some());
+}

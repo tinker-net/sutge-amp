@@ -318,3 +318,10 @@ Reproducidos con la memoria y el disco ocupados, como tras compilar
   sigue ahí.
 - `tools/page.sh`: 30 comprobaciones con la página real y un DOM simulado. No prueba
   el aspecto.
+
+## MASTER automático
+Al elegir captura o IR se tocan por dentro dos acordes sintéticos, normal (−10,5 dBFS) y
+fuerte (−3 dBFS), y se coloca MASTER para igualar la sonoridad (0,12, con filtro parecido
+al oído) sin que el fuerte pase de 0,9. Con 89 amplis y dos IR: sin él, 33 dB entre el más
+fuerte y el más flojo; con él, el 8 % queda por debajo del objetivo para no saturar
+(el peor, 8 dB). Posiciones habituales, de 3,4 a 8. Es una estimación, sin oído de nadie.

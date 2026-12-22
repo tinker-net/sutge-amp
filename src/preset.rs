@@ -95,6 +95,8 @@ preset! {
     // Front panel. `level_match` gives captures the level they were made with.
     level_match: Option<bool> = None,
     input: f64 = 1.0,
+    // SUTGE sets `output` whenever the sound changes.
+    master_auto: Option<bool> = None,
     output: f64 = 0.15,
     bass: f64 = 0.0,
     mid: f64 = 0.0,
@@ -175,12 +177,13 @@ impl Preset {
             self.decay = 0.3;
         }
         // Presets from before this existed keep sounding as they did.
-        if self.level_match.is_none() {
+        if self.level_match.is_none() || self.master_auto.is_none() {
             let captures = self
                 .files()
                 .iter()
                 .any(|f| f.to_lowercase().ends_with(".nam"));
-            self.level_match = Some(!captures);
+            self.level_match.get_or_insert(!captures);
+            self.master_auto.get_or_insert(!captures);
         }
         // An IR in the amplifier's place is a cabinet.
         if self.second.to_lowercase().ends_with(".wav") {
@@ -407,6 +410,10 @@ impl Preset {
         self.routing == "parallel"
     }
 
+    /// Whether there is a capture or a cabinet in use.
+    pub fn sounds(&self) -> bool {
+        !self.stages().is_empty() || self.cabinets().iter().any(|c| !c.is_empty())
+    }
     /// Two presets with the same structure differ only in knobs, so one can
     /// become the other without loading anything.
     pub fn structure(&self) -> String {

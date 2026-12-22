@@ -12,7 +12,7 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
 - SUTGE 0.8 is the yardstick for sound, page and behaviour. The page
   (`assets/web.html`) is that page without TONE3000 or XRUNS in the header, with
   the INPUT and OUTPUT knobs labelled GAIN and MASTER,
-  match gain and automatic gate icon buttons beside their knobs (never a row below: the bar must not grow), a draggable EQ and a rebuilt Routing & levels,
+  match gain and automatic gate icon buttons, and an automatic MASTER one, beside their knobs (never a row below: the bar must not grow), a draggable EQ and a rebuilt Routing & levels,
   all asked for by the owner. Keep the look. Try it with `tools/page.sh`. Ask before changing any of it.
 - Modulation, analogue and tape echo and the reverbs are not those of 0.8: the
   owner found them artificial and asked to replace them (December 2026).

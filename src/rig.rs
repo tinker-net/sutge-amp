@@ -18,6 +18,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+/// What MASTER aims for when it is automatic: loudness of an easy chord, and the
+/// most that a hard one may reach.
+const EVEN: f32 = 0.12;
+const HARDEST: f32 = 0.9;
 /// How long a sound hears the guitar before it is heard: the memory of an A1.
 pub const WARM: usize = 8192;
 /// Crossfade between sounds, 20 ms.
@@ -443,6 +447,80 @@ impl Rig {
         }
         rig.voice.jump(&rig.knobs);
         Ok((rig, dial))
+    }
+
+    /// The MASTER that makes this sound as loud as any other: the loudness of a
+    /// chord played at ease, unless a hard one would then reach the limit.
+    /// Takes about 0.1 s. Only for a sound that is not being heard.
+    pub fn even_master(&mut self) -> Option<f32> {
+        let [loudness, peak] = self.test_chord();
+        let master = (EVEN / loudness).min(HARDEST / peak);
+        (master.is_finite() && peak > 1e-6).then_some(master.clamp(0.01, 1.0))
+    }
+    /// Loudness of the easy chord and peak of the hard one, before MASTER. With
+    /// a pedal, the highest of on and off.
+    pub fn test_chord(&mut self) -> [f32; 2] {
+        const NOTES: [f32; 5] = [82.4, 110.0, 146.8, 196.0, 246.9];
+        const PART: usize = 256 * MAX_BLOCK;
+        // Roughly how an ear weighs a sound: less bass, more treble.
+        let mut ear = [0.0; crate::dsp::eq::PARAMS];
+        (ear[0], ear[1], ear[15], ear[16], ear[17]) = (1.0, 80.0, 1500.0, 4.0, 0.7);
+        let mut k = self.knobs;
+        k.gate = -81.0;
+        let mut worst = [0f32; 2];
+        let pedal = self.voice.stages.iter().any(|s| s.stomp);
+        for stomp in [k.stomp, !k.stomp].into_iter().take(1 + pedal as usize) {
+            k.stomp = stomp;
+            for (hard, level) in [(false, 0.3), (true, 0.7)] {
+                self.voice.jump(&k);
+                let mut seed = 7u32;
+                let mut strings = NOTES.map(|hz| {
+                    let pick = (0..(RATE as f32 / hz) as usize).map(|_| {
+                        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                        seed as i32 as f32 / i32::MAX as f32
+                    });
+                    pick.collect::<Vec<f32>>()
+                });
+                let mut x: Vec<f32> = (0..PART)
+                    .map(|i| {
+                        let play = strings.iter_mut().map(|s| {
+                            let (a, b) = (i % s.len(), (i + 1) % s.len());
+                            let v = s[a];
+                            s[a] = 0.498 * (v + s[b]);
+                            v
+                        });
+                        play.sum()
+                    })
+                    .collect();
+                let top = level / peak(&x);
+                x.iter_mut().for_each(|x| *x *= top);
+                let mut ears = [0; 2].map(|_| Parametric::new(ear));
+                let mut energy = 0.0;
+                for x in x.chunks_exact(MAX_BLOCK) {
+                    let (mut l, mut r) = (EMPTY, EMPTY);
+                    self.voice.run(&k, x, [&mut l, &mut r], &mut [0.0; 4]);
+                    if hard {
+                        worst[1] = worst[1].max(peak(&l)).max(peak(&r));
+                        continue;
+                    }
+                    for (e, y) in ears.iter_mut().zip([&mut l, &mut r]) {
+                        e.run(&ear, y);
+                        energy += y.iter().map(|v| v * v).sum::<f32>();
+                    }
+                }
+                if !hard {
+                    worst[0] = worst[0].max((energy / (2 * PART) as f32).sqrt());
+                }
+                self.rest();
+            }
+        }
+        self.voice.jump(&self.knobs);
+        worst
+    }
+    /// Set the MASTER of a sound that is not being heard.
+    pub fn set_master(&mut self, v: f32) {
+        self.knobs.output = v;
+        self.space.output = Glide(v);
     }
 
     /// Time taken by a typical fast block, as a part of its duration.
