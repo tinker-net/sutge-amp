@@ -307,6 +307,10 @@ Reproducidos con la memoria y el disco ocupados, como tras compilar
   se recupera con MASTER. La compensación automática se retiró: mezclaba dos cosas.
 - MASTER con un acorde fuerte (−3 dBFS), un ampli y dos IR, 51 amplis con Match Gain: el pico
   llega al límite en 3,4 de mediana (1,8 el más fuerte, 10 el más flojo). 2 es seguro casi siempre.
+  Desde el reparto nuevo del mando (nivel = posición^2,3) esas posiciones son 6,3, 4,7,
+  10 y 5,0; los presets no cambian.
+- FRFR del dueño: HeadRush FRFR-GO, entrada de línea mono, máximo «0 dB» (la guía no dice
+  la unidad). La Pisound da hasta 2,1 Vrms (+8,7 dBu): puede sobrar nivel.
 - Puerta: escucha entre 90 y 1500 Hz, abre en el umbral y cierra 6 dB por debajo.
   Al apagar la cuerda baja 60 dB en menos de 0,4 s; una nota que se apaga sola no
   tiembla. Un zumbido de 50 Hz a −44 dBFS y un pitido de 14 kHz a −34 no la abren con
