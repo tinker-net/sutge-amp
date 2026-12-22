@@ -3249,16 +3249,19 @@ function catalogGroups(entries){
  for(const g of groups.values()){g.vendor=[...new Set(g.entries.map(e=>e.vendor))].join(" / ");const speakers=[...new Set(g.entries.map(e=>e.speaker).filter(Boolean))];g.speaker=speakers.length>1?speakers.length+" speaker models":speakers[0]||"";}
  return [...groups.values()].sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true,sensitivity:"base"})||a.vendor.localeCompare(b.vendor));
 }
+// The words of the maker, from less to more gain.
+const gainOrder=["Clean","Edge","Crunch","Drive","Lead","Dimed","Fuzz"];
 let catalogVendor="",catalogVariants={},catalogBrowse={};
 function catalogFacets(e){
  const title=e.ir&&e.vendor==="Amalgam"?e.id.title:e.title;
  const year=title.match(/\b(?:19|20)\d{2}\b/)?.[0]||"";
  const sizes=[...new Set([...title.matchAll(/\b([1248])\s*[x×]\s*(10|12|15)\b/gi)].map(m=>m[1]+"×"+m[2]))];
  const era=year?String(Math.floor(Number(year)/10)*10)+"s":"";
- return {era,size:sizes,brand:Object.values(brandNames).sort((a,b)=>b.length-a.length).find(b=>title.toLowerCase().startsWith(b.toLowerCase()+" ")||title.toLowerCase()===b.toLowerCase())||""};
+ const word=(e.tone||"").replace(/\s+\d+$/,"").toLowerCase(),gain=gainOrder.find(g=>g.toLowerCase()===word)||"";
+ return {era,gain,generation:e.generation||"",size:sizes,brand:Object.values(brandNames).sort((a,b)=>b.length-a.length).find(b=>title.toLowerCase().startsWith(b.toLowerCase()+" ")||title.toLowerCase()===b.toLowerCase())||""};
 }
 function generalIRType(e){return e.variant.startsWith("Minimum Phase")?"Minimum Phase":e.variant;}
-function catalogBrowseMatch(e,filters){const f=catalogFacets(e);return (!filters.type||generalIRType(e)===filters.type)&&(!filters.era||f.era===filters.era)&&(!filters.size||f.size.includes(filters.size))&&(!filters.brand||f.brand===filters.brand);}
+function catalogBrowseMatch(e,filters){const f=catalogFacets(e);return (!filters.type||generalIRType(e)===filters.type)&&(!filters.gain||f.gain===filters.gain)&&(!filters.generation||f.generation===filters.generation)&&(!filters.size||f.size.includes(filters.size))&&(!filters.brand||f.brand===filters.brand);}
 
 function catalogFilterRow(host,label,values,selected,onChange){
  const opts=[...new Set(values.filter(Boolean))];if(opts.length<2&&label!=="Type")return;if(!opts.length)return;
@@ -3289,15 +3292,15 @@ function drawPicker(){
  pickerQuickFilters();el("pickerQuickFilters").hidden=true;el("pickerIndexMetadata").hidden=true;
  const filters=el("catalogFilters");filters.replaceChildren();
  const resetScope=()=>{pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
- catalogFilterRow(filters,"Source",entries.map(e=>e.vendor),catalogVendor,v=>{catalogVendor=v;catalogBrowse={};resetScope();});
- const browseFields=ir?[["size","Cabinet"],["brand","Brand"],["type","IR type"]]:pickerId==="second"?[["era","Era"],["brand","Brand"]]:[["brand","Brand"]];
- for(const [field,label] of browseFields){const values=sourceEntries.flatMap(e=>{const v=field==="type"?generalIRType(e):catalogFacets(e)[field];return Array.isArray(v)?v:[v];}).filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));catalogFilterRow(filters,label,values,catalogBrowse[field]||"",v=>{catalogBrowse[field]=v;resetScope();});}
+ if(ir)catalogFilterRow(filters,"Source",entries.map(e=>e.vendor),catalogVendor,v=>{catalogVendor=v;catalogBrowse={};resetScope();});
+ const browseFields=ir?[["size","Cabinet"],["brand","Brand"],["type","IR type"]]:[["brand","Brand"],["gain","Gain"],["generation","Version"]];
+ for(const [field,label] of browseFields){const values=sourceEntries.flatMap(e=>{const v=field==="type"?generalIRType(e):catalogFacets(e)[field];return Array.isArray(v)?v:[v];}).filter(Boolean).sort((a,b)=>field==="gain"?gainOrder.indexOf(a)-gainOrder.indexOf(b):a.localeCompare(b,undefined,{numeric:true}));catalogFilterRow(filters,label,values,catalogBrowse[field]||"",v=>{catalogBrowse[field]=v;if(field==="gain"||field==="generation")drawPicker();else resetScope();});}
  if(catalogVendor||Object.values(catalogBrowse).some(Boolean)||Object.values(catalogVariants).some(Boolean)){const clear=document.createElement("button");clear.type="button";clear.className="catalog-reset";clear.textContent="Reset filters";clear.onclick=()=>{catalogVendor="";catalogBrowse={};catalogVariants={};resetScope();};filters.append(clear);}
  if(away.length){const b=document.createElement("button");b.type="button";b.id="pickerSinglesToggle";b.className="catalog-reset";b.textContent=pickerSingles?"Hide single takes":"Show "+away.filter(e=>pickerGlobal||e.key===pickerFolder).length+" single takes";b.title="IRs of one microphone in one position";b.onclick=()=>{pickerSingles=!pickerSingles;catalogBrowse.type="";catalogVariants={};drawPicker();};filters.append(b);}
 
  const scoped=el("pickerScope");scoped.disabled=pickerGlobal;scoped.textContent=pickerGlobal?"All equipment":"← All equipment";scoped.setAttribute("aria-pressed",String(pickerGlobal));el("pickerScopePath").textContent=pickerGlobal?"":group?.title||"";el("pickerScopePath").title="";
  const scopedEntries=pickerGlobal?found:found.filter(e=>e.key===pickerFolder);
- const fields=pickerGlobal?[]:ir?[["speaker","Speaker"],["variant","Type"]]:[["channel","Channel"],["tone","Tone"],["generation","Generation"]];
+ const fields=pickerGlobal?[]:ir?[["speaker","Speaker"],["variant","Type"]]:[["channel","Channel"]];
  for(const [field,label] of fields){const values=scopedEntries.map(e=>e[field]);if(!values.includes(catalogVariants[field]))catalogVariants[field]="";catalogFilterRow(filters,label,values,catalogVariants[field]||"",v=>{catalogVariants[field]=v;drawPicker();});}
  const candidates=scopedEntries.filter(e=>fields.every(([field])=>!catalogVariants[field]||catalogVariants[field]===e[field])).map(e=>e.path);
  const results=pickerRecent&&!q?[...candidates].sort((a,b)=>recent.get(a)-recent.get(b)):q?candidates.map(f=>({f,rank:pickerRank(f,q,pickerMetadata.get(f)||"")})).filter(x=>x.rank>=0).sort((a,b)=>b.rank-a.rank||a.f.localeCompare(b.f,undefined,{numeric:true,sensitivity:"base"})).map(x=>x.f):ir?[...candidates].sort((a,b)=>identifyCapture(a).label.localeCompare(identifyCapture(b).label,undefined,{numeric:true,sensitivity:"base"})):candidates;
