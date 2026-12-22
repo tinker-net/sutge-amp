@@ -332,3 +332,74 @@ fn the_metronome_keeps_time_through_a_change() {
         assert!(off.abs() < 24.0, "beat {i} is {off} samples off");
     }
 }
+
+/// Presses the switch four times in silence and four while a note sounds.
+/// Returns the thump in silence, and what the click adds to the note alone:
+/// 6e-4 is a step of 0.0002, 74 dB below full scale.
+fn press(p: &Preset, find: &dyn Fn(&str) -> Result<PathBuf, String>) -> (f32, f32) {
+    let (rig, dial) = Rig::build(p, find).unwrap();
+    let (mut e, _c) = Engine::new(rig);
+    e.restart();
+    let mut p = p.clone();
+    let mut worst = [0f32; 2];
+    let mut calm = 0f32;
+    let note = sine(75.0, 640 * 40, 0.2);
+    for (round, level) in [0.0f32, 1.0].into_iter().enumerate() {
+        for i in 0..6 {
+            // The first two rounds only listen: one with it on, one with it off.
+            p.set_stomp(i % 2 == 0);
+            dial.set(p.knobs());
+            let x: Vec<f32> = note.iter().map(|v| v * level).collect();
+            let y = play(&mut e, &x);
+            if round == 0 {
+                // Whatever hiss the captures have, less their level at rest.
+                let mean = y[0].iter().sum::<f32>() / y[0].len() as f32;
+                let y: Vec<f32> = y[0].iter().map(|v| v - mean).collect();
+                worst[0] = worst[0].max(if i > 0 { peak(&y) } else { 0.0 });
+            } else {
+                calm = calm.max(click(&y[0][12_800..]));
+                worst[1] = worst[1].max(if i > 0 { click(&y[0][..12_800]) } else { 0.0 });
+            }
+        }
+    }
+    (worst[0], (worst[1] - 1.5 * calm).max(0.0))
+}
+
+#[test]
+fn the_switch_is_silent() {
+    let p = json!({"model": "pedal.nam", "second": "amp.nam", "ir": "cab.wav", "output": 0.5});
+    let p = Preset::parse(&p).unwrap();
+    let (thump, click) = press(&p, &|f| Ok(folder().join(f)));
+    assert!(thump < 1e-4 && click < 6e-4, "{thump} {click}");
+}
+
+/// SUTGE_LIBRARY=DIR cargo test real_pedals -- --ignored --nocapture
+#[test]
+#[ignore = "needs a library of captures"]
+fn real_pedals_switch_silently() {
+    let root = PathBuf::from(std::env::var("SUTGE_LIBRARY").expect("SUTGE_LIBRARY"));
+    let mut library = sutge_amp::library::Library::new(root.clone());
+    let files = library.index().files.clone();
+    let pick = |start: &str, has: &str| -> Vec<String> {
+        let all = files
+            .iter()
+            .filter(|f| f.starts_with(start) && f.contains(has));
+        all.cloned().collect()
+    };
+    let (pedals, amps) = (pick("Pedals/", ".nam"), pick("Amps/", "/A2/"));
+    let irs = pick("IRs/", ".wav");
+    let mut worst = (0f32, 0f32);
+    for (i, pedal) in pedals.iter().step_by(pedals.len().div_ceil(16)).enumerate() {
+        let amp = &amps[i * 37 % amps.len()];
+        let p = json!({"model": pedal, "second": amp, "ir": irs[i * 53 % irs.len()],
+            "ir2": irs[i * 71 % irs.len()], "output": 0.15});
+        let r = press(&Preset::parse(&p).unwrap(), &|f| Ok(root.join(f)));
+        println!(
+            "{:6.1} dBFS, click +{:.6}: {pedal}",
+            20.0 * r.0.max(1e-9).log10(),
+            r.1
+        );
+        worst = (worst.0.max(r.0), worst.1.max(r.1));
+    }
+    assert!(worst.0 < 1e-4 && worst.1 < 6e-4, "{worst:?}");
+}

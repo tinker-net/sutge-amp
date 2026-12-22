@@ -237,3 +237,15 @@ Los dos servidores a la vez, 22 peticiones: mismos códigos y mismos campos. El
 nuevo añade `telemetry.realtime` y `telemetry.faults`.
 
 Copia de seguridad de la biblioteca (202 MB): 5 s, antes 20.
+
+## Botón y Stomp
+36 pulsaciones seguidas (Stomp, preset, audio; con audio encendido, apagado y con
+el afinador) en los servidores de 0.8 y 1.0: respuestas idénticas.
+
+Pisar 12 pedales reales ante amplis A2 y dos IR (`real_pedals_switch_silently`):
+en silencio, por debajo de −160 dBFS; sonando una nota, lo que añade equivale a
+un salto de unos −74 dBFS como mucho. La pulsación física falta probarla a mano.
+
+## Uso normal: ampli A2 y dos IR
+Instalado, con tiempo real, 8 combinaciones: 9 % del tiempo, 1,1 W y 0 cortes con
+4,0 y con 2,7 ms de buffer. Se queda en 64 × 3 (4 ms) por decisión de uso.
