@@ -106,7 +106,7 @@ pepper = lambda k: lambda w, h, rng: np.repeat(cloth("fender-twin-reverb-silverf
 oxblood = lambda w, h, rng: cloth("fender-deluxe-tweed-1957", (180, 260, 1380, 840), w, h, 1.0) * 1.05
 BLACK, WHITE, GOLD = (.062, .062, .064), (.80, .78, .72), (.78, .62, .34)
 cabs = {
-    "marshall": (1.0, BLACK, lambda w, h, r: weave(w, h, 12, (.24, .23, .205), (.12, .117, .11), r), WHITE, (.07, .07, .075), marshall, (2, 2), 44, 1.0, True),
+    "marshall": (1.0, BLACK, lambda w, h, r: weave(w, h, 10, (.80, .665, .49), (.60, .475, .33), r), WHITE, (.07, .07, .075), marshall, (2, 2), 44, 1.0, True),
     "orange": (1.03, (.86, .33, .04), lambda w, h, r: weave(w, h, 14, (.62, .50, .33), (.27, .17, .10), r), WHITE, (.07, .07, .075), None, (2, 2), 50, .8, False, True),
     "mesa-2": (1.72, BLACK, lambda w, h, r: weave(w, h, 6, (.15, .15, .153), (.095, .095, .098), r), (.17, .17, .17), (.13, .13, .135), None, (2, 1), 42, 1.5),
     "mesa-4": (1.0, BLACK, lambda w, h, r: weave(w, h, 6, (.15, .15, .153), (.095, .095, .098), r), (.17, .17, .17), (.13, .13, .135), None, (2, 2), 42, 1.5),
@@ -117,7 +117,7 @@ cabs = {
     "twin": (1.36, BLACK, lambda w, h, r: cloth("fender-twin-reverb-silverface", (640, 420, 1400, 900), w, h, 1.0), (.74, .75, .76), (.45, .45, .45), fender, (2, 1), 40),
     "tweed": (1.22, (.74, .50, .19), oxblood, (.50, .30, .12), None, badge, (1, 1), 62, .55),
     "pano": (1.22, BLACK, lambda w, h, r: cloth("fender-pano-verb", (480, 480, 1160, 1020), w, h, 1.0), (.70, .70, .69), (.45, .45, .45), fender, (1, 1), 40),
-    "imperial": (1.18, (.30, .15, .125), lambda w, h, r: cloth("tone-king-imperial-mkii", (180, 420, 1150, 1000), w, h, 1.0), (.86, .74, .56), None, None, (1, 1), 48),
+    "imperial": (1.18, (.085, .072, .066), lambda w, h, r: cloth("tone-king-imperial-mkii", (180, 420, 1150, 1000), w, h, 1.0), (.86, .74, .56), None, None, (1, 1), 48),
     "vox": (1.27, BLACK, lambda w, h, r: cloth("vox-ac30", (170, 420, 1380, 920), w, h, .9), GOLD, (.07, .07, .075), vox, (2, 1), 44),
     "hiwatt": (1.0, BLACK, pepper(.62), WHITE, None, hiwatt, (2, 2), 44),
     "black-4": (1.0, BLACK, pepper(.42), GOLD, (.07, .07, .075), None, (2, 2), 44),
