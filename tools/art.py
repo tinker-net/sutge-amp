@@ -25,10 +25,10 @@ A={
 'cab/bassman':C(f='cab_Fender_Bassman_4x10',wh=(23.5,23),top=37,cloth=(32,96,758,725),band=(120,700),cut=1,soft=.5,feet=1),
 'cab/super':C(f='cab_Fender_Super_Reverb',wh=(25.12,24.75),top=7,cloth=(28,29,802,760),keep=[(58,45,240,180)],band=(195,735),weave=1,feet=1),
 'cab/deluxe':C(f='cab_Fender_Super_Reverb',wh=(24.5,17.5),top=7,cloth=(28,29,802,760),keep=[(58,45,240,180)],band=(195,735),weave=1,feet=1),
-'cab/twin':C(f='cab_Fender_Twin_2x12',wh=(26.2,19.9),top=62,cloth=(27,68,1045,674),keep=[(50,82,240,224)],band=(240,660),black=1,low=(.035,.125),plain=1),
+'cab/twin':C(f='twin.jpeg',dark=0,px=1081,clean=1,badge=1,wh=(26.2,19.9),top=62,cloth=(36,70,1044,676),keep=[(56,84,236,218)],band=(236,662),black=1,low=(.035,.125),plain=1),
 'cab/kerry':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2,feet=1),
 'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620),feet=1),
-'cab/mesa-2':C(f='cab_Mesa_2x12',wh=(30.125,17.5),top=40,feet=1),
+'cab/mesa-2':C(f='mesa.jpeg',dark=0,px=1098,wh=(30.125,17.5),top=40,feet=1),
 'cab/orange':C(f='cab_Orange_PPC412',wh=(30.71,29.13),top=2,cloth=(77,75,846,772),keep=[(360,230,560,480)],band=(485,760),feet=1,base=(.04,.11)),
 'cab/vox':C(f='cab_Vox_AC30_2x12',wh=(27.76,22.48),top=5,cloth=(36,199,838,584),flat=0,band=(212,575),free=(30,150),feet=1),
 }
@@ -158,7 +158,7 @@ def make(k,out):
     if r.get('cut'): a=a[:end-1]
     if r.get('weave'): a=weave(a,r['cloth'])
     elif r.get('cloth') and r.get('flat',1): a=even(a,r['cloth'],r.get('keep',[]))
-    if r.get('plain'): a=plain(a,r['cloth'],r.get('keep',[]),*([r['plain']] if r['plain']!=1 else []))
+    if r.get('plain'): a=plain(a,r['cloth'],[] if r.get('badge') else r.get('keep',[]),*([r['plain']] if r['plain']!=1 else []))
     if r.get('soft'): # thin light lines on dark: a little softer, or they ripple when the page shows them small
         x0,y0,x1,y1=r['cloth'];q=a[y0:y1,x0:x1,:3];a[y0:y1,x0:x1,:3]=G(q,(r['soft'],r['soft'],0))
     if r.get('black'):

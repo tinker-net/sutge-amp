@@ -3709,8 +3709,8 @@ let expandedArtworkSignature="";
 // beside the others, and the drawing of the combo that it belongs to, if any.
 // width / height of the picture, width in inches, how far down what stands on it rests, another picture,
 // and whether the handle lies out of sight under what stands on it.
-const cabKinds={marshall:[1,30],orange:[1.031,30.7],"mesa-2":[1.586,30.1,.03],"mesa-4":[.98,29.5],matchless:[1.152,27,.072,"",1],bassman:[.95,23.5,.048,"",1],deluxe:[1.334,24.5],hiwatt:[.98,29.5],"black-4":[.995,30],"black-2":[1.39,28],
- super:[.981,25.1],twin:[1.143,26.2,.022],tweed:[1.092,20,.049,"",1],pano:[.981,26.6,0,"super"],imperial:[1.156,21.2],vox:[1.202,27.8]};
+const cabKinds={marshall:[1,30],orange:[1.031,30.7],"mesa-2":[1.581,30.1,.03],"mesa-4":[.98,29.5],matchless:[1.152,27,.072,"",1],bassman:[.95,23.5,.048,"",1],deluxe:[1.334,24.5],hiwatt:[.98,29.5],"black-4":[.995,30],"black-2":[1.39,28],
+ super:[.981,25.1],twin:[1.159,26.2,.022],tweed:[1.092,20,.049,"",1],pano:[.981,26.6,0,"super"],imperial:[1.156,21.2],vox:[1.202,27.8]};
 // These have their loudspeakers inside: the picture of the amplifier already is that of the cabinet.
 const combos=new Set(["fender-pano-verb","fender-super-reverb-1965","fender-deluxe-tweed-1957","fender-twin-reverb-silverface"]);
 // Real widths of the amplifiers, in inches; 29.5 is a 4x12.
@@ -3730,8 +3730,8 @@ function updateExpandedArtwork(){
  const amps=[{id:"nam2",model:el("second").value,enabled:el("bypass_nam2").checked&&amps2},...(b?[{...stageValue(b),enabled:stageValue(b).enabled&&amps2,id:"amp-b"}]:[])].filter(v=>/\.nam$/i.test(v.model));
  if(ampReverse)amps.reverse();
  const cabs=[["CAB A","ir","bypass_ir_a"],["CAB B","ir2","bypass_ir_b"]].map(([id,input,on])=>({id,model:el(input).value,enabled:cabsOn&&el(on).checked})).filter(v=>v.model).map(v=>{const e=catalogEntry(v.model);return {...v,name:e.title||smartName(v.model),key:e.key+identifyCapture(v.model).title};});
- // Two microphones before the same cabinet are one cabinet in the room.
- if(cabs.length===2&&cabs[0].key===cabs[1].key){cabs[0].enabled=cabs[0].enabled||cabs[1].enabled;cabs[0].also=cabs[1].id;cabs.pop();}
+ // Two microphones before the same cabinet are one cabinet in the room, whoever recorded it; two amplifiers have one each.
+ if(cabs.length===2&&amps.length<2&&(cabs[0].key===cabs[1].key||cabOf(cabs[0].model).src===cabOf(cabs[1].model).src&&!/cab-black/.test(cabOf(cabs[0].model).src))){cabs[0].enabled=cabs[0].enabled||cabs[1].enabled;cabs[0].also=cabs[1].id;cabs.pop();}
  const has=pedals.length+amps.length+cabs.length>0;host.hidden=!has;chain.classList.toggle("expanded-art",has);
  const sig=JSON.stringify([smartEnabled,pedals.map(v=>[v.id,v.model,v.enabled]),amps.map(v=>[v.id,v.model,v.enabled]),cabs,[...pedals,...amps].map(v=>[artworkChoice(v.model),state?.amp_art?.[artworkChoice(v.model)]])]);
  if(sig===expandedArtworkSignature)return;expandedArtworkSignature=sig;
