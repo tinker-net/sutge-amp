@@ -3,6 +3,7 @@
 amplifier the page shows the combo, and with another one, this.
    python3 tools/cabs.py     writes assets/cabs/*.webp, or only those named (needs numpy, scipy, Pillow)
 Cloth is woven here thread by thread; logos come from the drawings of the amplifiers; sizes are the real ones."""
+import io, subprocess
 import numpy as np
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -11,7 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent / "assets"
 W = 900
 
 def art(name, box):
-    return Image.open(ROOT / "artwork" / f"{name}.webp").convert("RGB").crop(box)
+    "From the first drawings, as they were at that commit."
+    b = subprocess.check_output(["git", "show", f"0a84245:assets/artwork/{name}.webp"], cwd=ROOT.parent)
+    return Image.open(io.BytesIO(b)).convert("RGB").crop(box)
 
 def threads(w, h, p, warp, weft, rng, relief=.5):
     "Plain weave, thread by thread: colours of the upright and of the level ones, repeated."

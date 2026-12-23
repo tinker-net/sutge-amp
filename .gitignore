@@ -3,3 +3,10 @@ target/
 *.wav
 *.f32
 *.log
+
+tools/amps/*.png
+tools/amps/*.html
+tools/amps/*.key
+tools/amps/*.woff2
+tools/amps/*.ttf
+tools/j.json

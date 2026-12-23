@@ -3420,7 +3420,9 @@ const artworkLabels={
  "marshall-super-bass-1968":"Marshall Super Bass 1968",
  "tone-king-imperial-mkii":"Tone King Imperial MKII",
  "orange-gro-100":"Orange GRO-100",
- "orange-rockerverb-100-mkii":"Orange Rockerverb 100 MKII"
+ "orange-rockerverb-100-mkii":"Orange Rockerverb 100",
+ "matchless-phoenix-35":"Matchless Phoenix 35",
+ "two-rock-crs":"Two-Rock Classic Reverb Signature"
 };
 function installedArtwork(key){return typeof key==="string"&&Object.hasOwn(state?.amp_art||{},key);}
 function knownArtwork(key){return installedArtwork(key)||Object.hasOwn(ampSkins,key);}
@@ -3484,7 +3486,9 @@ function autoAmpSkin(name){
  [/super[-_ ]?bass|sb[-_ ]?100|sb67|sb68|sb1968/,"marshall-super-bass-1968"],
  [/jtm[-_ ]?50|jt50/,"marshall-jtm50-1967"],
  [/imperial|tkimp|tone[-_ ]?king/,"tone-king-imperial-mkii"],
- [/ac[-_ ]?30|tb30|\bvox\b|\bvx\b/,"vox-ac30"]
+ [/ac[-_ ]?30|tb30|\bvox\b|\bvx\b/,"vox-ac30"],
+ [/mtch phnx|matchless.*phoenix/,"matchless-phoenix-35"],
+ [/trck|two[-_ ]?rock/,"two-rock-crs"]
  ];
  for(const [pattern,key] of specific)if(pattern.test(modelName)&&installedArtwork(key))return key;
  const identity=identifyCapture(name);if(identity.skin&&knownArtwork(identity.skin))return identity.skin;
@@ -3537,8 +3541,10 @@ let expandedArtworkSignature="";
 // A cabinet, chosen by its name: the one that was recorded. Its shape, its width
 // beside the others, and the drawing of the combo that it belongs to, if any.
 const cabKinds={marshall:[1,1.02],orange:[1.03,1.04],"mesa-2":[1.72,1],"mesa-4":[1,1],matchless:[1.29,.9],bassman:[1.05,.8],deluxe:[1.4,.8],hiwatt:[1,1],"black-4":[1,1],"black-2":[1.42,.95],
- super:[1.02,.84,"fender-super-reverb-1965"],twin:[1.36,.89,"fender-twin-reverb-silverface"],tweed:[1.22,.68,"fender-deluxe-tweed-1957"],pano:[1.22,.75,"fender-pano-verb"],imperial:[1.18,.72,"tone-king-imperial-mkii"],vox:[1.27,.94,"vox-ac30"]};
-const comboWidth=Object.fromEntries(Object.values(cabKinds).filter(k=>k[2]).map(k=>[k[2],k[1]]));
+ super:[1.02,.84,"fender-super-reverb-1965"],twin:[1.36,.89,"fender-twin-reverb-silverface"],tweed:[1.22,.68,"fender-deluxe-tweed-1957"],pano:[1.22,.75,"fender-pano-verb"],imperial:[1.18,.72],vox:[1.27,.94]};
+// Real widths of the amplifiers, in inches; 29.5 is a 4x12.
+const ampInches={"fender-bassman-blonde":22.3,"fender-deluxe-tweed-1957":20,"fender-super-reverb-1965":25.2,"fender-pano-verb":26.6,"fender-twin-reverb-silverface":26.2,"marshall-jtm50-1967":26,"marshall-super-bass-1968":29.1,"orange-gro-100":22,"orange-rockerverb-100-mkii":21.7,"tone-king-imperial-mkii":22.5,"two-rock-crs":20.7,"matchless-phoenix-35":21.5,"vox-ac30":27.6};
+const ampWidth=key=>(ampInches[key]||25.4)/29.5;
 function cabLook(name){
  const n=name.toLowerCase(),m=n.match(/(\d)\s*[×x]\s*\d+/),wide=m?Number(m[1])<4:/carr|mercury|dusk/.test(n);
  const kind=/marshall|mrsh|1960a/.test(n)?"marshall":/orange|orng/.test(n)?"orange":/mesa|rectifier/.test(n)?wide?"mesa-2":"mesa-4":/matchless|mtch/.test(n)?"matchless":/bassman/.test(n)?"bassman":/hiwatt/.test(n)?"hiwatt":/vox|ac30/.test(n)?"vox":/pano/.test(n)?"pano":/imperial/.test(n)?"imperial":/super reverb/.test(n)?"super":/deluxe reverb/.test(n)?"deluxe":/deluxe/.test(n)?"tweed":/fender|twin/.test(n)?"twin":wide?"black-2":"black-4";
@@ -3558,7 +3564,7 @@ function updateExpandedArtwork(){
  if(sig===expandedArtworkSignature)return;expandedArtworkSignature=sig;
  const unit=(v,kind)=>{
   const n=make("div","expanded-unit is-"+kind),art=make("button","expanded-unit-art");n.dataset.stageId=v.id;n.classList.toggle("stage-off",!v.enabled);
-  art.type="button";art.title=v.name||smartName(v.model);art.setAttribute("aria-label",art.title);if(kind==="cab"){const look=cabLook(v.name+" "+identifyCapture(v.model).title+" "+smartName(v.model)),img=new Image();img.src=look.src;img.alt="";art.append(img);n.dataset.ratio=look.ratio;n.dataset.width=look.width;}else{putAmpArt(art,artworkChoice(v.model));n.dataset.width=comboWidth[artworkChoice(v.model)]||.86;}
+  art.type="button";art.title=v.name||smartName(v.model);art.setAttribute("aria-label",art.title);if(kind==="cab"){const look=cabLook(v.name+" "+identifyCapture(v.model).title+" "+smartName(v.model)),img=new Image();img.src=look.src;img.alt="";art.append(img);n.dataset.ratio=look.ratio;n.dataset.width=look.width;}else{putAmpArt(art,artworkChoice(v.model));n.dataset.width=ampWidth(artworkChoice(v.model));}
   art.onclick=()=>selectPiece(v.id);n.append(art);return n;
  };
  const parts=[];
@@ -3581,8 +3587,8 @@ function scheduleArtworkFit(){
   const gap=.07,rigs=[...host.querySelectorAll(".scene-rig")].map(g=>{
    const amp=g.querySelector(".is-amp"),cabs=[...g.querySelectorAll(".is-cab")],r=amp?ratio(amp):0,head=!!amp&&r>1.55&&cabs.length>0;g.classList.toggle("stacked",head);
    const size=[],pile=!head&&!!amp&&cabs.length===2;let w=0,h=0;g.classList.toggle("piled",pile);g.classList.toggle("flip",pile&&cabs[1].dataset.width/ratio(cabs[1])>cabs[0].dataset.width/ratio(cabs[0]));
-   if(amp){const aw=r>1.55?1:Number(amp.dataset.width)||.86;size.push([amp,aw,aw/r]);w=aw;h=aw/r;}
-   cabs.forEach((c,i)=>{const q=ratio(c),cw=head?Math.max(.92,Number(c.dataset.width)):Number(c.dataset.width),ch=cw/q;size.push([c,cw,ch]);if(head&&!i)h+=ch;else if(pile&&i)h=Math.max(amp?size[0][2]:0,size[1][2]+ch);else{w+=cw+(w?gap*.5:0);h=Math.max(h,ch);}});
+   if(amp){const aw=Number(amp.dataset.width)||.86;size.push([amp,aw,aw/r]);w=aw;h=aw/r;}
+   cabs.forEach((c,i)=>{const q=ratio(c),cw=Number(c.dataset.width),ch=cw/q;size.push([c,cw,ch]);if(head&&!i){h+=ch;w=Math.max(w,cw);}else if(pile&&i)h=Math.max(amp?size[0][2]:0,size[1][2]+ch);else{w+=cw+(w?gap*.5:0);h=Math.max(h,ch);}});
    return {size,w,h};});
   const pedals=[...host.querySelectorAll(".is-pedal")].map(p=>[p,Math.min(.36,.44*ratio(p)),Math.min(.36,.44*ratio(p))/ratio(p)]);
   const wide=rigs.reduce((a,r)=>a+r.w,0)+pedals.reduce((a,p)=>a+p[1],0)+gap*(rigs.length+pedals.length-1),level=0,high=Math.max(.01,...rigs.map(r=>r.h),...pedals.map(p=>p[2]));

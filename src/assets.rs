@@ -47,6 +47,10 @@ pub const ARTWORK: &[(&str, &[u8])] = &[
         include_bytes!("../assets/artwork/marshall-super-bass-1968.webp"),
     ),
     (
+        "matchless-phoenix-35",
+        include_bytes!("../assets/artwork/matchless-phoenix-35.webp"),
+    ),
+    (
         "morningglory",
         include_bytes!("../assets/artwork/morningglory.webp"),
     ),
@@ -69,6 +73,10 @@ pub const ARTWORK: &[(&str, &[u8])] = &[
         include_bytes!("../assets/artwork/tone-king-imperial-mkii.webp"),
     ),
     ("ts808", include_bytes!("../assets/artwork/ts808.webp")),
+    (
+        "two-rock-crs",
+        include_bytes!("../assets/artwork/two-rock-crs.webp"),
+    ),
     (
         "twinbender",
         include_bytes!("../assets/artwork/twinbender.webp"),
