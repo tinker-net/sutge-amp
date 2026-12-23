@@ -12,8 +12,8 @@ C=dict
 A={
 'fender-bassman-blonde':C(f='bassman.png',px=1092,clean=1,wh=(22.25,8.9),top=70,cloth=(41,199,1045,423),keep=[(105,226,335,397)],band=(397,421),flat=0,cut=1,feet=1),
 'fender-deluxe-tweed-1957':C(f='amp_Fender_Deluxe',wh=(20,16.75),top=33,cloth=(34,103,754,589),cut=1,feet=1),
-'fender-pano-verb':C(f='pano.jpeg',dark=0,px=1000,clean=1,wh=(26.6,25.6),top=58,cloth=(36,173,966,881),keep=[(62,188,270,344)],band=(350,870)),
-'fender-super-reverb-1965':C(f='super.jpeg',dark=14,px=1000,wh=(25.12,24.75),top=68,cloth=(39,179,957,979),keep=[(88,212,277,340)],band=(345,965),low=(.05,.14)),
+'fender-pano-verb':C(f='pano.jpeg',dark=0,px=1000,clean=1,wh=(26.6,25.6),top=58,cloth=(36,173,966,881),keep=[(62,188,270,344)],band=(350,870),plain=(1.085,1.02,.895)),
+'fender-super-reverb-1965':C(f='super.jpeg',dark=14,px=1000,wh=(25.12,24.75),top=68,cloth=(39,179,957,979),keep=[(88,212,277,340)],band=(345,965),low=(.05,.14),plain=1),
 'marshall-jtm50-1967':C(f='amp_Marshall_JTM50',wh=(26,9.6),top=33,band=(200,282),feet=1),
 'marshall-super-bass-1968':C(f='amp_Marshall_Super_Bass',wh=(29.1,10.6),top=46,band=(240,300),feet=1),
 'matchless-phoenix-35':C(f='amp_Matchless_Phoenix_35',wh=(21.5,9.3),top=61,feet=1),
@@ -22,10 +22,10 @@ A={
 'tone-king-imperial-mkii':C(f='amp_Tone_King_Imperial_MKII',wh=(22.5,9.3),top=44,feet=1),
 'two-rock-crs':C(f='amp_Two_Rock_Classic_Reverb',wh=(20.65,10.7),top=69,cut=1,feet=1),
 'vox-ac30':C(f='amp_Vox_AC30_Head',wh=(27.76,9.7),top=36,feet=1),
-'cab/bassman':C(f='cab_Fender_Bassman_4x10',wh=(23.5,23),top=37,cloth=(32,96,758,725),band=(120,700),cut=1,soft=1.4,feet=1),
-'cab/super':C(f='cab_Fender_Super_Reverb',wh=(25.12,24.75),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740),feet=1),
-'cab/deluxe':C(f='cab_Fender_Super_Reverb',wh=(24.5,17.5),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740),feet=1),
-'cab/twin':C(f='cab_Fender_Twin_2x12',wh=(26.2,19.9),top=62,cloth=(27,68,1045,674),keep=[(50,82,240,224)],band=(240,660),black=1,low=(.035,.125)),
+'cab/bassman':C(f='cab_Fender_Bassman_4x10',wh=(23.5,23),top=37,cloth=(32,96,758,725),band=(120,700),cut=1,soft=.5,feet=1),
+'cab/super':C(f='cab_Fender_Super_Reverb',wh=(25.12,24.75),top=7,cloth=(28,29,802,760),keep=[(58,45,240,180)],band=(195,735),weave=1,feet=1),
+'cab/deluxe':C(f='cab_Fender_Super_Reverb',wh=(24.5,17.5),top=7,cloth=(28,29,802,760),keep=[(58,45,240,180)],band=(195,735),weave=1,feet=1),
+'cab/twin':C(f='cab_Fender_Twin_2x12',wh=(26.2,19.9),top=62,cloth=(27,68,1045,674),keep=[(50,82,240,224)],band=(240,660),black=1,low=(.035,.125),plain=1),
 'cab/kerry':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2,feet=1),
 'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620),feet=1),
 'cab/mesa-2':C(f='cab_Mesa_2x12',wh=(30.125,17.5),top=40,feet=1),
@@ -119,6 +119,22 @@ def cutout(im,dark):
         ys=np.where(l==j)[0]
         if len(ys)>2000 and ys.mean()<top: full[l==j]=False
     al=np.clip((G(full.astype(float),3)-.5)*4+.5,0,1);return Image.fromarray(np.dstack([a,al*255]).round().astype('uint8'),'RGBA')
+def plain(a,box,keep,hue=(1.01,1.0,.985)):
+    """One colour of thread: the green and purple blotches of the drawing go, its light and its weave stay."""
+    x0,y0,x1,y1=box;c=a[y0:y1,x0:x1,:3];l=c.mean(2,keepdims=True);m=np.ones(c.shape[:2],bool)
+    for u0,v0,u1,v1 in keep: m[max(0,v0-y0):v1-y0,max(0,u0-x0):u1-x0]=False
+    hue=np.array(hue)/np.mean(hue);w=G(m.astype(float),3)[...,None];a=a.copy();a[y0:y1,x0:x1,:3]=np.clip(c*(1-w)+l*hue*w,0,1);return a
+def weave(a,box):
+    """The cloth of the new drawing of the Super Reverb, badge and all, on a cabinet drawn with little more than stripes."""
+    r=A['fender-super-reverb-1965'];im=cutout(Image.open(SRC+r['f']).convert('RGBA'),r['dark'])
+    im=im.crop(im.getchannel('A').point(lambda v:255*(v>127)).getbbox()).convert('RGBa');im=im.resize((r['px'],round(im.height*r['px']/im.width)),Image.LANCZOS).convert('RGBA')
+    b=np.asarray(im,float)/255;b=plain(even(b,r['cloth'],r['keep']),r['cloth'],r['keep']);u0,v0,u1,v1=r['cloth'];u0+=7;u1-=7;v0+=7;v1-=9
+    x0,y0,x1,y1=box;f=(x1-x0)/(u1-u0);c=b[v0:v1,u0:u1].copy();c[...,3]=1;need=int(round((y1-y0)/f))-c.shape[0]
+    c,_=splice(c,(r['band'][0]-v0,r['band'][1]-v0-8),need);h,w=y1-y0,x1-x0
+    c=np.dstack([np.asarray(Image.fromarray(c[...,i].astype('float32')).resize((w,h),Image.LANCZOS)) for i in range(3)])
+    # it goes in under the frame: a soft edge and a little shade
+    yy,xx=np.mgrid[:h,:w];d=np.minimum.reduce([xx,w-1-xx,yy,h-1-yy]).astype(float);t=np.clip((d-2)/3,0,1)[...,None];c=c*(1-.45*np.exp(-d/5))[...,None]
+    a=a.copy();a[y0:y1,x0:x1,:3]=a[y0:y1,x0:x1,:3]*(1-t)+np.clip(c,0,1)*t;return a
 def foot():
     """A rubber foot, from the drawing of the Imperial, with what it takes of the width (inches 22.5)."""
     a=np.asarray(Image.open(SRC+A['tone-king-imperial-mkii']['f']+'.webp').convert('RGBA'),float)/255;m=a[...,3]>.5;n=m.sum(1);y=np.where(n>n.max()*.9)[0][-1]+3;b=np.where(m[:,:].any(1))[0][-1]
@@ -140,7 +156,9 @@ def make(k,out):
     a=np.asarray(im,float)/255;H0=a.shape[0]
     m=a[...,3]>.5;wide=m.sum(1);rows=np.where(wide>wide.max()*.93)[0];end=rows[-1]
     if r.get('cut'): a=a[:end-1]
-    if r.get('cloth') and r.get('flat',1): a=even(a,r['cloth'],r.get('keep',[]))
+    if r.get('weave'): a=weave(a,r['cloth'])
+    elif r.get('cloth') and r.get('flat',1): a=even(a,r['cloth'],r.get('keep',[]))
+    if r.get('plain'): a=plain(a,r['cloth'],r.get('keep',[]),*([r['plain']] if r['plain']!=1 else []))
     if r.get('soft'): # thin light lines on dark: a little softer, or they ripple when the page shows them small
         x0,y0,x1,y1=r['cloth'];q=a[y0:y1,x0:x1,:3];a[y0:y1,x0:x1,:3]=G(q,(r['soft'],r['soft'],0))
     if r.get('black'):
