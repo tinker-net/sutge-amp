@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Turn the capture sheets of Amalgam (PDF) into the data that the page shows.
+"""Turn the sheets of Amalgam and the manuals of York Audio (PDF) into the data
+that the page shows of each capture and each IR.
 
-  tools/sheets.py PDF_FOLDER LIBRARY OUTPUT.json
+  tools/sheets.py LIBRARY OUTPUT.json PDF_FOLDER...
 
 Needs pdftotext (poppler-utils). The sheets are commercial: neither they nor
 what comes out of here goes into the repository. It lives with the library.
@@ -83,6 +84,43 @@ PEDALS = {
     "BMV3": {"V": "Volume", "T": "Tone", "S": "Sustain"}, "BMV5": {"V": "Volume", "T": "Tone", "S": "Sustain"},
     "BMRU": {"V": "Volume", "T": "Tone", "S": "Sustain"},
 }
+# York Audio: folder of the pack -> its manual, and what was captured.
+YORK = {
+    "BMAN 410 P10Q": ("York Audio BMAN 410 P10Q Manual", "1960 Fender Tweed Bassman 4×10, original Jensen P10Q alnico"),
+    "DXVB 112": ("YA DXVB Manual", "1966 Fender Blackface Deluxe Reverb, original 12-inch Oxford"),
+    "FTWN 212 D120": ("York Audio FTWN 212 D120 Manual", "1971 Fender Twin Reverb, original JBL D120F"),
+    "KW 412 M25-SH": ("York Audio KW 412 M25-SH Manual", "Scott Henderson's Kerry Wright 4×12, Celestion M25 Greenback"),
+    "MES 212 V30": ("York Audio MES 212 V30 Limited Version Manual", "Mesa Rectifier 2×12 horizontal, English 70 W Celestion Vintage 30"),
+    "MTCH 212 ESD-V2": ("York Audio MTCH 212 ESD-V2 Manual", "Matchless ESD 2×12, Celestion M25 and H30 made for it"),
+    "ORNG 412 V30": ("York Audio ORNG 412 V30 Manual", "2006 Orange PPC412, original Celestion Vintage 30"),
+    "VX30 212 BLUE": ("York Audio VX30 212 BLUE Manual", "1994 Vox AC30/6 TB, original Celestion Alnico Blue"),
+}
+MICS = {
+    "57": "Shure SM57", "57m": "Shure SM57 (modern)", "57v": "Shure SM57 Unidyne III (vintage)", "58": "Shure SM58",
+    "SM7": "Shure SM7", "421": "Sennheiser MD421", "421m": "Sennheiser MD421 (modern)", "421v": "Sennheiser MD421 (vintage)",
+    "906": "Sennheiser e906", "i5": "Audix i5", "M69m": "Beyerdynamic M69 (modern)", "M69v": "Beyerdynamic M69 (vintage)",
+    "121": "Royer R-121", "160": "Beyerdynamic M160", "313": "Shure KSM313", "4119": "STC / Coles 4119", "N22": "AEA Nuvo N22",
+    "E22": "Josephson e22S", "F47": "Neumann FET 47", "U47": "Telefunken U47", "U67": "ADK U67", "U87": "Dachman U87i",
+    "T49": "Neumann TLM 49", "184": "Neumann KM 184", "414": "AKG C414",
+    "REAR": "Telefunken U47 behind the cabinet",
+}
+AMBIENT = {"ROOM": "Telefunken U47 in the room", "REAR": "Telefunken U47 behind the cabinet",
+           "SIDE": "Telefunken U47 at the side", "SUM": "AEA Nuvo N22, sum",
+           "RMS": "AEA R88 stereo, small room", "RML": "AEA R88 stereo, large room"}
+PLACES = {"CE": "Edge of the cap: bright, more attack", "CNT": "Centre of the cap: bright, more attack",
+          "CN": "Middle of the cone", "CNE": "Edge of the cone", "OA": "Off-axis",
+          "FCN": "Fredman technique, centre", "FOA": "Fredman technique, off-axis"}
+# Mixes that the manuals describe without a list of microphones.
+SPECIAL = {
+    "FRED": {"mics": ["Shure SM57", "Shure SM57"], "note": "Fredman technique"},
+    "JA": {"note": "Made for Jim Adkins, of Jimmy Eat World"},
+    "BMAY": {"note": "After the tones of a truly “Royal” player"},
+    "EDGY": {"note": "After tones that “YOU TOO” will enjoy"},
+}
+# What Scott Henderson says of his own placements, always with an SM57.
+HENDERSON = {"1": "The darkest of the nine", "2": "In the cone, right beside the dust cap", "5": "On the seam of dust cap and cone",
+             "8": "His favourite: in the dust cap, just before the cone", "9": "The brightest of the nine",
+             "DRK": "Fat, for the guitar tone at 10 with a bright pedal"}
 KNOB = re.compile(r"^([A-Z]{1,2}?)(\d+(?:\.\d+)?)$")
 
 
@@ -190,17 +228,107 @@ def rows(sheet, text):
         yield key(" ".join(name)), {"knobs": knobs, "pedals": pedals}
 
 
+def read(folders, name):
+    path = next((f / f"{name}.pdf" for f in folders if (f / f"{name}.pdf").is_file()), None)
+    if not path:
+        print("no está:", name)
+        return None
+    return subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True, check=True).stdout
+
+
+def mixes(text):
+    """{(speaker, "Mix 01"): entry}. Only the Matchless has lists by speaker."""
+    out, speaker = {}, ""
+    for line in map(str.strip, text.splitlines()):
+        head = re.match(r"^(BLND|H30|M25)\b(?!.*Celestion)", line)
+        if head and not line.startswith("M25 speaker"):
+            speaker = {"BLND": "BLND", "H30": "H", "M25": "M"}[head[1]]
+        m = re.match(r"^(Mix \d+|STM \d+) ?- (.+?)(?: \(Created by (.+)\))?$", line)
+        if not m:
+            continue
+        entry, mics = {}, []
+        for x in m[2].split(" + "):
+            on = re.match(r"^([HM]) (.+)$", x)
+            code, note = (on[2] if on else x), ""
+            if code == "M59m":  # No such microphone in the pack.
+                code, note = "M69m", " (printed as M59m)"
+            if code in MICS:
+                mics.append(MICS[code] + note + (f", on the {'H30' if on[1] == 'H' else 'M25'}" if on else ""))
+            elif re.fullmatch(r"Mix \d+|(Small|Large) Room", x):
+                mics.append(x)
+            else:
+                raise SystemExit(f"? {x} in {line}")
+        entry["mics"] = mics
+        if m[3]:
+            entry["by"] = m[3]
+        if m[1] == "Mix 01" and "recommend starting with Mix 01" in text.replace("\n", " "):
+            entry["note"] = "Where the maker suggests starting"
+        out[speaker, m[1]] = entry
+    return out
+
+
+def single(name):
+    """One microphone in one place, by the end of its name."""
+    m = re.match(r"^(?:([HM]) )?(ROOM|REAR|SIDE|SUM|RMS|RML)[ -]?(\d?)([LR]?)$", name)
+    if m:
+        side = {"L": "Left side", "R": "Right side"}.get(m[4])
+        return {"mics": [AMBIENT[m[2]]], **({"place": side} if side else {}), **({"on": m[1]} if m[1] else {})}
+    m = re.match(r"^(?:([HM]) )?(\w+)-(?:(\d)|([A-Z]+))(?: (\w))?$", name)
+    if not m or m[2] not in MICS or (m[4] and m[4] not in PLACES):
+        return None
+    place = PLACES[m[4]] if m[4] else f"Sweet spot {m[3]}. The number does not mean brighter or darker"
+    if m[4] == "OA" and m[5] and m[5] in "ABC":
+        place = "Off-axis, towards the cone"
+    return {"mics": [MICS[m[2]]], "place": place, **({"on": m[1]} if m[1] else {})}
+
+
+def york(folders, library):
+    done = {}
+    for folder, (manual, cab) in YORK.items():
+        text = read(folders, manual)
+        if not text:
+            continue
+        listed, used, left, count = mixes(text), set(), [], 0
+        for p in library.glob(f"IRs/York Audio/{folder}/**/*.wav"):
+            name = re.sub(r"^YA \w+ \d+ (?:(?:D120|ESD|P10Q|V30|BLU|M25) )?", "", p.stem)
+            m = re.match(r"^(?:(BLND|[HM]) )?((?:Mix|STM) (\w+))(?: \d)?(?:\.([LR]))?$", name)
+            sh = re.match(r"^SH 57-(\w+)$", name)
+            if m and (m[1] or "", m[2]) in listed:
+                used.add((m[1] or "", m[2]))
+                entry = dict(listed[m[1] or "", m[2]])
+                if m[4]:
+                    entry["place"] = {"L": "Left side", "R": "Right side"}[m[4]] + ". Goes with the other one"
+                if m[1] in ("H", "M"):
+                    entry["on"] = m[1]
+            elif m and m[3] in SPECIAL:
+                entry = dict(SPECIAL[m[3]])
+            elif sh:
+                entry = {"mics": [MICS["57"]], "place": HENDERSON.get(sh[1], "From 1, dark, to 9, bright"), "note": "Placed by Scott Henderson"}
+            else:
+                entry = single(name)
+            if not entry:
+                left.append(p.stem)
+                continue
+            if name == "U67-1" and folder.startswith("KW"):
+                entry["note"] = "Scott Henderson likes it for a vintage Strat tone"
+            if "on" in entry:
+                entry["on"] = {"H": "Celestion H30", "M": "Celestion M25"}[entry["on"]]
+            done[p.stem] = {"cab": cab, **entry}
+            count += 1
+        print(f"{folder}: {len(listed)} mezclas en el manual, {count} archivos", *(["sin leer:", left] if left else []),
+              *(["mezclas que no están:", sorted(set(listed) - used)] if set(listed) - used else []))
+    return done
+
+
 def main():
-    pdfs, library, out = map(pathlib.Path, sys.argv[1:])
+    library, out, *folders = map(pathlib.Path, sys.argv[1:])
     files = [p for p in library.rglob("*.nam") if "Amalgam" in str(p.relative_to(library))]
     cabinets = {(p.parent.name.strip(), p.stem.upper()) for p in library.rglob("*.wav")}
     done, used, missing = {}, set(), []
     for sheet, (version, folder) in SHEETS.items():
-        path = pdfs / f"{sheet}.pdf"
-        if not path.is_file():
-            print("no está:", path.name)
+        text = read(folders, sheet)
+        if not text:
             continue
-        text = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True, check=True).stdout
         found = {}
         for k, v in rows(sheet, text):
             found.setdefault(k, []).append(v)
@@ -235,8 +363,9 @@ def main():
         v = "A2" if "/A2/" in str(p) else "A1"
         if f"{v}|{p.stem}" not in done:
             print("sin ficha:", p.relative_to(library))
-    out.write_text(json.dumps({"captures": done}, ensure_ascii=False, indent=1) + "\n")
-    print(len(done), "capturas con ficha de", len(files))
+    irs = york(folders, library)
+    out.write_text(json.dumps({"captures": done, "irs": irs}, ensure_ascii=False, indent=1) + "\n")
+    print(len(done), "capturas con ficha de", len(files), "y", len(irs), "IR")
 
 
 main()

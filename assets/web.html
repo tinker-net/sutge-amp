@@ -3263,8 +3263,8 @@ function infoDate(d){
 }
 function infoNumber(n,suffix="",digits=2){return typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(digits))+suffix:null;}
 // What the maker says of each capture: its knobs, its pedals and its cabinets.
-let sheets={};
-async function loadSheets(){try{const v=await request("/api/sheets");sheets=v&&typeof v.captures==="object"&&v.captures||{};}catch(e){}}
+let sheets={},irSheets={};
+async function loadSheets(){try{const v=await request("/api/sheets");sheets=v&&typeof v.captures==="object"&&v.captures||{};irSheets=v&&typeof v.irs==="object"&&v.irs||{};}catch(e){}}
 loadSheets();
 function sheetOf(f){
  const parts=String(f||"").split("/"),name=parts.pop().replace(/\.nam$/i,""),version=parts.find(x=>/^A[12]$/i.test(x)),both=["A1","A2"].map(v=>sheets[v+"|"+name]);
@@ -3274,6 +3274,13 @@ function sheetOf(f){
 function sheetCabs(f){
  const s=sheetOf(f);if(!s?.cabs||!state)return [];
  return s.cabs.map(n=>{const same=state.files.filter(x=>x.split("/").pop().toLowerCase()===(n+".wav").toLowerCase());return same.find(x=>x.split("/").at(-2).trim()===s.folder)||same[0];}).filter(Boolean);
+}
+const irSheet=f=>irSheets[String(f||"").split("/").pop().replace(/\.wav$/i,"")]||null;
+function irSheetInfo(body,model){
+ const s=irSheet(model);if(!s)return;
+ const mics=s.mics||[];
+ infoRows(body,[["Cabinet",s.cab],["Speaker",s.on],...mics.map((m,i)=>[i?"\u00a0":mics.length>1?"Mix of":"Microphone",m]),["Position",s.place],["Made by",s.by],["Note",s.note]]);
+ const h=document.createElement("h3");h.textContent="File";body.append(h);
 }
 const sheetGain={CLEAN:"Clean. For even cleaner, lower GAIN",EDGE:"On the edge: breaks up when you dig in",CRUNCH:"Breaks up with normal picking, cleans up when soft",DIMED:"All the gain the amplifier has by itself",DRIVE:"Overdrive",LEAD:"Lead",FUZZ:"Fuzz"};
 const sheetEQ={THN:"Bright with less bass. Best with humbuckers",BRI:"More highs, presence and bite",BAL:"Even. Suits most guitars",WRM:"More mids, less highs. Suits single coils and the bridge pickup",FAT:"Tames harsh pickups, big with any guitar",SCP:"Less mids, more bass and treble",PED:"A base for drive and fuzz pedals"};
@@ -3314,6 +3321,7 @@ function showIRInfo(data,model){
  const body=el("captureInfoBody");body.replaceChildren();
  const m=data.metadata||{};
  el("captureInfoName").textContent=smartEnabled?smartName(model):m.name||model.split("/").pop().replace(/\.wav$/i,"");
+ irSheetInfo(body,model);
  infoRows(body,[["Author",m.author||m.originator],["Product",m.product],["Date",m.date],["Description",m.description||m.comment],["Software",m.software]]);
  infoRows(body,[["Format",data.encoding],["Sample rate",infoNumber(data.sample_rate," Hz",0)],["Bit depth",infoNumber(data.bits," bit",0)],["Channels",data.channels===1?"Mono":data.channels===2?"Stereo":data.channels],["Samples",data.frames],["Duration",infoNumber(data.duration_ms," ms")]]);
  const h=document.createElement("h3");h.textContent="Convolution";body.append(h);
@@ -3373,7 +3381,7 @@ function pickerMetadataText(info){
  return out.join(" ").slice(0,8192);
 }
 function pickerRank(file,q,metadata=""){
- const terms=pickerNormalize(q).split(" ").filter(Boolean),name=pickerNormalize(file.split("/").pop().replace(/\.(nam|wav)$/i,"")),path=pickerNormalize(file),expanded=pickerExpand(file+" "+identifyCapture(file).label.replace(/×/g,"x")+" "+metadata);
+ const terms=pickerNormalize(q).split(" ").filter(Boolean),name=pickerNormalize(file.split("/").pop().replace(/\.(nam|wav)$/i,"")),path=pickerNormalize(file),expanded=pickerExpand(file+" "+identifyCapture(file).label.replace(/×/g,"x")+" "+metadata+" "+(irSheet(file)?.mics||[]).join(" "));
  if(!terms.length)return 0;
  let score=0;
  for(const t of terms){
