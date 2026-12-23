@@ -804,6 +804,8 @@ impl Amp {
         let c = &self.config;
         let block = d.block.load(Relaxed) as usize;
         let (block, total) = match block * d.periods.load(Relaxed) as usize {
+            // While it is off, what it will have.
+            _ if !on => (c.block, c.block * c.periods),
             0 => (c.block, c.block * c.periods),
             total => (block, total),
         };
