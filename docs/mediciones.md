@@ -343,3 +343,9 @@ el del pedal puesto, y al quitarlo un limpio caía 14,5 dB de media (hasta 26). 
 pedales: el pedal suena 3 dB más fuerte como mucho y ningún pico pasa de 0,9. El cambio va
 con el fundido del pedal y antes del eco y la reverb. Al mover GAIN, el EQ, los efectos o
 los niveles se busca otra vez medio segundo después, sin parar el sonido.
+
+## CPU que muestra la página, 23-12-2026
+`/proc/stat` mira cada 4 ms si el procesador trabaja, y 4 ms son justo 6 bloques de 32: ve
+siempre el mismo momento del bloque. Con el mismo sonido (pedal y ampli A1, dos IR) daba entre
+0,9 y 21,6 %; el tiempo trabajado de `/proc/schedstat`, entre 6,0 y 8,8 %. Se usa este. Los
+porcentajes de SUTGE 0.8 tenían el mismo defecto y no sirven para comparar.

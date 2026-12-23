@@ -98,7 +98,8 @@ pub struct Amp {
     unsaved: Unsaved,
     signal: Value,
     signal_at: Instant,
-    cpu: (u64, u64, Option<f64>),
+    /// When it was measured, nanoseconds worked until then, and the result.
+    cpu: (Option<(Instant, u64)>, Option<f64>),
 }
 
 fn slot_name(i: usize) -> String {
@@ -229,7 +230,7 @@ impl Amp {
             unsaved: Default::default(),
             signal: Value::Null,
             signal_at: Instant::now(),
-            cpu: (0, 0, None),
+            cpu: (None, None),
         }
     }
     /// Read the memory again, after a backup has replaced it.
@@ -747,22 +748,26 @@ impl Amp {
             self.measure_cpu();
         }
     }
+    /// Share of all the processors in use since the last time. From the time each
+    /// one has really worked: `/proc/stat` only looks every 4 ms, which is six
+    /// blocks of audio, so it sees always the same moment of them.
     fn measure_cpu(&mut self) {
-        let text = std::fs::read_to_string("/proc/stat").unwrap_or_default();
-        let v: Vec<u64> = text
+        let text = std::fs::read_to_string("/proc/schedstat").unwrap_or_default();
+        let worked: Vec<u64> = text
             .lines()
-            .next()
-            .unwrap_or("")
-            .split(' ')
-            .filter_map(|v| v.parse().ok())
-            .take(8)
+            .filter(|l| l.starts_with("cpu"))
+            .filter_map(|l| l.split(' ').nth(7)?.parse().ok())
             .collect();
-        if v.len() == 8 {
-            let (total, idle) = (v.iter().sum::<u64>(), v[3] + v[4]);
-            let (dt, di) = (total - self.cpu.0.min(total), idle - self.cpu.1.min(idle));
-            let used = 100.0 * dt.saturating_sub(di) as f64 / dt.max(1) as f64;
-            self.cpu = (total, idle, Some((used * 10.0).round() / 10.0));
-        }
+        let (now, sum) = (Instant::now(), worked.iter().sum::<u64>());
+        let used = self
+            .cpu
+            .0
+            .filter(|_| !worked.is_empty())
+            .map(|(at, before)| {
+                let all = (now - at).as_nanos() as f64 * worked.len() as f64;
+                (1000.0 * sum.saturating_sub(before) as f64 / all).round() / 10.0
+            });
+        self.cpu = (Some((now, sum)), used);
     }
 
     // ---- What the page shows ----
@@ -810,7 +815,7 @@ impl Amp {
             total => (block, total),
         };
         json!({
-            "cpu": self.cpu.2, "temp": temp, "buffer": c.block, "periods": total.div_ceil(c.block),
+            "cpu": self.cpu.1, "temp": temp, "buffer": c.block, "periods": total.div_ceil(c.block),
             "period_ms": ms(block), "buffer_ms": ms(total),
             "capture_delay_ms": wait(0), "playback_delay_ms": wait(1),
             // The first measure takes five seconds.
