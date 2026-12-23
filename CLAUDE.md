@@ -30,5 +30,6 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
   photograph (`updateExpandedArtwork`), and it never changes size; on the right one surface with the knobs, all flat and alike,
   and below them the chain, whose place is taken by `#bench` when a piece is touched. Cabinets are pictures
   (`assets/cabs`, made by `tools/cabs.py` from the cloth of the amplifiers). Neutral greys only: the colour is that of the
-  equipment. `header` and `main` have their own ground and ink (the wall). No folds or drop-downs in the information of a sound.
+  equipment. What is off is darkened, never faded. Switches say ON or OFF. Corners of 5 to 7 px, no pills. The picture of a
+  sound is changed only from the library window; its level, for a pedal, in `#bench`. `header` and `main` have their own ground and ink (the wall). No folds or drop-downs in the information of a sound.
   Never write a hex for the page. Before: tag `antes-del-rediseno`, commits 149bb52 and 08e4c56. The owner uses a Surface.
