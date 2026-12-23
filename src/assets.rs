@@ -78,3 +78,55 @@ pub const ARTWORK: &[(&str, &[u8])] = &[
         include_bytes!("../assets/artwork/vox-ac30.webp"),
     ),
 ];
+pub const FONT: &[u8] = include_bytes!("../assets/inter.woff2");
+/// Cabinets, drawn by `tools/cabs.py`.
+pub const CABS: &[(&str, &[u8])] = &[
+    (
+        "/cab-black-2.webp",
+        include_bytes!("../assets/cabs/black-2.webp"),
+    ),
+    (
+        "/cab-black-4.webp",
+        include_bytes!("../assets/cabs/black-4.webp"),
+    ),
+    (
+        "/cab-grey-2.webp",
+        include_bytes!("../assets/cabs/grey-2.webp"),
+    ),
+    (
+        "/cab-grey-4.webp",
+        include_bytes!("../assets/cabs/grey-4.webp"),
+    ),
+    (
+        "/cab-orange-2.webp",
+        include_bytes!("../assets/cabs/orange-2.webp"),
+    ),
+    (
+        "/cab-orange-4.webp",
+        include_bytes!("../assets/cabs/orange-4.webp"),
+    ),
+    (
+        "/cab-silver-2.webp",
+        include_bytes!("../assets/cabs/silver-2.webp"),
+    ),
+    (
+        "/cab-silver-4.webp",
+        include_bytes!("../assets/cabs/silver-4.webp"),
+    ),
+    (
+        "/cab-tweed-2.webp",
+        include_bytes!("../assets/cabs/tweed-2.webp"),
+    ),
+    (
+        "/cab-tweed-4.webp",
+        include_bytes!("../assets/cabs/tweed-4.webp"),
+    ),
+    (
+        "/cab-vox-2.webp",
+        include_bytes!("../assets/cabs/vox-2.webp"),
+    ),
+    (
+        "/cab-vox-4.webp",
+        include_bytes!("../assets/cabs/vox-4.webp"),
+    ),
+];

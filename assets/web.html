@@ -1,4 +1,5 @@
-<!doctype html><html lang="en" data-skin="sutge"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SUTGE — Neural Amplifier</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=065"><style>:root{color-scheme:dark;font:14px system-ui;color:color-mix(in srgb,var(--ink) 95%,var(--ground));background:var(--ground);--amber:var(--hot);--line:color-mix(in srgb,var(--ink) 15%,var(--ground))}
+<!doctype html><html lang="en" data-skin="sutge"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SUTGE — Neural Amplifier</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=065"><style>@font-face{font-family:Inter;src:url(/inter.woff2) format("woff2");font-weight:100 900;font-display:block}
+:root{color-scheme:dark;font:14px Inter,system-ui;color:color-mix(in srgb,var(--ink) 95%,var(--ground));background:var(--ground);--amber:var(--hot);--line:color-mix(in srgb,var(--ink) 15%,var(--ground))}
 *{box-sizing:border-box}
 button,select,input{font:inherit;color:inherit}
 button,select,input[type=search]{border:1px solid color-mix(in srgb,var(--ink) 20%,var(--ground));background:linear-gradient(color-mix(in srgb,var(--ink) 12%,var(--ground)),color-mix(in srgb,var(--ink) 4%,var(--ground)));border-radius:7px;padding:10px;min-width:0}
@@ -1177,27 +1178,25 @@ html body #captureInfoDialog{width:min(500px,94vw)}
 .sheet-knob .track{stroke:color-mix(in srgb,var(--ink) 19%,var(--ground))}
 .sheet-knob .arc{stroke:var(--hot)}
 .sheet-knob .cap{fill:color-mix(in srgb,var(--ink) 15%,var(--ground));stroke:color-mix(in srgb,var(--ink) 1%,var(--ground));stroke-width:1.5}
-.sheet-knob .dot{fill:#e2ebf3}
+.sheet-knob .dot{fill:var(--knob-dot)}
 .sheet-dial small{margin-top:4px;font-size:9.5px;line-height:1.15;letter-spacing:.03em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 82%,var(--ground))}
-.sheet-dial b{margin-top:2px;font:650 13px ui-monospace,monospace;color:#e2ebf3}
+.sheet-dial b{margin-top:2px;font:650 13px Inter,system-ui;color:var(--ink)}
 html body #captureInfoDialog .sheet-row{display:flex;align-items:baseline;gap:10px;width:100%;min-height:0;height:auto;margin:0;padding:7px 0;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,var(--ground));border-radius:0;background:none;box-shadow:none;text-align:left;font-size:12.5px}
 html body #captureInfoDialog .sheet-head+.sheet-row{margin-top:6px}
 .sheet-row b{flex:1;min-width:0;font-weight:500;color:color-mix(in srgb,var(--ink) 93%,var(--ground))}
 .sheet-row small{flex:none;max-width:55%;text-align:right;font-size:11px;color:color-mix(in srgb,var(--ink) 58%,var(--ground))}
 html body #captureInfoDialog button.sheet-row:hover b,html body #captureInfoDialog button.sheet-row:hover small{color:var(--amber)}
 html body #captureInfoDialog .sheet-row.on small,html body #captureInfoDialog button.sheet-row.on:hover small{color:var(--ink)}
-.sheet-fold{margin-top:12px}
-.sheet-fold summary{cursor:pointer;font-size:12px;color:color-mix(in srgb,var(--ink) 58%,var(--ground))}
-.sheet-fold summary:hover{color:color-mix(in srgb,var(--ink) 93%,var(--ground))}
+.sheet-file{margin:14px 0 0;font-size:12px;color:var(--n50)}
 .sheet-mini{font-style:normal;color:color-mix(in srgb,var(--ink) 39%,var(--ground))}
 .sheet-mini::before{content:" · "}
 @media(max-width:640px){
 .sheet-mini{display:none}
 }
 /* >>> 2026 */
-:root{--n5:color-mix(in srgb,var(--ink) 5%,var(--ground));--n8:color-mix(in srgb,var(--ink) 8%,var(--ground));--n10:color-mix(in srgb,var(--ink) 10%,var(--ground));--n12:color-mix(in srgb,var(--ink) 12%,var(--ground));--n15:color-mix(in srgb,var(--ink) 15%,var(--ground));--n20:color-mix(in srgb,var(--ink) 20%,var(--ground));--n25:color-mix(in srgb,var(--ink) 25%,var(--ground));--n30:color-mix(in srgb,var(--ink) 30%,var(--ground));--n45:color-mix(in srgb,var(--ink) 45%,var(--ground));--n50:color-mix(in srgb,var(--ink) 50%,var(--ground));--n55:color-mix(in srgb,var(--ink) 55%,var(--ground));--n60:color-mix(in srgb,var(--ink) 60%,var(--ground));--n65:color-mix(in srgb,var(--ink) 65%,var(--ground));--n70:color-mix(in srgb,var(--ink) 70%,var(--ground));--n75:color-mix(in srgb,var(--ink) 75%,var(--ground));--n85:color-mix(in srgb,var(--ink) 85%,var(--ground));--ground:#161c26;--ink:#f1f3f6;--hot:#ff6a4d}
+:root,body>header,body>main{--n5:color-mix(in srgb,var(--ink) 5%,var(--ground));--n8:color-mix(in srgb,var(--ink) 8%,var(--ground));--n10:color-mix(in srgb,var(--ink) 10%,var(--ground));--n12:color-mix(in srgb,var(--ink) 12%,var(--ground));--n15:color-mix(in srgb,var(--ink) 15%,var(--ground));--n20:color-mix(in srgb,var(--ink) 20%,var(--ground));--n25:color-mix(in srgb,var(--ink) 25%,var(--ground));--n30:color-mix(in srgb,var(--ink) 30%,var(--ground));--n45:color-mix(in srgb,var(--ink) 45%,var(--ground));--n50:color-mix(in srgb,var(--ink) 50%,var(--ground));--n55:color-mix(in srgb,var(--ink) 55%,var(--ground));--n60:color-mix(in srgb,var(--ink) 60%,var(--ground));--n65:color-mix(in srgb,var(--ink) 65%,var(--ground));--n70:color-mix(in srgb,var(--ink) 70%,var(--ground));--n75:color-mix(in srgb,var(--ink) 75%,var(--ground));--n85:color-mix(in srgb,var(--ink) 85%,var(--ground));--ground:#161c26;--ink:#f1f3f6;--hot:#ff6a4d}
 
-html[data-skin=sutge]{--bg:var(--ground);--win:var(--n5);--card:var(--n5);--raise:var(--n15);--win-line:var(--n20);--line:var(--n20);--text:var(--ink);--soft:var(--n65);--dim:var(--n50);--amber:var(--hot);--on:var(--hot);--plate:var(--n5);--studio-bg:var(--ground);--studio-panel:var(--n5);--modal-surface:var(--n5);--modal-field:var(--ground);--modal-border:var(--n20);--modal-muted:var(--n65);--modal-text:var(--ink);background:var(--ground);color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[data-skin=sutge]{--bg:var(--ground);--win:var(--n5);--card:var(--n5);--raise:var(--n15);--win-line:var(--n20);--line:var(--n20);--text:var(--ink);--soft:var(--n65);--dim:var(--n50);--amber:var(--hot);--on:var(--hot);--plate:var(--n5);--studio-bg:var(--ground);--studio-panel:var(--n5);--modal-surface:var(--n5);--modal-field:var(--ground);--modal-border:var(--n20);--modal-muted:var(--n65);--modal-text:var(--ink);background:var(--ground);color:var(--ink);font:14px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 
 /* ===== One look for windows, chain and header ===== */
 
@@ -1284,14 +1283,16 @@ html body #railConfigDialog output{border:0;background:none;padding:0;white-spac
 }
 /* <<< */
 /* ===== The room: no frames. The chain, the equipment, the tone ===== */
-html[data-skin=sutge] body{display:grid;grid-template:"head head head head" 60px "way bench stage tone" minmax(0,1fr)/268px var(--drawer,0px) minmax(0,1fr) 236px;width:100%;max-width:none;height:100dvh;min-height:520px;margin:0;padding:0;overflow:hidden;color:var(--ink);background:radial-gradient(62% 58% at 54% 56%,var(--glow),transparent 100%),var(--ground)}
-body.bench-open{--drawer:348px}body.bench-open.bench-eq{--drawer:440px}
-body>header{grid-area:head}body>.studio-chain-wrap{grid-area:way}body>main{grid-area:stage}body>#bench{grid-area:bench}body>.controls-panel{grid-area:tone}
+html[data-skin=sutge] body{display:grid;grid-template:"head tone" 68px "stage tone" auto "stage way" minmax(0,1fr)/minmax(0,1fr) var(--panel,412px);width:100%;max-width:none;height:100dvh;min-height:520px;margin:0;padding:0;overflow:hidden;color:var(--ink);background:var(--ground)}
+body>header,body>main{--ink:var(--wall-ink);--ground:var(--wall);--hot:var(--wall-ink);--on-hot:var(--wall);--good:var(--wall-good);--warn:var(--wall-warn);color:var(--ink)}
+body>header{background:var(--wall)}body>main{background:radial-gradient(64% 47% at 50% 48%,var(--wall-light),transparent 100%),linear-gradient(var(--wall) 0 74%,var(--floor-edge) 85%,var(--floor))}
+
+body>header{grid-area:head}body>:is(.studio-chain-wrap,#bench){grid-area:way}.bench-open>.studio-chain-wrap{display:none!important}body>main{grid-area:stage}body>.controls-panel{grid-area:tone}
 /* Head */
-header{display:flex;align-items:center;gap:22px;min-width:0;padding:0 18px 0 14px}
+header{display:flex;align-items:center;gap:18px;min-width:0;padding:0 14px 0 16px}
 html body header button{margin:0;border:0!important;box-shadow:none!important}
 html body header #aboutOpen{padding:0;background:none!important;line-height:0}
-.brand-wordmark{mix-blend-mode:screen;filter:contrast(1.35) brightness(.93)}html[data-light] .brand-wordmark{mix-blend-mode:multiply;filter:contrast(1.35) brightness(.93) invert(1) hue-rotate(180deg)}
+.brand-wordmark{mix-blend-mode:screen;filter:contrast(1.35) brightness(.93)}html[data-wall-light] .brand-wordmark{mix-blend-mode:multiply;filter:contrast(1.35) brightness(.93) invert(1) hue-rotate(180deg)}
 .preset-bank .slots{display:flex;gap:2px}
 html body #slots button{position:relative;width:46px;min-width:0;height:44px;min-height:0;padding:0;background:none!important;color:var(--n55);font-size:19px;font-weight:600}
 html body #slots button:hover{color:var(--ink)}html body #slots button:is(.selected,.active,.current,[aria-pressed=true]){color:var(--ink)}
@@ -1306,10 +1307,10 @@ html body .header-actions button#status{display:flex;align-items:center;justify-
 html body .header-actions button#status:is([aria-pressed=true],.running,.on){background:var(--hot)!important;color:var(--on-hot)}
 #statusText{font-size:13.5px;font-weight:650;white-space:nowrap}
 /* The chain is a cable with its pieces along it */
-.studio-chain-wrap{position:relative;display:flex;flex-direction:column;min-height:0;padding:10px 0 12px 14px;box-sizing:border-box;overflow:hidden auto;scrollbar-width:none}
+.studio-chain-wrap{position:relative;display:flex;flex-direction:column;min-height:0;padding:8px 22px 14px 18px;box-sizing:border-box;overflow:hidden auto;scrollbar-width:none}
 .studio-chain-wrap :is(.fx-run,#signalRail,.rail-amps,.rail-cabs,.rail-branch){display:flex;flex-direction:column;min-width:0}
 .fx-run:empty,.rail-arrow,.parallel-wire,.rail-thumb,.rail-power-label,.rail-blend,.fx-open>svg,.fx-open em{display:none!important}
-:is(.rail-stage,.fx-tile){position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);flex:none;min-height:46px}.fx-tile{min-height:40px}
+:is(.rail-stage,.fx-tile){position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);flex:none;min-height:37px}
 :is(.rail-stage,.fx-tile,.rail-add)::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:2px;background:var(--n25)}
 #fxPre .fx-tile:first-child::before,#fxPre:empty+#signalRail>:first-child .rail-stage::before{top:50%}#fxPost .fx-tile:last-child::before{bottom:50%}
 html body .studio-chain-wrap button{position:relative;min-width:0;min-height:0;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;color:inherit;text-align:left}
@@ -1318,57 +1319,57 @@ html body :is(.rail-toggle,.fx-led){display:grid!important;place-items:center;z-
 :is(.rail-led,.fx-led i){width:12px;height:12px;border:3px solid var(--ground);box-sizing:content-box;border-radius:50%;background:var(--hot);transition:transform .12s}
 .stage-off .rail-led,.fx-tile:not(.on) .fx-led i{background:var(--ground);box-shadow:inset 0 0 0 2px var(--n45)}
 html body :is(.rail-toggle,.fx-led):hover:not(:disabled) :is(i,.rail-led){transform:scale(1.25)}
-html body :is(.rail-direct,.fx-open){display:flex!important;flex-direction:column;justify-content:center;gap:1px;width:100%;height:100%;padding:3px 10px 3px 6px!important}
-.rail-role{font-size:11.5px;line-height:1.25;color:var(--n50)}.rail-name{overflow:hidden;font-size:14.5px;letter-spacing:-.01em;font-weight:600;line-height:1.25;color:var(--n85);text-overflow:ellipsis;white-space:nowrap}
-.stage-off .rail-name{color:var(--n50)}.stage-empty .rail-name{font-weight:400}
-.stomp-assigned .rail-role::after{content:" · footswitch"}
+html body .rail-direct{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;height:100%;padding:3px 4px 3px 6px!important}html body .fx-open{display:flex!important;width:100%;height:100%;padding:3px 10px 3px 6px!important}
+.rail-role{order:2;flex:none;font-size:12.5px;color:var(--n50)}.rail-name{overflow:hidden;font-size:15px;letter-spacing:-.01em;font-weight:600;color:var(--ink);text-overflow:ellipsis;white-space:nowrap}
+.stage-off .rail-name{font-weight:450;color:var(--n55)}
+.stomp-assigned .rail-role::before{content:"Footswitch · "}
 html body .fx-open{flex-direction:row!important;justify-content:flex-start!important;align-items:center}
-.fx-text{display:flex;flex:1;align-items:baseline;gap:8px;min-width:0}.fx-text b{font-size:14px;font-weight:500;color:var(--n50)}.fx-tile.on b{font-weight:600;color:var(--n85)}
-.fx-text small{overflow:hidden;margin-left:auto;font-size:12px;color:var(--n55);text-overflow:ellipsis;white-space:nowrap}.fx-tile:not(.on) small{display:none}
+.fx-text{display:flex;flex:1;align-items:baseline;gap:8px;min-width:0}.fx-text b{font-size:15px;font-weight:450;letter-spacing:-.01em;color:var(--n55)}.fx-tile.on b{font-weight:600;color:var(--ink)}
+.fx-text small{overflow:hidden;margin-left:auto;font-size:12.5px;color:var(--n55);text-overflow:ellipsis;white-space:nowrap}.fx-tile:not(.on) small{display:none}
 :is(.rail-stage,.fx-tile):hover :is(.rail-name,b){color:var(--ink)}
-:is(.rail-stage,.fx-tile).chosen :is(.rail-name,b){color:var(--hot)!important}
-html body .rail-add{height:28px;padding:0 0 0 40px!important;font-size:12.5px;color:var(--n45)!important}html body .rail-add:hover{color:var(--ink)!important}
+:is(.rail-stage,.fx-tile).chosen :is(.rail-name,b){color:var(--ink)!important}
+html body .rail-add{height:24px;padding:0 0 0 40px!important;font-size:13px;color:var(--n45)!important}html body .rail-add:hover{color:var(--ink)!important}
 .rail-parallel .rail-stage::before{left:13px;width:6px;border:solid var(--n25);border-width:0 2px;background:none}
-#railUtility{margin-top:auto;padding-top:12px}
+#railUtility{margin-top:auto;padding-top:4px}
 html body #railConfig{display:flex!important;align-items:center;gap:9px;width:100%;height:40px;padding:0 9px!important;color:var(--n55)!important}html body #railConfig::after{content:"Routing and levels";font-size:13px}html body #railConfig:hover{color:var(--ink)!important}
 html body .header-actions button svg{margin:0;transform:none;position:static}html body .header-actions #tuner{line-height:0;padding:0!important}
 /* The equipment */
 body>main{display:flex;min-width:0;min-height:0;margin:0;padding:0}#libraryPanel,#resizeLibrary,.layout>[id^=resize]{display:none!important}
 .stage{position:relative;display:flex;flex:1;min-width:0;min-height:0;margin:0;padding:0;border:0!important;background:none!important;overflow:visible}
 #ampView{display:flex;flex:1;min-width:0;min-height:0}#ampView[hidden]{display:none}.studio-stage-head,#ampCaption,#chainArrow,.chain-unit{display:none!important}
-#ampChain{display:flex;flex:1;min-width:0;min-height:0;padding:6px 26px 34px;box-sizing:border-box}
+#ampChain{display:flex;flex:1;min-width:0;min-height:0;padding:10px 40px 58px;box-sizing:border-box}
 #expandedArtwork{display:flex;flex:1;align-items:flex-end;justify-content:center;gap:var(--gap,24px);min-width:0;min-height:0}#expandedArtwork[hidden]{display:none}
 .scene-pedals{display:flex;align-items:flex-end;gap:var(--gap,24px);flex:none}
 .scene-rig{position:relative;display:flex;flex:none;align-items:flex-end;gap:calc(var(--gap,24px)*.5)}
 .scene-rig.stacked{display:grid;grid-template-columns:auto auto;justify-items:center;row-gap:0}.scene-rig.stacked>.is-amp{grid-area:1/1;margin-bottom:-5px;z-index:1}.scene-rig.stacked>.is-cab{grid-area:2/1}.scene-rig.stacked>.is-cab~.is-cab{grid-area:2/2}
 :is(.scene-rig,.is-pedal .expanded-unit-art)::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:-13px;height:30px;border-radius:50%;background:radial-gradient(closest-side,#000000a6,#0000)}
-html[data-light] :is(.scene-rig,.is-pedal .expanded-unit-art)::after{background:radial-gradient(closest-side,#0000006b,#0000)}
+html[data-wall-light] :is(.scene-rig,.is-pedal .expanded-unit-art)::after{background:radial-gradient(closest-side,#0000008c,#0000)}
 .scene-rig,.is-pedal{isolation:isolate}
 .expanded-unit{display:flex;flex-direction:column;align-items:center;flex:none;width:var(--w,120px)}
 html body .expanded-unit-art{position:relative;display:block;width:var(--w,120px);height:var(--h,120px);min-height:0;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
 .expanded-unit-art :is(img,svg){display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
-.expanded-unit.stage-off .expanded-unit-art{opacity:.4;filter:grayscale(.8)}
+.expanded-unit.stage-off .expanded-unit-art{opacity:.42;filter:grayscale(.55)}
 html body .expanded-unit-art:focus-visible{outline:2px solid var(--ink)!important;outline-offset:4px;border-radius:6px}
-.is-pedal{position:relative;margin-bottom:-4px}.is-pedal>.pedal-level{position:absolute;top:calc(100% + 12px)}#ampChain:has(.is-pedal){padding-bottom:58px}
+.is-pedal{position:relative;margin-bottom:-4px}.is-pedal>.pedal-level{position:absolute;top:calc(100% + 12px)}#ampChain:has(.is-pedal){padding-bottom:66px}
 .pedal-level{display:flex;align-items:center;gap:7px;width:max(100%,138px);height:28px;margin:0;font-size:12px;color:var(--n60)}.pedal-level>span{display:none}
 .pedal-level b{flex:none;min-width:40px;text-align:right;font-size:12.5px;font-weight:600;color:var(--n85);white-space:nowrap;font-variant-numeric:tabular-nums}
 html body .pedal-level input{-webkit-appearance:none;appearance:none;flex:1 1 40px;width:40px;min-width:0;height:28px;margin:0;padding:0;border:0;background:none;cursor:pointer}
 .pedal-level input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hot) calc(var(--at)*100%),var(--n30) 0)}.pedal-level input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hot) calc(var(--at)*100%),var(--n30) 0)}
 .pedal-level input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border:0;border-radius:50%;background:var(--ink)}.pedal-level input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--ink)}
 /* Sounds, beside the chain */
-#bench{position:relative;display:none;min-width:0;min-height:0;padding:12px 14px 12px 20px;box-sizing:border-box;overflow:hidden}
+#bench{position:relative;display:none;min-width:0;min-height:0;padding:4px 20px 0 24px;box-sizing:border-box;overflow:hidden}
 .bench-open #bench{display:flex}
-#pieceView{display:flex;flex-direction:column;flex:1;gap:10px;min-width:0;min-height:0}#pieceView[hidden]{display:none}
+#pieceView{display:flex;flex-direction:column;flex:1;gap:6px;min-width:0;min-height:0}#pieceView[hidden]{display:none}
 .piece-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px;min-width:0}.piece-title{flex:1 1 100%;min-width:0;padding-right:44px;box-sizing:border-box}
 #pieceRole{display:block;font-size:12.5px;color:var(--n55)}
 html body #bench h2{overflow:hidden;margin:1px 0 0;font-size:19.5px;font-weight:650;line-height:1.2;letter-spacing:-.015em;color:var(--ink)!important;text-transform:none!important;text-overflow:ellipsis;white-space:nowrap}
-html body #benchClose{position:absolute;z-index:3;top:10px;right:8px;display:grid;place-items:center;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0 0 3px;border:0!important;border-radius:50%;background:none!important;box-shadow:none!important;color:var(--n60);font-size:24px}html body #benchClose:hover{color:var(--ink);background:var(--n10)!important}
+html body #benchClose{position:absolute;z-index:3;top:4px;right:14px;display:grid;place-items:center;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0 0 3px;border:0!important;border-radius:50%;background:none!important;box-shadow:none!important;color:var(--n60);font-size:24px}html body #benchClose:hover{color:var(--ink);background:var(--n10)!important}
 #pieceTools{display:flex;margin-left:auto}#pieceTools .rail-actions{display:flex}
-html body #pieceTools button{display:grid;place-items:center;min-width:36px;height:36px;min-height:0;margin:0;padding:0 6px;border:0!important;border-radius:18px;background:none!important;box-shadow:none!important;color:var(--n60);font-size:13px}html body #pieceTools button[hidden]{display:none}
+html body #pieceTools button.piece-info{padding:0 14px;background:var(--n12)!important;color:var(--ink)}html body #pieceTools button{display:grid;place-items:center;min-width:36px;height:36px;min-height:0;margin:0;padding:0 6px;border:0!important;border-radius:18px;background:none!important;box-shadow:none!important;color:var(--n60);font-size:13px}html body #pieceTools button[hidden]{display:none}
 html body #pieceTools button:hover:not(:disabled){background:var(--n10)!important;color:var(--ink)}html body #pieceTools .rail-stomp[aria-pressed=true]{color:var(--hot)}
 html body #pieceAll{height:36px;min-height:0;margin:0;padding:0 18px;border:0!important;border-radius:18px;background:var(--ink)!important;box-shadow:none!important;color:var(--ground);font-size:13.5px;font-weight:650;order:-1}
 .piece-title{order:-2}
-.piece-filters{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;margin-left:-8px}.piece-filters:empty{display:none}
+.piece-filters{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-left:-8px}.piece-chips{display:flex;flex:0 1 auto;flex-wrap:wrap}.piece-chips:is([aria-label=Gain],[aria-label=EQ],[aria-label=Speaker]){flex:1 1 100%;order:-1}html body .piece-chips button{height:30px;min-height:0;margin:0;padding:0 7.5px;border:0!important;border-radius:16px;background:none!important;box-shadow:none!important;color:var(--n60);font-size:13px}html body .piece-chips button:hover{color:var(--ink)}html body .piece-chips button[aria-pressed=true]{background:var(--n20)!important;color:var(--ink);font-weight:600}.piece-filters:empty{display:none}
 html body .piece-filters .catalog-filter-row{display:block;width:auto;margin:0}
 html body .piece-filters select{width:auto;max-width:130px;height:32px;min-height:0;margin:0;padding:0 6px;border:0!important;border-radius:16px;background:none;color:var(--n65);font-size:13px}html body .piece-filters select option{background:var(--n5);color:var(--ink)}html body .piece-filters select.set{color:var(--hot);font-weight:650}
 html body .piece-link{height:32px;min-height:0;margin:0;padding:0 8px;border:0!important;background:none!important;box-shadow:none!important;color:var(--n65);font-size:13px}html body .piece-link:hover{color:var(--ink)}.piece-sort{margin-left:auto!important}
@@ -1381,7 +1382,7 @@ html body .sound.on small{color:var(--n30)!important}
 .sound .drive i.on{background:#8f9a80}.sound .drive i.on:nth-child(3){background:#c9a45c}.sound .drive i.on:nth-child(4){background:#d58a45}.sound .drive i.on:nth-child(5){background:#cf5f45}
 html body .sound:focus-visible,html body #bench button:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
 #railMixControls{flex:none;padding:8px 0 2px}#railMixControls[hidden]{display:none}#bench:not([data-kind=cab]) #railCabMixRow,#bench:not([data-kind=amp]) #railAmpMixRow{display:none!important}
-html body #railMixControls label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0;font-size:13px;color:var(--n65)}html body #railMixControls label[hidden]{display:none}html body #railMixControls input{grid-column:1/-1;width:100%;height:28px;margin:0}html body #railMixControls output{min-width:0;padding:0;border:0;background:none;font:600 13px system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
+html body #railMixControls label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0;font-size:13px;color:var(--n65)}html body #railMixControls label[hidden]{display:none}html body #railMixControls input{grid-column:1/-1;width:100%;height:28px;margin:0}html body #railMixControls output{min-width:0;padding:0;border:0;background:none;font:600 13px Inter,system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
 input[type=range]{accent-color:var(--hot)}
 /* Knobs: all the same, flat */
 .fx-face,.dial{cursor:ns-resize;touch-action:none}
@@ -1398,7 +1399,7 @@ html body #bench .fx-bar>button{height:34px;min-height:0;margin:0 0 0 auto;paddi
 .fx-dials{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 6px;flex:none;padding:6px 0}
 html body #bench .fx-dial{position:relative;display:flex;flex-direction:column;align-items:center;width:98px;margin:0;font-size:13.5px;color:var(--n65)}html body .fx-dial[hidden]{display:none!important}
 .fx-face{order:1;width:88px;height:88px}.fx-face svg{display:block;width:100%;height:100%}.fx-dial>span:not(.fx-face){order:2;margin-top:6px}
-html body #bench .fx-dial output{order:3;min-width:0;margin:0;padding:0;border:0;background:none!important;font:650 19px/1.25 system-ui;font-variant-numeric:tabular-nums;color:var(--ink);text-align:center}
+html body #bench .fx-dial output{order:3;min-width:0;margin:0;padding:0;border:0;background:none!important;font:650 19px/1.25 Inter,system-ui;font-variant-numeric:tabular-nums;color:var(--ink);text-align:center}
 html body #bench .fx-dial input{position:absolute;left:5px;top:0;width:88px;height:88px;margin:0;opacity:0;pointer-events:none}
 .fx-dial:has(input:focus-visible) .fx-face,.dial:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px;border-radius:50%}.fx-dial.off{opacity:.4}
 .seg-row{display:flex;flex:none;flex-direction:column;gap:6px;min-width:0;font-size:13px;color:var(--n60)}.seg-row[hidden]{display:none}.seg-row small{font-size:12px;line-height:1.4;color:var(--n50)}.seg-row select{width:100%}
@@ -1406,72 +1407,71 @@ html body #bench .fx-dial input{position:absolute;left:5px;top:0;width:88px;heig
 html body :is(#bench,dialog[id]) .segments button[aria-pressed=true]{background:var(--ink)!important;color:var(--ground);font-weight:600}html body :is(#bench,dialog[id]) .segments button:disabled{opacity:.35}
 html body #bench #peqDialog[open]{gap:10px}#peqGraph{flex:none;width:100%;height:auto;border:0!important;border-radius:0!important;background:none!important;touch-action:none}.peq-help{margin:0!important;color:var(--n50)!important}
 html body #peqDialog #peqBands .row{display:grid;grid-template-columns:96px repeat(3,minmax(0,1fr));align-items:end;gap:6px;margin:0 0 5px}#peqBands strong{font-size:13px;font-weight:500;white-space:nowrap;color:var(--n75)}
-html body #peqDialog input[type=number]{-moz-appearance:textfield;appearance:textfield;height:32px;padding:0 9px!important;border:0;border-radius:8px;background:var(--n10);color:var(--ink);font:13.5px system-ui}#peqDialog input::-webkit-inner-spin-button{display:none}
+html body #peqDialog input[type=number]{-moz-appearance:textfield;appearance:textfield;height:32px;padding:0 9px!important;border:0;border-radius:8px;background:var(--n10);color:var(--ink);font:13.5px Inter,system-ui}#peqDialog input::-webkit-inner-spin-button{display:none}
 /* Tone and level */
-.controls-panel{display:flex;min-width:0;min-height:0;margin:0!important;padding:4px 16px 16px 0!important;box-sizing:border-box;border:0!important;background:none!important;box-shadow:none!important;overflow:hidden auto;scrollbar-width:none}
+.controls-panel{display:flex;min-width:0;min-height:0;margin:0!important;padding:18px 22px 8px 22px!important;box-sizing:border-box;border:0!important;background:none!important;box-shadow:none!important}
 .faceplate{display:flex;flex:1;min-width:0;min-height:0}.meter-console{display:grid;grid-template-columns:minmax(0,1fr) 14px 14px;gap:0 8px;flex:1;min-width:0}
 .meter-console .controls{grid-column:1;grid-row:1}
 .signal-meter{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;font-size:10px;color:var(--n45)}
-.meter-track{display:flex;flex:1;flex-direction:column-reverse;gap:3px;width:6px;min-height:80px}.meter-segment{flex:1;border-radius:3px;background:var(--n15)}.meter-segment.on{background:var(--meter-color)}html[data-light] .meter-segment.on{filter:saturate(1.2) brightness(.86)}
-html body .signal-meter output{min-width:0;height:14px;padding:0;border:0;background:none;font:10px/14px system-ui;color:var(--n55);white-space:nowrap}html body .signal-meter.clipping output{color:var(--bad)}
-.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:space-evenly;gap:8px 0;min-width:0;min-height:0}
-.knob{position:relative;display:flex;flex-direction:column;align-items:center;grid-column:span 2;min-width:0;--dial:58px}
-.knob:is(:nth-child(1),:nth-child(6)){grid-column:1/-1;--dial:clamp(92px,17.5vh,150px)}.knob:nth-child(1){order:1}.knob:nth-child(n+3):nth-child(-n+5){order:2}.knob:nth-child(6){order:3}.knob:nth-child(2){order:4;grid-column:1/-1;--dial:52px}
+.meter-track{display:flex;flex:1;flex-direction:column-reverse;gap:3px;width:6px;min-height:60px}.meter-segment{flex:1;border-radius:3px;background:var(--n15)}.meter-segment.on{background:var(--meter-color)}html[data-light] .meter-segment.on{filter:saturate(1.2) brightness(.86)}
+html body .signal-meter output{min-width:0;height:14px;padding:0;border:0;background:none;font:10px/14px Inter,system-ui;color:var(--n55);white-space:nowrap}html body .signal-meter.clipping output{color:var(--bad)}
+.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 0;min-width:0;min-height:0}
+.knob{position:relative;display:flex;flex-direction:column;align-items:center;grid-column:span 2;min-width:0;--dial:70px}
+.knob:nth-child(1){order:1}.knob:nth-child(2){order:2}.knob:nth-child(6){order:3}.knob:nth-child(n+3):nth-child(-n+5){order:4}
 .dial{position:relative;width:var(--dial);height:var(--dial)}.dial-cap{display:none}.stg-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 html body .dial input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-.knob>span{order:2;margin-top:4px;font-size:13px;color:var(--n60);text-transform:lowercase}.knob>span::first-letter{text-transform:uppercase}
+.knob>span{order:2;margin-top:3px;font-size:13px;color:var(--n60);text-transform:lowercase}.knob>span::first-letter{text-transform:uppercase}
 .knob-readout{order:3;display:flex;flex-direction:column;align-items:center;width:100%}
-html body .knob .knob-position{min-width:0;padding:0;border:0;background:none;font:650 19px/1.2 system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
-html body .knob input[type=text]{width:66px;min-width:0;height:18px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;font:12px/18px system-ui;text-align:center;color:var(--n45);font-variant-numeric:tabular-nums}
-.knob:not(:nth-child(1),:nth-child(6)) .knob-position{font-size:16px!important}
+html body .knob .knob-position{min-width:0;padding:0;border:0;background:none;font:650 19px/1.2 Inter,system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
+html body .knob input[type=text]{width:66px;min-width:0;height:18px;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;font:12px/18px Inter,system-ui;text-align:center;color:var(--n45);font-variant-numeric:tabular-nums}
 html body .knob input[type=text]:focus{color:var(--ink);outline:1px solid var(--n45)}
-html body button.match-gain{position:absolute;left:calc(50% + var(--dial)/2 - 2px);top:-4px;display:grid;place-items:center;width:36px;height:36px;min-width:0;min-height:0;margin:0;padding:0;border:0!important;border-radius:50%;background:none!important;box-shadow:none!important;color:var(--n50)}
-html body #gateAuto{left:calc(50% + var(--dial)/2 + 6px);top:8px}
+html body button.match-gain{position:absolute;left:calc(50% + var(--dial)/2 - 17px);top:-15px;display:grid;place-items:center;width:36px;height:36px;min-width:0;min-height:0;margin:0;padding:0;border:0!important;border-radius:50%;background:none!important;box-shadow:none!important;color:var(--n50)}
 .match-gain svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}html body button.match-gain:hover{color:var(--ink)}html body button.match-gain.on{color:var(--hot)}html body button.match-gain:disabled{opacity:.4}html body button.match-gain.shut{color:var(--bad)}
-@media(max-height:700px) and (min-width:1001px){.knob:is(:nth-child(1),:nth-child(6)){--dial:92px}.knob{--dial:50px}.knob:nth-child(2){--dial:44px}.controls{gap:4px 0}.rail-stage{min-height:42px}.fx-tile{min-height:36px}}
-@media(min-width:1600px) and (min-height:820px){html[data-skin=sutge] body{grid-template-columns:300px var(--drawer,0px) minmax(0,1fr) 290px}body.bench-open{--drawer:400px}.knob{--dial:72px}}
-/* Portrait: the equipment on top, the chain and the tone below; sounds come up from the bottom */
+@media(max-height:730px) and (min-width:1001px){.knob{--dial:62px}.controls{gap:8px 0}:is(.rail-stage,.fx-tile){min-height:36px}}
+@media(max-width:1330px) and (min-width:1001px){html[data-skin=sutge] body{--panel:384px}header{gap:10px}.header-telemetry{margin-right:4px;font-size:0}.header-telemetry strong{font-size:12.5px}html body .header-actions button{width:40px}}
+@media(min-width:1600px) and (min-height:860px){html[data-skin=sutge] body{--panel:480px}.knob{--dial:92px}:is(.rail-stage,.fx-tile){min-height:46px}}
+/* Portrait: the equipment above; below, the one surface: tone and chain */
 @media(max-width:1000px){
- html[data-skin=sutge] body{grid-template:"head head" 60px "stage stage" minmax(280px,1fr) "way tone" auto/minmax(0,1fr) 300px;height:auto;min-height:100dvh;overflow:visible}
- .studio-chain-wrap{padding-bottom:20px}.controls-panel{overflow:visible}body>main{height:auto}
- .bench-open #bench{position:fixed;z-index:40;inset:auto 0 0;height:min(64dvh,620px);padding:14px 20px 0;border-radius:22px 22px 0 0;background:var(--n5);box-shadow:0 -20px 60px #0008}
+ html[data-skin=sutge] body{grid-template:"head head" 68px "stage stage" minmax(300px,1fr) "way tone" minmax(0,540px)/minmax(0,1fr) minmax(0,.86fr);height:100dvh;overflow:hidden}
+ .studio-chain-wrap,#bench{padding-top:20px}.controls-panel{align-self:start;padding-top:26px!important}#benchClose{top:18px!important}.controls{gap:34px 0}.knob{--dial:88px}
 }
 @media(max-width:640px){
- html[data-skin=sutge] body{display:flex;flex-direction:column}body>main{flex:none;order:1;height:38dvh;min-height:230px}body>.controls-panel{order:2;padding:0 12px!important}body>.studio-chain-wrap{order:3;padding-right:12px}
- header{flex-wrap:wrap;justify-content:space-between;gap:0;padding:8px 10px 4px}.header-actions{flex:1 1 100%;margin:0}.header-telemetry{margin:0;font-size:0}.header-telemetry strong{font-size:12.5px}.header-actions .device-group{margin-left:auto}html body .header-actions button{width:38px}html body .header-actions button#status{min-width:108px;margin:0 2px 0 4px;padding:0 12px 0 10px}html body #slots button{width:42px}
- #ampChain{padding:4px 12px 26px}#ampChain:has(.is-pedal){padding-bottom:50px}.pedal-level{width:max(100%,104px)}
- .controls{grid-template-columns:repeat(12,minmax(0,1fr));gap:18px 0;padding:10px 0}.knob{grid-column:span 3!important;order:2!important;--dial:60px!important}.knob:is(:nth-child(1),:nth-child(6)){grid-column:span 6!important;order:1!important;--dial:112px!important}
- html body #gateAuto{left:auto;right:-6px;top:-26px}html body #masterAuto{left:calc(50% + 48px)}
- .bench-open #bench{height:62dvh}
+ html[data-skin=sutge] body{display:flex;flex-direction:column;height:auto;min-height:100dvh;overflow:visible}body>main{flex:none;height:39dvh;min-height:250px;order:1}body>.controls-panel{order:2;align-self:stretch;padding:20px 16px 8px!important}body>:is(.studio-chain-wrap,#bench){order:3;padding:8px 14px 24px 10px}
+ .bench-open>#bench{height:calc(100dvh - 20px);padding:8px 14px 0 18px}#benchClose{top:4px!important;right:8px!important}
+ header{flex-wrap:wrap;justify-content:space-between;gap:0;padding:8px 10px 0}.header-actions{flex:1 1 100%;margin:0}.header-telemetry{margin:0 0 0 8px;font-size:0}.header-telemetry strong{font-size:12.5px}.header-actions .device-group{margin-left:auto}html body .header-actions button{width:38px}html body .header-actions button#status{min-width:108px;margin:0 2px 0 4px;padding:0 12px 0 10px}html body #slots button{width:42px}
+ #ampChain{padding:4px 18px 34px}#ampChain:has(.is-pedal){padding-bottom:52px}.pedal-level{width:max(100%,104px)}
+ .controls{gap:18px 0}.knob{--dial:82px}:is(.rail-stage,.fx-tile){min-height:46px}html body .rail-add{height:36px}
 }
 /* Tuner */
 html[data-skin=sutge] #tunerView{width:min(100%,560px);min-height:0;margin:auto;gap:8px;padding:8px 16px}#pitch{font-size:clamp(60px,16vh,130px)!important;line-height:1!important}#tunerView[data-pitch=in] :is(#pitch,#pitchLock){color:var(--good)!important}#tunerView[data-pitch=in] #needle{background:var(--good)!important}
 @media(max-width:1000px){body>main:has(#tunerView:not([hidden])){height:auto!important}}
 .scene-rig.piled{display:grid;grid-template-columns:auto auto;align-items:end;row-gap:0}.scene-rig.piled>.is-amp{grid-area:1/1/3/2}.scene-rig.piled>.is-cab{grid-area:2/2}.scene-rig.piled>.is-cab~.is-cab{grid-area:1/2;margin-bottom:-3px}
 html body #settingsDialog .health strong:not([data-health=warn],[data-health=bad]){color:var(--ink)!important}
-html body #toneChoice button{flex:1 1 84px;padding:0 10px}
 html body header .header-actions .toolbar-group button#tuner{height:44px!important;width:44px!important;display:grid!important;place-items:center;align-content:center;padding:0!important}html body header #tuner svg{display:block;margin:0!important;transform:none!important}
 @media(max-width:640px){.is-pedal>.pedal-level{left:0}html body header .header-actions .toolbar-group button#tuner{width:38px!important}}
 /* Windows */
 html body dialog[id]:not(.fx-dialog){background:var(--n5)!important;border:0!important;border-radius:18px;color:var(--ink);box-shadow:0 30px 90px #000a;outline:none}html body dialog[id]::backdrop{background:#0008;backdrop-filter:none!important}
 html body dialog[id]:not(.fx-dialog) .modal-head,html body dialog[id] .picker-head{border-bottom:0!important}
 html body dialog[id] h2{color:var(--ink)!important}html body dialog[id] h3{color:var(--n60)!important;font-size:13px!important;font-weight:600;letter-spacing:0!important;text-transform:none!important}
-html body dialog[id] :is(output,.health strong){font-family:system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+html body dialog[id] :is(output,.health strong){font-family:Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
 html body dialog[id] :is(button,a,summary,input[type=checkbox]):focus-visible{outline:2px solid var(--ink)!important;outline-offset:1px;box-shadow:none}
 html body dialog[id] :is(input:not([type=range],[type=checkbox]),select,textarea):focus{outline:1px solid var(--n50)!important;outline-offset:0;box-shadow:none!important}
 html body dialog[id] button.dlg-x{font-size:24px!important;width:40px!important;height:40px!important;border-radius:50%}
 html body dialog[id]:not(.fx-dialog) button.primary{border-color:var(--ink);background:var(--ink)!important;color:var(--ground)!important;font-weight:650}
 html body #captureDialog .picker-tabs{border:0;border-radius:18px;background:var(--n10)}html body #captureDialog .picker-tabs button{border-radius:15px}html body #captureDialog .picker-tabs button.selected{background:var(--ink)!important;color:var(--ground)!important}
-html body .fx-switch input:checked+.switch-track{border-color:var(--hot)!important;background:var(--hot)!important}html body .fx-switch input:checked+.switch-track:after{background:#fff!important}
+html body .fx-switch input:checked+.switch-track{border-color:var(--hot)!important;background:var(--hot)!important}html body .fx-switch input:checked+.switch-track:after{background:var(--on-hot)!important}
 .health-grid{gap:18px!important}.health{padding:0!important;border:0!important;background:none!important}html body #settingsDialog .health strong[data-health=warn]{color:var(--warn)}html body #settingsDialog .health strong[data-health=bad]{color:var(--bad)}
 .health meter::-webkit-meter-optimum-value{background:var(--n60)}.health meter::-moz-meter-bar{background:var(--n60)}
-#toneChoice{display:flex;flex-wrap:wrap;gap:8px}html body #toneChoice button{display:flex;align-items:center;gap:9px;flex:1 1 112px;height:44px;margin:0;padding:0 12px;border:2px solid transparent!important;border-radius:12px;background:var(--g)!important;color:var(--i)!important;font-size:13.5px;font-weight:600}html body #toneChoice button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--h)}html body #toneChoice button[aria-pressed=true]{border-color:var(--ink)!important}
+#toneChoice{display:flex;flex-wrap:wrap;gap:8px}html body #toneChoice button{display:flex;align-items:center;gap:9px;flex:1 1 84px;height:44px;margin:0;padding:0 12px;border:2px solid transparent!important;border-radius:12px;background:var(--g)!important;color:var(--i)!important;box-shadow:inset 0 0 0 1px var(--n30)!important;font-size:13.5px;font-weight:600}html body #toneChoice button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--h);box-shadow:0 0 0 1px var(--i)}html body #toneChoice button[aria-pressed=true]{border-color:var(--ink)!important}
 .rail-level-grid{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center}html body .rail-level-grid input{width:100%;min-width:0;margin:0}.rail-level-grid strong{font-size:12px;font-weight:500;color:var(--n60)}
 html body #railConfigDialog .rail-slider{grid-template-columns:minmax(74px,auto) minmax(0,1fr) 58px}
 html body :is(#captureDialog,#libraryWindow) .selected:is(.picker-folder,.lib-folder){background:var(--n15)!important;border-color:transparent!important;color:var(--ink)!important}html body #captureDialog .picker-folder.selected *{color:inherit}
 html body #captureDialog .picker-file-line:has(.picker-item.selected){background:var(--ink)!important;box-shadow:none}html body #captureDialog .picker-file-line:has(.picker-item.selected) *{color:var(--ground)!important}
 html body #captureDialog #pickerFolders .picker-all{display:flex!important;flex-direction:row;align-items:center;justify-content:space-between}.picker-all>*{width:auto!important}@media(max-width:640px){html body #captureDialog #pickerFolders .picker-all{flex-direction:column;justify-content:center}}
 html body .smart-switch{display:flex;align-items:center;gap:7px;white-space:nowrap}html body .smart-switch input{position:static;appearance:auto;-webkit-appearance:auto;opacity:1;width:16px;height:16px;margin:0 7px 0 0;accent-color:var(--hot)}.smart-switch .smart-track{display:none}html body #libraryWindow .lib-footer{min-height:34px}
+html body :is(#captureDialog,#libraryWindow) :is(.picker-grid,.lib-grid,#pickerFolders,#pickerFiles,#libFolders,#libFiles,.picker-footer,.picker-file-line){border-color:transparent!important;background-color:transparent}
+html body dialog[id]:not(.fx-dialog) :is(input:not([type=range],[type=checkbox]),select){border-color:transparent;border-radius:10px;background-color:var(--n10)}html body dialog[id]:not(.fx-dialog) :is(.set-row,.picker-footer,.picker-step,.lib-bar) button:not(.primary){border-color:transparent;border-radius:18px;background:var(--n12)}html body dialog[id]:not(.fx-dialog) button.primary{border-radius:18px}
+html body #captureInfoDialog .sheet-plate{border:0;background:var(--n8);border-radius:14px}
 </style></head><body>
 <header><div class="studio-brand"><button id="aboutOpen" type="button" title="Settings, backup and version" aria-label="Settings, backup and version"><div class="brand" aria-label="SUTGE"><img class="brand-wordmark" src="/logo.png" alt="SUTGE" style="width:144px;height:40px;object-fit:contain;object-position:center"></div></button></div><div class="preset-bank" id="presetBank" aria-label="Preset slots"><div class="slots" id="slots"></div></div><div class="header-actions"><div class="header-telemetry" aria-label="Device status"><span>TEMP <strong id="headerTemp" data-health="unknown">—</strong></span></div><div class="toolbar-group device-group" role="group" aria-label="Device controls"><button id="tuner" type="button" aria-label="Toggle chromatic tuner" aria-pressed="false" title="Toggle tuner" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v6a5 5 0 0 0 10 0V3M12 14v7M10 21h4"/></svg></button><button id="metroOpen" type="button" title="Metronome" aria-label="Metronome" aria-controls="metroPanel" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l5 18H4L9 3Z M12 17l5-10 M10 17h4"/><circle cx="17" cy="7" r="1.5"/></svg></button><button id="libraryToggle" type="button" aria-label="Library" aria-haspopup="dialog" title="Library"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3Z"/></svg></button><button id="settingsOpen" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-.5 2.4-1.9.8-2.1-1.3-2 2 1.3 2.1-.8 1.9L2 10v4l2.4.5.8 1.9-1.3 2.1 2 2 2.1-1.3 1.9.8.1 2h4l.5-2.4 1.9-.8 2.1 1.3 2-2-1.3-2.1.8-1.9 2-.1v-4l-2.4-.5-.8-1.9 1.3-2.1-2-2-2.1 1.3-1.9-.8L14 2Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="toolbar-group device-group" role="group" aria-label="Audio"><button id="status" type="button" aria-pressed="false" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span id="statusText">Audio off</span></button></div><div class="toolbar-power"><button id="poweroff" type="button" title="Power options" aria-label="Power options" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button></div></div></header>
 <div class="studio-chain-wrap"><div id="fxPre" class="fx-run"></div><div id="signalRail" class="signal-rail" role="group" aria-label="Signal chain"></div><div id="fxPost" class="fx-run" role="group" aria-label="Effects"><div class="fx-tile" data-fx="comp"><button type="button" class="fx-led" data-for="compToggle" aria-label="Compressor: on or off"><i></i></button><button id="compOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l6-7h5l7-6M3 21h18M3 3v18"/></svg><span class="fx-text"><b>Compressor</b><small></small></span><em></em></button></div><div class="fx-tile" data-fx="chorus"><button type="button" class="fx-led" data-for="chorusToggle" aria-label="Modulation: on or off"><i></i></button><button id="chorusOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8q5-7 10 0t10 0M2 16q5-7 10 0t10 0"/></svg><span class="fx-text"><b>Modulation</b><small></small></span><em></em></button></div><div class="fx-tile" data-fx="delay"><button type="button" class="fx-led" data-for="delayToggle" aria-label="Delay: on or off"><i></i></button><button id="delayOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14M8 8v11M13 11v8M18 14v5M22 17v2"/></svg><span class="fx-text"><b>Delay</b><small></small></span><em></em></button></div><div class="fx-tile" data-fx="reverb"><button type="button" class="fx-led" data-for="reverbToggle" aria-label="Reverb: on or off"><i></i></button><button id="reverbOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3m3-7v14m4-11v8m4-6v4m4-3v2"/></svg><span class="fx-text"><b>Reverb</b><small></small></span><em></em></button></div><div class="fx-tile" data-fx="peq"><button type="button" class="fx-led" data-for="peqEnabled" aria-label="EQ: on or off"><i></i></button><button id="peqOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5M3 19h18M5 15h3l3-7 4 8 3-4h3"/></svg><span class="fx-text"><b>EQ</b><small></small></span><em></em></button></div></div><div id="railUtility" role="group" aria-label="Rig controls"><label hidden title="Assign the physical footswitch to a pedal"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><path d="M10 7h4"/></svg><span>Stomp</span><select id="railStomp" aria-label="Stomp assignment"></select></label><button type="button" id="railConfig" title="Routing &amp; levels" aria-label="Routing and levels" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path stroke-width="3" d="M8 3v6M16 9v6M10 15v6"/></svg></button></div></div>
@@ -1499,7 +1499,7 @@ html body .smart-switch{display:flex;align-items:center;gap:7px;white-space:nowr
 <details class="set-block device-detail"><summary>Technical details</summary><pre id="signalDiagnostics"></pre><small id="latencyDetail"></small><small id="dspDetail"></small><small id="xrunDetail"></small><pre id="logs"></pre></details>
 <footer id="versionInfo" role="status"></footer></dialog>
 
-<dialog id="captureInfoDialog" aria-labelledby="captureInfoTitle"><div class="modal-head"><h2 id="captureInfoTitle">About this sound</h2><button id="captureInfoClose" type="button" class="dlg-x" title="Close" aria-label="Close">×</button></div><p id="captureInfoName"></p><div id="captureInfoBody"></div><label id="captureKindRow" hidden>Equipment type <select id="captureKindSelect"><option value="">Automatic</option><option value="amp">Amplifier</option><option value="pedal">Pedal</option></select></label></dialog><dialog id="appearanceDialog" aria-labelledby="appearanceTitle"><div class="picker-head"><h2 id="appearanceTitle">Picture of the equipment</h2><button id="appearanceClose" type="button" class="dlg-x" title="Close" aria-label="Close">×</button></div><div class="art-import"><button type="button" id="importAmpArt">Import pictures</button><input id="ampArtFiles" type="file" accept=".webp,image/webp,.zip,application/zip" multiple hidden><small id="ampArtMessage" role="status">WebP files, or a ZIP with several. Only the picture changes, never the sound.</small></div><div id="appearanceChoices"></div></dialog><dialog id="libraryWindow" aria-labelledby="libraryWindowTitle"><div class="picker-head"><h2 id="libraryWindowTitle">Library</h2><button id="libClose" type="button" class="dlg-x" title="Close" aria-label="Close">×</button></div>
+<dialog id="captureInfoDialog" aria-labelledby="captureInfoTitle"><div class="modal-head"><h2 id="captureInfoTitle">About this sound</h2><button id="captureInfoClose" type="button" class="dlg-x" title="Close" aria-label="Close">×</button></div><p id="captureInfoName"></p><div id="captureInfoBody"></div><label id="captureKindRow" hidden>This is <select id="captureKindSelect" class="seg"><option value="">Automatic</option><option value="amp">Amplifier</option><option value="pedal">Pedal</option></select></label></dialog><dialog id="appearanceDialog" aria-labelledby="appearanceTitle"><div class="picker-head"><h2 id="appearanceTitle">Picture of the equipment</h2><button id="appearanceClose" type="button" class="dlg-x" title="Close" aria-label="Close">×</button></div><div class="art-import"><button type="button" id="importAmpArt">Import pictures</button><input id="ampArtFiles" type="file" accept=".webp,image/webp,.zip,application/zip" multiple hidden><small id="ampArtMessage" role="status">WebP files, or a ZIP with several. Only the picture changes, never the sound.</small></div><div id="appearanceChoices"></div></dialog><dialog id="libraryWindow" aria-labelledby="libraryWindowTitle"><div class="picker-head"><h2 id="libraryWindowTitle">Library</h2><button id="libClose" type="button" class="dlg-x" title="Close" aria-label="Close">×</button></div>
 <div class="lib-bar"><input id="libSearch" type="search" placeholder="Search in this folder"><button id="libImport" type="button" class="primary">Import files</button><button id="libImportFolder" type="button">Import folder</button><button id="libNew" type="button">New folder</button></div>
 <div class="lib-path"><nav id="libPath" aria-label="Folder"></nav><small id="libCount" role="status"></small></div>
 <div class="lib-grid"><nav id="libFolders" aria-label="Folders"></nav><div id="libFiles" aria-label="Files"></div><div id="libDrop" aria-hidden="true">Drop to import here</div></div>
@@ -1541,17 +1541,18 @@ const ranges={input:[0,4.924578,.000001],gate:[-81,-30,1],bass:[-20,20,1],mid:[-
 const TAPER=2.3;
 const peqDefault=()=>({enabled:false,low_cut:0,high_cut:0,bands:[[100,0,.707],[250,0,1],[750,0,1],[2200,0,1],[6000,0,.707]]});
 // ---- Colours: a ground, an ink and one accent; all the rest is a mixture ----
-const tones={ink:["Ink","#161c26","#f1f3f6","#ff6a4d"],forest:["Forest","#13231f","#eef3ec","#f4c542"],plum:["Plum","#241a29","#f5eff5","#ff7d6b"],paper:["Paper","#e7e9ea","#16191c","#e2401f"],night:["Night","#0c0d0f","#f0f0f0","#ffffff"]};
-let toneName="ink";try{toneName=localStorage.getItem("stg.tone")||"ink";}catch(e){}
+const tones={studio:["Studio","#161616","#f3f3f1","#d3d3d0","#121212","#efefec","#a5a5a1","#8b8b87"],dark:["Dark","#161616","#f3f3f1","#262626","#f3f3f1","#484848","#191919","#101010"],light:["Light","#f6f6f4","#151515","#dadad7","#121212","#f4f4f2","#b0b0ac","#979793"]};
+let toneName="studio";try{toneName=localStorage.getItem("stg.tone")||"studio";}catch(e){}
 const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-function shade(p){const [,g,i]=tones[toneName]||tones.ink,a=rgbOf(g),b=rgbOf(i);return "rgb("+a.map((v,k)=>Math.round(v+(b[k]-v)*p/100)).join(",")+")";}
+function shade(p){const [,g,i]=tones[toneName]||tones.studio,a=rgbOf(g),b=rgbOf(i);return "rgb("+a.map((v,k)=>Math.round(v+(b[k]-v)*p/100)).join(",")+")";}
 function setTone(name){
- if(!tones[name])name="ink";toneName=name;const [,g,i,h]=tones[name],s=document.documentElement.style,light=rgbOf(g)[1]>127,lum=rgbOf(h).reduce((a,v,k)=>a+v*[.3,.59,.11][k],0);
- for(const [k,v] of Object.entries({"--ground":g,"--ink":i,"--hot":h,"--on-hot":lum>120?"#14100c":"#fff","--glow":light?"#ffffff":shade(15),"--knob":light?"#22262a":shade(20),"--knob-dot":light?"#fff":i,"--warn":light?"#a86400":"#ffc53d","--bad":light?"#c3261a":"#ff8477","--good":light?"#138a4b":"#5fe39a"}))s.setProperty(k,v);
+ if(!tones[name])name="studio";toneName=name;const [,g,i,wall,wallInk,lit,edge,floor]=tones[name],s=document.documentElement.style,isLight=h=>rgbOf(h)[1]>127,light=isLight(g),day=isLight(wall);
+ for(const [k,v] of Object.entries({"--ground":g,"--ink":i,"--hot":i,"--on-hot":g,"--wall":wall,"--wall-ink":wallInk,"--wall-light":lit,"--floor-edge":edge,"--floor":floor,"--wall-good":day?"#0b7a3e":"#5fe39a","--wall-warn":day?"#9a4b00":"#ffc53d","--knob":light?"#1d1d1d":shade(17),"--knob-dot":"#fff","--warn":light?"#a86400":"#ffc53d","--bad":light?"#c3261a":"#ff8477","--good":light?"#138a4b":"#5fe39a"}))s.setProperty(k,v);
+ document.documentElement.toggleAttribute("data-wall-light",day);
  document.documentElement.toggleAttribute("data-light",light);s.setProperty("color-scheme",light?"light":"dark");try{localStorage.setItem("stg.tone",name);}catch(e){}
  for(const b of el("toneChoice").children)b.setAttribute("aria-pressed",String(b.dataset.tone===name));
 }
-for(const [k,[name,g,i,h]] of Object.entries(tones)){const b=document.createElement("button");b.type="button";b.dataset.tone=k;b.textContent=name;for(const [p,v] of [["--g",g],["--i",i],["--h",h]])b.style.setProperty(p,v);b.onclick=()=>{setTone(k);drawPeqCurve();};el("toneChoice").append(b);}
+for(const [k,[name,g,i,h]] of Object.entries(tones)){const b=document.createElement("button");b.type="button";b.dataset.tone=k;b.textContent=name;for(const [p,v] of [["--g",g],["--i",i],["--h",h]])b.style.setProperty(p,v);b.onclick=()=>{setTone(k);peqColors.fill(shade(92));drawPeq();};el("toneChoice").append(b);}
 setTone(toneName);
 const peqBandNames=["Low shelf","Bell 1","Bell 2","Bell 3","High shelf"];
 for(let i=0;i<5;i++){const row=document.createElement("div");row.className="row";const name=document.createElement("strong");name.textContent=(i+1)+" · "+peqBandNames[i];name.style.minWidth="75px";row.append(name);for(const [j,label,min,max,step] of [[0,"Hz",20,20000,1],[1,"dB",-15,15,.5],[2,"Q",.2,8,.01]]){const l=document.createElement("label");l.textContent=i?"":label;const n=document.createElement("input");n.type="number";n.id="peq"+i+j;n.min=min;n.max=max;n.step=step;n.style.width="78px";n.setAttribute("aria-label",peqBandNames[i]+" "+label);l.append(n);row.append(l);}el("peqBands").append(row);}
@@ -1559,7 +1560,7 @@ function readPeq(){return {enabled:el("peqEnabled").checked,low_cut:Number(el("p
 function drawPeqCurve(){const enabled=el("peqEnabled").checked;el("peqOpen").classList.toggle("selected",enabled);el("peqOpen").setAttribute("aria-pressed",String(enabled));if(fxReady)drawFx();const c=el("peqGraph"),g=c.getContext("2d"),q=readPeq(),W=c.width,H=c.height;g.clearRect(0,0,W,H);g.strokeStyle=shade(15);g.fillStyle=shade(58);g.font="11px sans-serif";for(const db of [-15,-10,-5,0,5,10,15]){let y=H/2-db*(H-24)/36;g.beginPath();g.moveTo(30,y);g.lineTo(W-6,y);g.stroke();g.fillText(db+"",3,y+3);}for(const f of [20,100,1000,10000,20000]){let x=30+(W-36)*Math.log(f/20)/Math.log(1000);g.beginPath();g.moveTo(x,4);g.lineTo(x,H-14);g.stroke();g.fillText(f>=1000?f/1000+"k":f+"",Math.min(W-24,x),H-2);}
 const coeff=(type,hz,db,Q)=>{if(!hz||(type>=2&&!db))return [1,0,0,1,0,0];let w=2*Math.PI*hz/48000,C=Math.cos(w),S=Math.sin(w),A=10**(db/40),a=S/(2*Q),B=2*Math.sqrt(A)*a;if(type===0)return [(1+C)/2,-(1+C),(1+C)/2,1+a,-2*C,1-a];if(type===1)return [(1-C)/2,1-C,(1-C)/2,1+a,-2*C,1-a];if(type===2)return [1+a*A,-2*C,1-a*A,1+a/A,-2*C,1-a/A];if(type===3)return [A*((A+1)-(A-1)*C+B),2*A*((A-1)-(A+1)*C),A*((A+1)-(A-1)*C-B),(A+1)+(A-1)*C+B,-2*((A-1)+(A+1)*C),(A+1)+(A-1)*C-B];return [A*((A+1)+(A-1)*C+B),-2*A*((A-1)+(A+1)*C),A*((A+1)+(A-1)*C-B),(A+1)-(A-1)*C+B,2*((A-1)-(A+1)*C),(A+1)-(A-1)*C-B];};const filters=[coeff(0,q.low_cut,0,.7071068),...q.bands.map((b,i)=>coeff(i===0?3:i===4?4:2,...b)),coeff(1,q.high_cut,0,.7071068)];g.strokeStyle=q.enabled?tones[toneName][3]:shade(39);g.lineWidth=2;g.beginPath();for(let x=30;x<W-5;x++){let f=20*1000**((x-30)/(W-36)),w=2*Math.PI*f/48000,C=Math.cos(w),S=Math.sin(w),C2=Math.cos(2*w),S2=Math.sin(2*w),db=0;if(q.enabled)for(const [b0,b1,b2,a0,a1,a2] of filters)db+=10*Math.log10(Math.max(1e-20,((b0+b1*C+b2*C2)**2+(b1*S+b2*S2)**2)/((a0+a1*C+a2*C2)**2+(a1*S+a2*S2)**2)));let y=Math.max(2,Math.min(H-14,H/2-db*(H-24)/36));x===30?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();g.lineWidth=1;}
 // Every band is a point to drag: sideways the frequency, up and down the gain.
-const peqColors=[shade(75),shade(99),tones[toneName][3],tones[toneName][3],shade(85)];let peqHeld=null;
+const peqColors=Array(5).fill(shade(92));let peqHeld=null;
 function peqPoints(){const q=readPeq(),c=el("peqGraph"),W=c.width,H=c.height,X=f=>30+(W-36)*Math.log(f/20)/Math.log(1000),Y=d=>H/2-d*(H-24)/36;
  return [...q.bands.map((b,i)=>({i,x:X(b[0]),y:Y(b[1]),label:String(i+1),color:peqColors[i],on:b[1]!==0})),{i:"low",x:X(q.low_cut||20),y:H-26,label:"L",color:shade(80),on:q.low_cut>0},{i:"high",x:X(q.high_cut||20000),y:H-26,label:"H",color:shade(80),on:q.high_cut>0}];}
 function drawPeq(){drawPeqCurve();const g=el("peqGraph").getContext("2d"),enabled=el("peqEnabled").checked;
@@ -2456,7 +2457,7 @@ function updateSignalRail(){
   const row=identity==="amp-b"?ampB:pedalRow(identity);
   const info=identity==="nam1"?el("modelInfo"):identity==="nam2"?el("secondInfo"):identity==="CAB A"?el("irInfo"):identity==="CAB B"?el("ir2Info"):row?.querySelector(".extra-info");
   const action=(symbol,label,handler)=>{const x=document.createElement("button");x.type="button";x.textContent=symbol;x.title=label;x.setAttribute("aria-label",label);x.onclick=handler;actions.append(x);return x;};
-  {const x=action("",title+" information",()=>info?.click());x.innerHTML=infoIcon;x.disabled=!name||!info;}
+  {const x=action("",title+" information",()=>info?.click());const s=!name?null:kind==="rail-ir"?irSheet(name):sheetOf(name);x.className="piece-info";x.textContent=s?.knobs?.length?"Its knobs":s?.mics?.length?"Microphones":"Info";x.disabled=!name||!info;}
   if(identity!=="nam1"&&identity!=="nam2")action("×","Remove "+title,()=>{if(busy)return;if(row&&identity!=="nam1"&&identity!=="nam2"&&kind!=="rail-ir"){row.querySelector(".stage-top button:last-child")?.click();return;}const id=identity==="nam1"?"model":identity==="nam2"?"second":identity==="CAB A"?(legacyCab&&!el("ir").value?"second":"ir"):"ir2";options(id,state.files.filter(f=>id==="ir"||id==="ir2"?/\.wav$/i.test(f):/\.nam$/i.test(f)),"");updateAmp();renderTree(true);queueLive();}).disabled=!name&&!row;
   if(kind!=="rail-ir"){const quality=identity==="nam1"?el("slim"):identity==="nam2"?el("slim2"):row?.querySelector(".stage-slim");if(quality){const q=action(quality.value==="0"?"L":"F",title+" quality · "+(quality.value==="0"?"Lite":"Full"),()=>{quality.value=quality.value==="0"?"1":"0";quality.dispatchEvent(new Event("change",{bubbles:true}));railSignature="";updateSignalRail();});q.className="rail-quality";q.textContent=quality.value==="0"?"Lite":"Full";q.hidden=!hasLite(name);}}
   if(kind==="rail-pedal"){const stomp=action("","Assign Stomp to "+title,()=>{if(busy)return;el("stompTarget").value=identity;el("stompTarget").dispatchEvent(new Event("change",{bubbles:true}));});stomp.className="rail-stomp";stomp.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><path d="M10 7h4"/></svg>';stomp.setAttribute("aria-pressed",String(stompTarget===identity));}
@@ -2781,7 +2782,7 @@ function infoDate(d){
 function infoNumber(n,suffix="",digits=2){return typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(digits))+suffix:null;}
 // What the maker says of each capture: its knobs, its pedals and its cabinets.
 let sheets={},irSheets={};
-async function loadSheets(){try{const v=await request("/api/sheets");sheets=v&&typeof v.captures==="object"&&v.captures||{};irSheets=v&&typeof v.irs==="object"&&v.irs||{};}catch(e){}}
+async function loadSheets(){try{const v=await request("/api/sheets");sheets=v&&typeof v.captures==="object"&&v.captures||{};irSheets=v&&typeof v.irs==="object"&&v.irs||{};railSignature="";if(state){updateSignalRail();drawPiece();}}catch(e){}}
 loadSheets();
 function sheetOf(f){
  const parts=String(f||"").split("/"),name=parts.pop().replace(/\.nam$/i,""),version=parts.find(x=>/^A[12]$/i.test(x)),both=["A1","A2"].map(v=>sheets[v+"|"+name]);
@@ -2807,8 +2808,8 @@ function sheetPlate(body,title,knobs,extra=[],top=10){
  if(knobs.length){const row=make("div","sheet-dials");for(const [k,v] of knobs)row.append(sheetDial(k,v,top));box.append(row);}
  body.append(box);
 }
-// What only matters now and then goes folded, at the end.
-function infoFold(body){const d=make("details","sheet-fold");d.append(make("summary","","File and technical data"));body.append(d);return d;}
+// Of the file only a line, at the end.
+function infoLine(body,rows){body.append(make("p","sheet-file",rows.filter(v=>v!==null&&v!==undefined&&v!==""&&typeof v!=="object").join(" · ")));}
 function irSheetInfo(body,model){
  const s=irSheet(model);if(!s)return false;
  body.append(make("p","sheet-lead",s.cab+(s.on?". This one, on the "+s.on:"")));
@@ -2835,7 +2836,7 @@ function sheetInfo(body,model){
  for(const f of cabs){
   const row=make(live?"button":"div","sheet-row"),where=el("ir").value===f?"CAB A":el("ir2").value===f?"CAB B":"";row.dataset.path=f;row.append(make("b","",smartName(f)));
   if(live){row.type="button";row.classList.toggle("on",!!where);row.append(make("small","",where||"Use"));
-   row.onclick=()=>{if(busy||!state||where)return;options("ir",state.files.filter(x=>/\.wav$/i.test(x)),f);updateAmp();renderTree(true);refreshCaptureFields();queueLive();const again=make("div");sheetInfo(again,model);const old=[...body.children].filter(x=>!x.classList.contains("sheet-fold"));old[0].before(...again.children);for(const x of old)x.remove();};}
+   row.onclick=()=>{if(busy||!state||where)return;options("ir",state.files.filter(x=>/\.wav$/i.test(x)),f);updateAmp();renderTree(true);refreshCaptureFields();queueLive();const again=make("div");sheetInfo(again,model);const old=[...body.children].filter(x=>!x.classList.contains("sheet-file"));old[0].before(...again.children);for(const x of old)x.remove();};}
   box.append(row);
  }
  body.append(box);return true;
@@ -2850,13 +2851,14 @@ function showCaptureInfo(data,model,quality){
  el("captureInfoName").textContent=smartEnabled?smartName(model):title;
  const make=typeof m.gear_make==="string"?m.gear_make:null;
  const gear=typeof m.gear_model==="string"?m.gear_model:null;
- const known=sheetInfo(body,model),tech=known?infoFold(body):body;el("captureKindRow").hidden=known;
+ const known=sheetInfo(body,model),tech=body;el("captureKindRow").hidden=known;
+ if(known)return infoLine(body,[m.modeled_by||m.author,data.architecture==="SlimmableContainer"?"Slimmable":data.architecture,infoNumber(selected?.sample_rate??data.sample_rate," Hz",0)]);
  infoRows(tech,[["Author",m.modeled_by||m.author],["Type",m.gear_type||m.t3k_gear],["Make",make],["Model",gear!==make?gear:null],["Tone",m.tone_type],["Description",m.description],["Date",infoDate(m.date)],["Trainer",m.trainer]]);
  const h=document.createElement("h3");h.textContent="Technical";tech.append(h);
  infoRows(tech,[["Architecture",data.architecture==="SlimmableContainer"?"Slimmable · "+(selected?.architecture||"NAM"):data.architecture],["Quality",subs.length?(quality===0?"Lite":"Full"):null],["NAM version",data.version],["Sample rate",infoNumber(selected?.sample_rate??data.sample_rate," Hz",0)],["Input reference",infoNumber(sm.input_level_dbu??m.input_level_dbu," dBu")],["Output reference",infoNumber(sm.output_level_dbu??m.output_level_dbu," dBu")],["Loudness",infoNumber(sm.loudness??m.loudness)],["Gain",infoNumber(sm.gain??m.gain,"",3)]]);
 }
 async function openNAMInfo(model,quality){if(!/\.nam$/i.test(model))return;
- const epoch=++infoEpoch;el("captureKindRow").hidden=false;el("captureKindSelect").value=captureKinds.get(model)||"";el("captureKindSelect").onchange=()=>{classifyCapture(model,el("captureKindSelect").value);if(el("captureDialog").open)drawPicker();};el("captureInfoTitle").textContent="About this sound";el("captureInfoName").textContent=smartName(model);
+ const epoch=++infoEpoch;el("captureKindRow").hidden=false;el("captureKindSelect").value=captureKinds.get(model)||"";drawFx();el("captureKindSelect").onchange=()=>{classifyCapture(model,el("captureKindSelect").value);if(el("captureDialog").open)drawPicker();drawFx();};el("captureInfoTitle").textContent="About this sound";el("captureInfoName").textContent=smartName(model);
  el("captureInfoBody").textContent="Loading…";el("captureInfoDialog").showModal();
  try{const data=await request("/api/capture-info",JSON.stringify({model}));if(epoch===infoEpoch&&el("captureInfoDialog").open)showCaptureInfo(data,model,quality);}
  catch(e){if(epoch===infoEpoch&&el("captureInfoDialog").open)el("captureInfoBody").textContent=e.message;}
@@ -2866,7 +2868,7 @@ function showIRInfo(data,model){
  const body=el("captureInfoBody");body.replaceChildren();
  const m=data.metadata||{};
  el("captureInfoName").textContent=smartEnabled?smartName(model):m.name||model.split("/").pop().replace(/\.wav$/i,"");
- const tech=irSheetInfo(body,model)?infoFold(body):body;
+ const tech=body;if(irSheetInfo(body,model))return infoLine(body,[data.encoding,infoNumber(data.sample_rate," Hz",0),infoNumber(data.bits," bit",0),infoNumber(data.duration_ms," ms"),data.compatible?null:"Cannot be used: not a mono WAV of a supported length"]);
  infoRows(tech,[["Author",m.author||m.originator],["Product",m.product],["Date",m.date],["Description",m.description||m.comment],["Software",m.software]]);
  infoRows(tech,[["Format",data.encoding],["Sample rate",infoNumber(data.sample_rate," Hz",0)],["Bit depth",infoNumber(data.bits," bit",0)],["Channels",data.channels===1?"Mono":data.channels===2?"Stereo":data.channels],["Samples",data.frames],["Duration",infoNumber(data.duration_ms," ms")]]);
  const h=document.createElement("h3");h.textContent="Convolution";tech.append(h);
@@ -3453,21 +3455,11 @@ function artworkChoice(name){
 }
 let expandedArtworkSignature="";
 // ---- The scene: the equipment as it would stand in the room ----
-// A cabinet, drawn from its name: so many speakers, and the cloth of its maker.
+// A cabinet, chosen by its name: the cloth of its maker, and two or four speakers.
 function cabLook(name){
- const n=name.toLowerCase(),m=n.match(/(\d)\s*[×x]\s*(\d+)/),count=m?Number(m[1]):/twin|vox|ac30/.test(n)?2:/deluxe|princeton|imperial/.test(n)?1:/bassman|super|4 ?10/.test(n)?4:4;
- const look=/orange/.test(n)?["#c8571b","#a8431a","#b49a6a","#8d774e"]:/tweed/.test(n)?["#b9965a","#9a7a45","#5d4a33","#4a3a28"]:/vox/.test(n)?["#25272b","#17181b","#6d4a33","#51351f"]:/fender|imperial/.test(n)?["#2a2c30","#1a1b1e","#858b8e","#5f6569"]:/matchless/.test(n)?["#2a2c30","#1a1b1e","#8b8d8c","#6b6d6d"]:["#26282c","#17181b","#33363b","#222428"];
- return {count,look,wide:count===1?1.12:count===2?1.42:1.04};
-}
-let cabId=0;
-function cabSvg(name){
- const {count,look:[body,edge,cloth,cloth2],wide}=cabLook(name),h=300,w=Math.round(h*wide),id="cab"+(++cabId),m=20,iw=w-2*m,ih=h-2*m,cols=count===1?1:2,rows=count>2?2:1,r=Math.min(iw/cols,ih/rows)*.43;
- const trim=/marshall|orange|tweed|matchless/i.test(name)?"#d9c28a":"#d9dcdd",corners=[[0,0,1,1],[w,0,-1,1],[0,h,1,-1],[w,h,-1,-1]].map(([x,y,a,b])=>'<path d="M'+(x+1*a)+' '+(y+20*b)+'V'+(y+8*b)+'Q'+(x+1*a)+' '+(y+1*b)+' '+(x+8*a)+' '+(y+1*b)+'H'+(x+20*a)+'Q'+(x+18*a)+' '+(y+12*b)+' '+(x+12*a)+' '+(y+12*b)+'T'+(x+1*a)+' '+(y+20*b)+'z" fill="#0d0e10" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/>').join("");
- let cones="";for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cx=m+iw*(x+.5)/cols,cy=m+ih*(y+.5)/rows;cones+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#'+id+'c)"/>';}
- return '<svg class="cab-art" viewBox="0 0 '+w+' '+(h+8)+'" aria-hidden="true"><defs><linearGradient id="'+id+'b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+body+'"/><stop offset="1" stop-color="'+edge+'"/></linearGradient><linearGradient id="'+id+'l" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".10"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><radialGradient id="'+id+'c"><stop stop-color="#000" stop-opacity=".30"/><stop offset=".3" stop-color="#000" stop-opacity=".20"/><stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset=".9" stop-color="#000" stop-opacity=".24"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><pattern id="'+id+'p" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="'+cloth+'"/><path d="M0 0h1.5v1.5H0zM1.5 1.5H3V3H1.5z" fill="'+cloth2+'"/></pattern></defs>'
-  +'<rect x="22" y="'+(h-2)+'" width="26" height="9" rx="2" fill="#0c0d0e"/><rect x="'+(w-48)+'" y="'+(h-2)+'" width="26" height="9" rx="2" fill="#0c0d0e"/>'
-  +'<rect width="'+w+'" height="'+h+'" rx="9" fill="url(#'+id+'b)"/><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="8" fill="none" stroke="#fff" stroke-opacity=".13"/>'
-  +'<rect x="'+(m-5)+'" y="'+(m-5)+'" width="'+(iw+10)+'" height="'+(ih+10)+'" rx="4" fill="#0b0c0d"/><rect x="'+m+'" y="'+m+'" width="'+iw+'" height="'+ih+'" rx="2" fill="url(#'+id+'p)"/>'+cones+corners+'<rect x="'+(m+3)+'" y="'+(m+3)+'" width="'+(iw-6)+'" height="'+(ih-6)+'" rx="1" fill="none" stroke="'+trim+'" stroke-width="1.6" opacity=".75"/><rect x="'+m+'" y="'+m+'" width="'+iw+'" height="'+ih+'" rx="2" fill="url(#'+id+'l)"/></svg>';
+ const n=name.toLowerCase(),m=n.match(/(\d)\s*[×x]\s*(\d+)/),count=m?Number(m[1]):/twin|vox|ac30|deluxe|princeton|imperial/.test(n)?2:4,wide=count<3;
+ const look=/orange/.test(n)?"orange":/tweed/.test(n)?"tweed":/vox/.test(n)?"vox":/fender|imperial/.test(n)?"silver":/matchless|bogner|mesa/.test(n)?"grey":"black";
+ return {src:"/cab-"+look+"-"+(wide?2:4)+".webp",ratio:wide?1000/660:1000/1010};
 }
 function updateExpandedArtwork(){
  const host=el("expandedArtwork"),chain=el("ampChain"),b=el("extraAmp").firstElementChild,amps2=el("bypass_amps").checked,cabsOn=el("bypass_ir").checked;
@@ -3475,7 +3467,7 @@ function updateExpandedArtwork(){
  const pedals=pedalOrder.map(id=>byId.get(id)).filter(v=>v?.model);
  const amps=[{id:"nam2",model:el("second").value,enabled:el("bypass_nam2").checked&&amps2},...(b?[{...stageValue(b),enabled:stageValue(b).enabled&&amps2,id:"amp-b"}]:[])].filter(v=>/\.nam$/i.test(v.model));
  if(ampReverse)amps.reverse();
- const cabs=[["CAB A","ir","bypass_ir_a"],["CAB B","ir2","bypass_ir_b"]].map(([id,input,on])=>({id,model:el(input).value,enabled:cabsOn&&el(on).checked})).filter(v=>v.model).map(v=>{const e=catalogEntry(v.model);return {...v,name:e.title||smartName(v.model),key:e.key};});
+ const cabs=[["CAB A","ir","bypass_ir_a"],["CAB B","ir2","bypass_ir_b"]].map(([id,input,on])=>({id,model:el(input).value,enabled:cabsOn&&el(on).checked})).filter(v=>v.model).map(v=>{const e=catalogEntry(v.model);return {...v,name:e.title||smartName(v.model),key:e.key+identifyCapture(v.model).title};});
  // Two microphones before the same cabinet are one cabinet in the room.
  if(cabs.length===2&&cabs[0].key===cabs[1].key){cabs[0].enabled=cabs[0].enabled||cabs[1].enabled;cabs.pop();}
  const has=pedals.length+amps.length+cabs.length>0;host.hidden=!has;chain.classList.toggle("expanded-art",has);
@@ -3483,7 +3475,7 @@ function updateExpandedArtwork(){
  if(sig===expandedArtworkSignature)return;expandedArtworkSignature=sig;
  const unit=(v,kind)=>{
   const n=make("div","expanded-unit is-"+kind),art=make("button","expanded-unit-art");n.dataset.stageId=v.id;n.classList.toggle("stage-off",!v.enabled);
-  art.type="button";art.title=v.name||smartName(v.model);art.setAttribute("aria-label",art.title);if(kind==="cab"){art.innerHTML=cabSvg(v.name);n.dataset.ratio=cabLook(v.name).wide*300/308;}else putAmpArt(art,artworkChoice(v.model));
+  art.type="button";art.title=v.name||smartName(v.model);art.setAttribute("aria-label",art.title);if(kind==="cab"){const look=cabLook(v.name+" "+identifyCapture(v.model).title+" "+smartName(v.model)),img=new Image();img.src=look.src;img.alt="";art.append(img);n.dataset.ratio=look.ratio;}else putAmpArt(art,artworkChoice(v.model));
   art.onclick=()=>selectPiece(v.id);n.append(art);if(kind==="pedal")n.append(levelSlider(v.id));return n;
  };
  const parts=[];
@@ -3504,7 +3496,7 @@ function scheduleArtworkFit(){
    const amp=g.querySelector(".is-amp"),cabs=[...g.querySelectorAll(".is-cab")],r=amp?ratio(amp):0,head=!!amp&&r>1.55&&cabs.length>0;g.classList.toggle("stacked",head);
    const size=[],pile=!head&&!!amp&&cabs.length===2;let w=0,h=0;g.classList.toggle("piled",pile);
    if(amp){const aw=r>1.55?1:.86;size.push([amp,aw,aw/r]);w=aw;h=aw/r;}
-   cabs.forEach((c,i)=>{const q=ratio(c),cw=head?(q>1.3?1:.96):.82,ch=cw/q;size.push([c,cw,ch]);if(head&&!i)h+=ch;else if(pile&&i)h=Math.max(amp?size[0][2]:0,size[1][2]+ch);else{w+=cw+(w?gap*.5:0);h=Math.max(h,ch);}});
+   cabs.forEach((c,i)=>{const q=ratio(c),cw=head?1.02:q>1.3?.98:.86,ch=cw/q;size.push([c,cw,ch]);if(head&&!i)h+=ch;else if(pile&&i)h=Math.max(amp?size[0][2]:0,size[1][2]+ch);else{w+=cw+(w?gap*.5:0);h=Math.max(h,ch);}});
    return {size,w,h};});
   const pedals=[...host.querySelectorAll(".is-pedal")].map(p=>[p,Math.min(.36,.44*ratio(p)),Math.min(.36,.44*ratio(p))/ratio(p)]);
   const wide=rigs.reduce((a,r)=>a+r.w,0)+pedals.reduce((a,p)=>a+p[1],0)+gap*(rigs.length+pedals.length-1),level=pedals.length?40:0,high=Math.max(.01,...rigs.map(r=>r.h),...pedals.map(p=>p[2]));
@@ -3610,12 +3602,13 @@ var pieceTools=new Map(),piece="nam2",pieceFx="",pieceKey="",pieceFilter={},piec
 const cabIcon='<svg viewBox="0 0 40 30"><rect x="6" y="2" width="28" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="10" r="4" fill="none" stroke="currentColor"/><circle cx="26" cy="10" r="4" fill="none" stroke="currentColor"/><circle cx="14" cy="20" r="4" fill="none" stroke="currentColor"/><circle cx="26" cy="20" r="4" fill="none" stroke="currentColor"/></svg>';
 const pieceSlot=id=>({nam1:["model",null],nam2:["second",null],"CAB A":["ir",null],"CAB B":["ir2",null]})[id]||[id==="amp-b"?"second":"model",id];
 function pieceFile(id){const [slotId,extra]=pieceSlot(id);if(!extra)return el(slotId).value;const row=extra==="amp-b"?el("extraAmp").firstElementChild:pedalRow(extra);return row?row.querySelector(".stage-model").value:"";}
-function selectPiece(id){if(!state)return;if(benchOpen()&&!pieceFx&&piece===id)return closeBench();piece=id;showFx("");pageBody.classList.add("bench-open");pieceKey="";drawPiece();}
+function selectPiece(id){if(!state)return;if(benchOpen()&&!pieceFx&&piece===id)return closeBench();piece=id;showFx("");pageBody.classList.add("bench-open");pieceKey="";drawPiece();showBench();}
 const benchOpen=()=>pageBody.classList.contains("bench-open");
 function closeBench(){pageBody.classList.remove("bench-open");showFx("");}
 el("benchClose").onclick=closeBench;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&benchOpen()&&!document.querySelector("dialog[open]:not(.fx-dialog)"))closeBench();});
-function openFx(id){if(benchOpen()&&pieceFx===id)return closeBench();pageBody.classList.add("bench-open");showFx(id);}
+const showBench=()=>{if(innerWidth<=640)el("bench").scrollIntoView?.({block:"start",behavior:"smooth"});};
+function openFx(id){if(benchOpen()&&pieceFx===id)return closeBench();pageBody.classList.add("bench-open");showFx(id);showBench();}
 function showFx(id){pieceFx=id;pageBody.classList.toggle("bench-eq",id==="peq");for(const other of Object.keys(fxNames)){const d=el(other+"Dialog");if(other===id){if(!d.open)d.show();}else if(d.open)d.close();}markPiece();}
 function markPiece(){
  el("pieceView").hidden=!!pieceFx;
@@ -3628,6 +3621,11 @@ function pieceTry(f){
  clearTimeout(pieceTimer);if(!f||f===pieceFile(piece))return;
  [pickerId,pickerExtra]=pieceSlot(piece);pickerSlot=slot;pickerBase=null;pickerApplied=pieceFile(piece);
  if(applyPicker(f))flushLive().then(()=>request("/api/recent",JSON.stringify({path:f}))).then(s=>{state=s;}).catch(()=>{});
+}
+// All the choices in sight: a press filters, another press shows everything again.
+function pieceChips(host,label,values,selected,onChange){
+ const opts=[...new Set(values)];if(opts.length<2)return;const row=make("div","piece-chips");row.setAttribute("role","group");row.setAttribute("aria-label",label);
+ for(const v of opts){const b=make("button","",v);b.type="button";b.setAttribute("aria-pressed",String(v===selected));b.onclick=()=>onChange(v===selected?"":v);row.append(b);}host.append(row);
 }
 // In a list of the same equipment only what tells one sound from the next.
 function pieceNames(entries,ir){
@@ -3665,7 +3663,7 @@ function drawPiece(){
   const filters=el("pieceFilters");filters.replaceChildren();
   const value=(e,k)=>{const v=ir||k==="channel"?e[k]:catalogFacets(e)[k];return Array.isArray(v)?v:[v];};
   const fields=ir?[["speaker","Speaker"],["variant","Type"]]:[["channel","Channel"],["gain","Gain"],["eq","EQ"],["generation","Version"]];
-  for(const [k,label] of fields){const order=k==="gain"?gainOrder:k==="eq"?eqOrder:null;catalogFilterRow(filters,label,all.flatMap(e=>value(e,k)).filter(Boolean).sort((a,b)=>order?order.indexOf(a)-order.indexOf(b):String(a).localeCompare(String(b),undefined,{numeric:true})),pieceFilter[k]||"",v=>{pieceFilter={...pieceFilter,[k]:v};drawPiece();});}
+  for(const [k,label] of fields){const order=k==="gain"?gainOrder:k==="eq"?eqOrder:null;pieceChips(filters,label,all.flatMap(e=>value(e,k)).filter(Boolean).sort((a,b)=>order?order.indexOf(a)-order.indexOf(b):String(a).localeCompare(String(b),undefined,{numeric:true})),pieceFilter[k]||"",v=>{pieceFilter={...pieceFilter,[k]:v};drawPiece();});}
   const shown=all.filter(e=>fields.every(([k])=>!pieceFilter[k]||value(e,k).includes(pieceFilter[k])));
   if(singles){const b=make("button","piece-link",pieceSingles?"Hide single takes":"Show "+singles+" single take"+(singles===1?"":"s"));b.type="button";b.title="Recordings of one microphone in one position";b.onclick=()=>{pieceSingles=!pieceSingles;drawPiece();};filters.append(b);}
   if(!ir&&shown.length>1){const b=make("button","piece-link piece-sort","Saturation "+["↕","▲","▼"][pickerOrder]);b.type="button";b.title=["By name. Press to put the cleanest first","Cleanest first. Press to put the dirtiest first","Dirtiest first. Press to go back to the names"][pickerOrder];b.onclick=()=>{pickerOrder=(pickerOrder+1)%3;drawPiece();};filters.append(b);

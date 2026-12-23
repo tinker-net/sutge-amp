@@ -48,6 +48,11 @@ fn get(app: &App, q: &Request) -> Response {
         "/" => bytes("text/html; charset=utf-8", assets::PAGE),
         "/logo.png" => bytes("image/png", assets::LOGO),
         "/favicon.svg" | "/favicon.ico" => bytes("image/svg+xml", assets::ICON),
+        "/inter.woff2" => bytes("font/woff2", assets::FONT),
+        cab if cab.starts_with("/cab-") => match assets::CABS.iter().find(|c| c.0 == cab) {
+            Some(c) => bytes("image/webp", c.1),
+            None => missing(),
+        },
         "/api/status" => {
             let v = lock(&app.amp).status();
             Response::json(200, &v)

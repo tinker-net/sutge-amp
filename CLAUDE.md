@@ -26,9 +26,9 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
 - Captures and IRs are commercial: never commit them or audio made from them.
 - NAM Core is only a test reference. As few dependencies as possible.
 - The audio thread never allocates, locks, logs or parses.
-- The page since 2026-12-23 (redesign asked for by the owner): no frames or cards. The chain is a cable from top to bottom
-  on the left, effects where the sound meets them. The equipment is the front line (`updateExpandedArtwork`): pedals on the
-  floor, a head on its cabinet, cabinets drawn by `cabSvg` from the name of the IR. Touching a piece opens `#bench` beside
-  the chain, with its sounds or the knobs of the effect; again closes it. Tone and levels on the right. All knobs flat and
-  alike. Colours are a ground, an ink and an accent (`tones`; `--n5`…`--n85` are mixtures of the two): never write a hex
-  for the page. Not brown, not amber. Before: tags `antes-del-rediseno` and commit 149bb52. The owner uses a Surface.
+- The page since 2026-12-23 (third version, asked for by the owner): two zones. On the left the equipment as in a studio
+  photograph (`updateExpandedArtwork`), and it never changes size; on the right one surface with the knobs, all flat and alike,
+  and below them the chain, whose place is taken by `#bench` when a piece is touched. Cabinets are pictures
+  (`assets/cabs`, made by `tools/cabs.py` from the cloth of the amplifiers). Neutral greys only: the colour is that of the
+  equipment. `header` and `main` have their own ground and ink (the wall). No folds or drop-downs in the information of a sound.
+  Never write a hex for the page. Before: tag `antes-del-rediseno`, commits 149bb52 and 08e4c56. The owner uses a Surface.
