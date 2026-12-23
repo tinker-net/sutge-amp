@@ -147,9 +147,7 @@ fn sounds() -> Vec<Value> {
         with(
             json!({"amp_b": b, "routing": "parallel", "cabinet_mode": 1, "ir2": "cab2.wav", "stereo": 1}),
         ),
-        with(
-            json!({"gate": -40, "bass": 5, "mid": -5, "treble": 4, "comp": 0.5, "comp_amount": 0.5, "comp_post": 1}),
-        ),
+        with(json!({"gate": -40, "comp": 0.5, "comp_amount": 0.5, "comp_post": 1})),
     ];
     for i in 1..5 {
         all.push(with(json!({"chorus": 0.6, "chorus_amount": 0.6, "modulation_type": i, "stereo": i % 2, "mod_post": i % 2})));
@@ -499,8 +497,14 @@ fn an_automatic_master_evens_volume_and_leaves_room() {
         let m = r.even_master().unwrap();
         let [off, on] = r.test_chord();
         let more = on[0] * m[1] / (off[0] * m[0]);
-        assert!(more < 1.42 && on[1] * m[1] < 0.91, "{level}: {more} {m:?} {on:?}");
-        assert!((off[0] * m[0] - quiet.1).abs() < 1e-3, "{level}: {off:?} {m:?}");
+        assert!(
+            more < 1.42 && on[1] * m[1] < 0.91,
+            "{level}: {more} {m:?} {on:?}"
+        );
+        assert!(
+            (off[0] * m[0] - quiet.1).abs() < 1e-3,
+            "{level}: {off:?} {m:?}"
+        );
     }
     assert!(rig(json!({"second": "amp.nam", "nam2_out_db": 0.0}))
         .even_master()

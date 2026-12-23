@@ -7,7 +7,7 @@ use crate::dial::Dial;
 use crate::dsp::{
     delay::Delay,
     dynamics::{Compressor, Gate},
-    eq::{Parametric, Tone},
+    eq::Parametric,
     modulation::Modulation,
     reverb::Reverb,
     Glide,
@@ -101,7 +101,7 @@ struct Voice {
     balance: Glide,
     cabs: [Option<Cabinet>; 2],
     ir_mix: Glide,
-    tone: Vec<(Tone, Parametric, Compressor)>,
+    tone: Vec<(Parametric, Compressor)>,
 }
 
 impl Voice {
@@ -224,9 +224,12 @@ impl Voice {
         }
 
         // Tone, for each side.
-        for (i, side) in [&mut *left, &mut *right].into_iter().take(self.tone.len()).enumerate() {
-            let (tone, peq, comp_post) = &mut self.tone[i];
-            tone.run(k.tone, side);
+        for (i, side) in [&mut *left, &mut *right]
+            .into_iter()
+            .take(self.tone.len())
+            .enumerate()
+        {
+            let (peq, comp_post) = &mut self.tone[i];
             peq.run(&k.peq, side);
             side.iter_mut().zip(&*gate).for_each(|(s, g)| *s *= g);
             comp_post.run(comp(true), side);
@@ -262,8 +265,7 @@ impl Voice {
         self.before.clear();
         self.stages.iter_mut().for_each(|s| s.capture.clear());
         self.cabs.iter_mut().flatten().for_each(Cabinet::clear);
-        for (t, p, c) in &mut self.tone {
-            t.clear();
+        for (p, c) in &mut self.tone {
             p.clear();
             *c = Compressor::default();
         }
@@ -416,13 +418,7 @@ impl Rig {
                 cabs: [cabinet(a)?, cabinet(b)?],
                 ir_mix: Glide(knobs.ir_mix),
                 tone: (0..sides)
-                    .map(|_| {
-                        (
-                            Tone::new(knobs.tone),
-                            Parametric::new(knobs.peq),
-                            Compressor::default(),
-                        )
-                    })
+                    .map(|_| (Parametric::new(knobs.peq), Compressor::default()))
                     .collect(),
             },
             space: Box::new(Space {

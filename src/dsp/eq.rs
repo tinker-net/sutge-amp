@@ -1,4 +1,4 @@
-//! Tone controls and parametric equaliser, from the RBJ cookbook.
+//! Parametric equaliser, from the RBJ cookbook.
 use super::SR;
 
 #[derive(Clone, Copy)]
@@ -93,42 +93,6 @@ impl Biquad {
             *v = y as f32;
         }
         self.z = [z1, z2];
-    }
-}
-
-/// Bass, middle and treble, with the bands of the NAM plugin.
-#[derive(Default)]
-pub struct Tone {
-    bands: [Biquad; 3],
-    db: [f32; 3],
-}
-impl Tone {
-    pub fn new(db: [f32; 3]) -> Self {
-        let mut t = Self::default();
-        (0..3).for_each(|i| t.set(i, db[i]));
-        t
-    }
-    fn set(&mut self, i: usize, db: f32) {
-        self.db[i] = db;
-        let (shape, hz, q) = match i {
-            0 => (Shape::LowShelf, 150.0, std::f32::consts::FRAC_1_SQRT_2),
-            1 => (Shape::Bell, 425.0, if db >= 0.0 { 0.7 } else { 1.5 }),
-            _ => (Shape::HighShelf, 1800.0, std::f32::consts::FRAC_1_SQRT_2),
-        };
-        self.bands[i].set(shape, hz, db, q);
-    }
-    pub fn run(&mut self, target: [f32; 3], x: &mut [f32]) {
-        let alpha = 1.0 - (-(x.len() as f32) / (SR * 0.02)).exp();
-        for (i, &t) in target.iter().enumerate() {
-            if self.db[i] != t {
-                let v = self.db[i] + alpha * (t - self.db[i]);
-                self.set(i, if (v - t).abs() < 1e-3 { t } else { v });
-            }
-            self.bands[i].run(x);
-        }
-    }
-    pub fn clear(&mut self) {
-        self.bands.iter_mut().for_each(|b| b.z = [0.0; 2]);
     }
 }
 
