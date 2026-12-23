@@ -29,6 +29,11 @@ A={
 'cab/kerry':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2,feet=1),
 'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620),feet=1),
 'cab/mesa-2':C(f='mesa.jpeg',dark=0,px=1098,wh=(30.125,17.5),top=40,feet=1),
+'cab/marshall':C(f='Marshall 4x12.jpeg',white=1,px=960,clean=1,grey=1,wh=(30.3,29.7),top=3),
+'cab/hiwatt':C(f='hiwatt 4x12.jpeg',white=1,px=960,clean=1,wh=(29.5,29.5),top=0),
+'cab/mesa-4':C(f='mesa 4x12.jpeg',white=1,px=960,clean=1,grey=1,wh=(29.9,30.4),top=0),
+'cab/imperial':C(f='imperial 1x12.jpeg',white=1,px=960,clean=1),
+'cab/black-2':C(f='negra 2x12.jpeg',white=1,px=1000,grey=1,feet=1,wh=(28,18.2),top=4),
 'cab/orange':C(f='cab_Orange_PPC412',wh=(30.71,29.13),top=2,cloth=(77,75,846,772),keep=[(360,230,560,480)],band=(485,760),feet=1,base=(.04,.11)),
 'cab/vox':C(f='cab_Vox_AC30_2x12',wh=(27.76,22.48),top=5,cloth=(36,199,838,584),flat=0,band=(212,575),free=(30,150),feet=1),
 }
@@ -119,6 +124,16 @@ def cutout(im,dark):
         ys=np.where(l==j)[0]
         if len(ys)>2000 and ys.mean()<top: full[l==j]=False
     al=np.clip((G(full.astype(float),3)-.5)*4+.5,0,1);return Image.fromarray(np.dstack([a,al*255]).round().astype('uint8'),'RGBA')
+def lift_off(im):
+    """The cabinet out of a picture on white: what joins the border goes, with the rim that the white has lightened."""
+    a=np.asarray(im.convert('RGB'),float);l,_=label(G(a.min(2),.8)>150);ids=np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]);m=~np.isin(l,ids[ids>0])
+    l,_=label(binary_opening(m,iterations=2));n=np.bincount(l.ravel());n[0]=0;m=l==n.argmax();q=np.hypot(*np.mgrid[-11:12,-11:12])<11;m=G(np.pad(m,30).astype(float),.1)>.5;m=~binary_opening(~m,q)[30:-30,30:-30];full=binary_fill_holes(m);w=full.sum(1);top=np.where(w>w.max()*.8)[0][0]
+    # the white seen under the handle
+    l,k=label(full&~m|full&(G(a.min(2),.8)>200)&(np.arange(len(w))[:,None]<top))
+    for j in range(1,k+1):
+        ys=np.where(l==j)[0]
+        if len(ys)>1500 and ys.mean()<top: full[l==j]=False
+    d=D(full);i=D(~(d>6),return_distances=False,return_indices=True);a=a[i[0],i[1]];al=np.clip((G((d>2.5).astype(float),2)-.5)*3+.5,0,1);return Image.fromarray(np.dstack([a,al*255]).round().astype('uint8'),'RGBA')
 def plain(a,box,keep,hue=(1.01,1.0,.985)):
     """One colour of thread: the green and purple blotches of the drawing go, its light and its weave stay."""
     x0,y0,x1,y1=box;c=a[y0:y1,x0:x1,:3];l=c.mean(2,keepdims=True);m=np.ones(c.shape[:2],bool)
@@ -151,6 +166,7 @@ def stand(a,inches):
 def make(k,out):
     r=A[k];im=Image.open(SRC+r['f']+('' if '.' in r['f'] else '.webp')).convert('RGBA')
     if 'dark' in r: im=cutout(im,r['dark'])
+    if r.get('white'): im=lift_off(im)
     if r.get('px'): # a large picture with room around it: to the case, at the size of the others
         im=im.crop(im.getchannel('A').point(lambda v:255*(v>127)).getbbox());im=im.convert('RGBa').resize((r['px'],round(im.height*r['px']/im.width)),Image.LANCZOS).convert('RGBA')
     a=np.asarray(im,float)/255;H0=a.shape[0]
@@ -161,12 +177,14 @@ def make(k,out):
     if r.get('plain'): a=plain(a,r['cloth'],[] if r.get('badge') else r.get('keep',[]),*([r['plain']] if r['plain']!=1 else []))
     if r.get('soft'): # thin light lines on dark: a little softer, or they ripple when the page shows them small
         x0,y0,x1,y1=r['cloth'];q=a[y0:y1,x0:x1,:3];a[y0:y1,x0:x1,:3]=G(q,(r['soft'],r['soft'],0))
+    if r.get('grey'): # black covering drawn with a green or blue cast
+        g=a[...,:3].mean(2,keepdims=True);w=np.clip((np.maximum(a[...,1],a[...,2])-a[...,0])*70,0,1)[...,None];a[...,:3]=a[...,:3]*(1-w)+g*w
     if r.get('black'):
         x0,y0,x1,y1=r['cloth'];t=np.ones(a.shape[:2]);t[y0:y1,x0:x1]=0;s=a[...,2]-a[...,0];g=a[...,:3].mean(2,keepdims=True);w=(np.clip(s*60,0,1)*t)[...,None];a[...,:3]=a[...,:3]*(1-w)+g*.92*w
     # colour under the outline comes from inside, so that no old background shows
     al=a[...,3]
     if not r.get('clean'): core=D(a[...,3]>.6)>3.2;i=D(~core,return_distances=False,return_indices=True);edge=~core;al=outline(a[...,3],not r.get('feet'),r.get('base'),r.get('low'));near=(D(a[...,3]>.6)<=1.6);a[...,:3][near]=a[i[0],i[1],:3][near];a[...,3]=al
-    solid=al>.5;c=solid.sum(0);xs=np.where(c>c.max()*.8)[0];w=xs[-1]-xs[0]+1;want=w*r['wh'][1]/r['wh'][0];have=end-r['top'];note='';left=want-have
+    solid=al>.5;c=solid.sum(0);xs=np.where(c>c.max()*.8)[0];w=xs[-1]-xs[0]+1;have=end-r.get('top',0);want=w*r['wh'][1]/r['wh'][0] if 'wh' in r else have;note='';left=want-have
     if r.get('band') and abs(left)>8:
         a,left=splice(a,r['band'],int(round(left)),r.get('free'))
         if not r.get('clean'): a[...,3]=outline(a[...,3],not r.get('feet'),r.get('base'),r.get('low'))
