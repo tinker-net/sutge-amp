@@ -10,23 +10,23 @@ SRC=os.path.expanduser('~/referencias-amplis/nuevos/')
 # file, real front inches (w,h), y where the front begins, y where the case ends, cloth box, logo boxes, splice band, what to cut below
 C=dict
 A={
-'fender-bassman-blonde':C(f='amp_Fender_Bassman_Head',wh=(22.25,8.9),top=51,cloth=(48,174,1056,401),keep=[(100,195,345,384)],band=(374,399),flat=0,cut=1),
-'fender-deluxe-tweed-1957':C(f='amp_Fender_Deluxe',wh=(20,16.75),top=33,cloth=(34,103,754,589),cut=1),
+'fender-bassman-blonde':C(f='amp_Fender_Bassman_Head',wh=(22.25,8.9),top=51,cloth=(48,174,1056,401),keep=[(100,195,345,384)],band=(374,399),flat=0,cut=1,feet=1),
+'fender-deluxe-tweed-1957':C(f='amp_Fender_Deluxe',wh=(20,16.75),top=33,cloth=(34,103,754,589),cut=1,feet=1),
 'fender-pano-verb':C(f='amp_Fender_Pano_Verb',wh=(26.6,25.6),top=92,cloth=(31,176,891,831),keep=[(55,185,255,340)],band=(350,820)),
 'fender-super-reverb-1965':C(f='amp_Fender_Super_Reverb',wh=(25.12,24.75),top=68,cloth=(25,147,716,747),keep=[(55,168,210,276)],band=(290,735)),
 'marshall-jtm50-1967':C(f='amp_Marshall_JTM50',wh=(26,9.6),top=33,band=(200,282)),
 'marshall-super-bass-1968':C(f='amp_Marshall_Super_Bass',wh=(29.1,10.6),top=46,band=(240,300)),
-'matchless-phoenix-35':C(f='amp_Matchless_Phoenix_35',wh=(21.5,9.3),top=61),
+'matchless-phoenix-35':C(f='amp_Matchless_Phoenix_35',wh=(21.5,9.3),top=61,feet=1),
 'orange-gro-100':C(f='amp_Orange_GRO100',wh=(22,10.3),top=57),
-'orange-rockerverb-100-mkii':C(f='amp_Orange_Rockerverb_100',wh=(21.65,9.9),top=19),
+'orange-rockerverb-100-mkii':C(f='amp_Orange_Rockerverb_100',wh=(21.65,9.9),top=19,feet=1),
 'tone-king-imperial-mkii':C(f='amp_Tone_King_Imperial_MKII',wh=(22.5,9.3),top=44),
-'two-rock-crs':C(f='amp_Two_Rock_Classic_Reverb',wh=(20.65,10.7),top=69,cut=1),
-'vox-ac30':C(f='amp_Vox_AC30_Head',wh=(27.76,9.7),top=36),
-'cab/bassman':C(f='cab_Fender_Bassman_4x10',wh=(23.5,23),top=37,cloth=(32,96,758,725),band=(120,700),cut=1,soft=1.4),
+'two-rock-crs':C(f='amp_Two_Rock_Classic_Reverb',wh=(20.65,10.7),top=69,cut=1,feet=1),
+'vox-ac30':C(f='amp_Vox_AC30_Head',wh=(27.76,9.7),top=36,feet=1),
+'cab/bassman':C(f='cab_Fender_Bassman_4x10',wh=(23.5,23),top=37,cloth=(32,96,758,725),band=(120,700),cut=1,soft=1.4,feet=1),
 'cab/super':C(f='cab_Fender_Super_Reverb',wh=(25.12,24.75),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740)),
 'cab/deluxe':C(f='cab_Fender_Super_Reverb',wh=(24.5,17.5),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740)),
 'cab/twin':C(f='cab_Fender_Twin_2x12',wh=(26.2,19.9),top=62,cloth=(27,68,1045,674),keep=[(50,82,240,224)],band=(240,660),black=1),
-'cab/kerry':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2),
+'cab/kerry':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2,feet=1),
 'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620)),
 'cab/mesa-2':C(f='cab_Mesa_2x12',wh=(30.125,17.5),top=40),
 'cab/orange':C(f='cab_Orange_PPC412',wh=(30.71,29.13),top=2,cloth=(77,75,846,772),keep=[(360,230,560,480)],band=(485,760)),
@@ -77,6 +77,17 @@ def splice(a,band,delta,free=None):
         w=np.clip((np.arange(n)[:,None]-s[None,:])/3+.5,0,1)[...,None];a=np.concatenate([a[:q-o],U*(1-w)+V*w,a[p+o:]],0);b1+=d;delta-=d
         if free: break
     return a,delta
+def foot():
+    """A rubber foot, from the drawing of the Imperial, with what it takes of the width (inches 22.5)."""
+    a=np.asarray(Image.open(SRC+A['tone-king-imperial-mkii']['f']+'.webp').convert('RGBA'),float)/255;m=a[...,3]>.5;n=m.sum(1);y=np.where(n>n.max()*.9)[0][-1]+3;b=np.where(m[:,:].any(1))[0][-1]
+    cols=np.where(m[y+4,:a.shape[1]//2])[0];x0,x1=cols[0]-3,cols[-1]+4;q=a[y:b+2,x0:x1].copy();q[...,3]=np.where(q[...,3]>.5,q[...,3],0);return q,a.shape[1]/22.5
+def stand(a,inches):
+    """Feet for a case drawn without them."""
+    q,ppi=foot();s=a.shape[1]/inches/ppi;w,h=round(q.shape[1]*s),max(4,round(q.shape[0]*s*1.25))
+    pm=np.dstack([q[...,:3]*q[...,3:],q[...,3]]).astype('float32');q=np.dstack([np.asarray(Image.fromarray(pm[...,j]).resize((w,h),Image.LANCZOS)) for j in range(4)]).clip(0,1)
+    H,W=a.shape[:2];up=3;out=np.zeros((H+h-up,W,4));x=round(W*.075)
+    out[H-up:,x:x+w]=q;out[H-up:,W-x-w:W-x]=q[:,::-1]
+    al=a[...,3:];top=out[:H];mix=al+top[...,3:]*(1-al);rgb=a[...,:3]*al+top[...,:3]*(1-al);out[:H]=np.dstack([rgb,mix]);t=np.maximum(out[...,3:],.004);out[...,:3]=np.clip(out[...,:3]/t,0,1);return out
 def make(k,out):
     r=A[k];im=Image.open(SRC+r['f']+'.webp').convert('RGBA');a=np.asarray(im,float)/255;H0=a.shape[0]
     m=a[...,3]>.5;wide=m.sum(1);rows=np.where(wide>wide.max()*.93)[0];end=rows[-1]
@@ -95,6 +106,7 @@ def make(k,out):
     f=float(np.clip(f,.94,1.06));ys,xs=np.where(a[...,3]>.04);a=a[ys.min():ys.max()+1,xs.min():xs.max()+1]
     if abs(f-1)>.004:
         pm=np.dstack([a[...,:3]*a[...,3:],a[...,3]]).astype('float32');h=round(a.shape[0]*f);q=np.dstack([np.asarray(Image.fromarray(pm[...,j]).resize((a.shape[1],h),Image.LANCZOS)) for j in range(4)]);al=np.clip(q[...,3],0,1);a=np.dstack([np.clip(q[...,:3]/np.maximum(al,.02)[...,None],0,1),al]);note+=f' escala {f:.3f}'
+    if r.get('feet'): a=stand(a,r['wh'][0])
     s=np.clip(a,0,1);img=Image.fromarray((s*255).round().astype('uint8'),'RGBA')
     # how much of the picture is handle above the case, for what stands on it
     t=(s[...,3]>.5).sum(1);lift=int(np.where(t>t.max()*.6)[0][0]);p=os.path.join(out,k+'.webp');os.makedirs(os.path.dirname(p),exist_ok=True);img.save(p,quality=90,method=5)
