@@ -26,3 +26,8 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
 - Captures and IRs are commercial: never commit them or audio made from them.
 - NAM Core is only a test reference. As few dependencies as possible.
 - The audio thread never allocates, locks, logs or parses.
+- The page since 2026-12-23 (redesign asked for by the owner, who disliked amps above and knobs below, and the
+  brown and amber): the chain from top to bottom on the left, with the effects where the sound meets them; the equipment
+  in the middle and, under it, the bench (`#bench`): the sounds of the chosen piece, or the knobs of the chosen effect;
+  tone and levels always on the right. Neutral greys and one accent, the red of the logo; white is "chosen".
+  Colour belongs to the drawings of the equipment. The version before is the tag `antes-del-rediseno`.
