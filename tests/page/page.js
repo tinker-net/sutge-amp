@@ -55,6 +55,13 @@ el("libFiles").querySelectorAll(".lib-sub button").find(b=>/^IRs/.test(b.textCon
 for(const x of rows().filter(x=>mine.includes(x.dataset.path)))tick(x);el("libDelete").click();await sleep(100);ok("says what stays",/Delete 1 files/.test(el("editTitle").textContent)&&/1 used by presets will stay/.test(el("editDescription").textContent),el("editTitle").textContent);const n=files().length;el("editForm").onsubmit(new Ev("submit"));await sleep(1000);
 ok("deleted only the free one",files().length===n-1&&files().includes(dir+"/a.wav")&&!files().includes(dir+"/b.wav")&&(await srv()).ir===dir+"/a.wav");
 el("libClose").click();ok("closed",!w.open);}
+{// What the sheets of the maker say. Only with sheets.json beside the library.
+const sheets=(await(await fetch(process.argv[3]+"/api/sheets")).json()).captures;if(Object.keys(sheets).length){
+const body=()=>el("captureInfoBody").textContent,open=async f=>{set(el("second"),f);await sleep(900);el("secondInfo").onclick();await sleep(500);const t=body();el("captureInfoClose").onclick();return t;},at=(v,n)=>T.state.files.find(f=>f.includes("/"+v+"/")&&f.endsWith("/"+n+".nam"));
+let t=await open(at("A1","FNDR BFSR VB Clean BAL DI"));ok("sheet of the A1",/Volume4Treble6Middle6Bass5/.test(t),t.slice(0,160));t=await open(at("A2","FNDR BFSR VB Clean BAL DI"));ok("same name, sheet of the A2",/Volume2.5Treble6Middle5Bass4/.test(t));
+el("irPicker").click();ok("cabinets of the amp on offer",!el("pickerPack").hidden);el("pickerPack").click();const c=el("pickerFiles").querySelectorAll(".picker-item").map(b=>b.dataset.path);ok("only those of the two amps in use",c.filter(f=>/FNDR BFSR 4X10/.test(f)).length===3&&c.every(f=>/FNDR (BFSR|PANO)/.test(f)),c.length);el("pickerLibrary").click();ok("back to all",el("pickerFiles").querySelectorAll(".picker-item").length>3);el("captureClose").click();
+el("secondPicker").click();ok("not among the amps",el("pickerPack").hidden);el("captureClose").click();
+t=await open(at("A2","FNDR BFSR VB Drive SCP TY KT D I"));ok("pedals by name",/TimmyBass 6/.test(t)&&/King of ToneVolume 8/.test(t));}}
 el("gateAuto").click();ok("gate auto needs audio",/Audio ON/.test(T.notes.at(-1)));
 if(process.argv[4]){el("status").click();await sleep(1800);ok("audio on",T.state.running,T.notes.at(-1));el("gateAuto").click();await sleep(3200);p=await srv();ok("gate learnt",p.gate>=-80&&p.gate<=-30,p.gate+" · "+T.notes.at(-1));}
 T.drawLevels({valid:true,input:.5,output:.1,input_clips:0,gate_open:false});T.drawLevels({valid:true,input:.5,output:.1,input_clips:3,gate_open:false});ok("short overload shown",el("inputMeter").classList.contains("clipping"));

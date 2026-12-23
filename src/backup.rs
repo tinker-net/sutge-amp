@@ -5,12 +5,13 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 pub const MAX: usize = 8 << 30;
-const ROOTS: [&str; 6] = [
+const ROOTS: [&str; 7] = [
     "library",
     "presets.json",
     "settings.json",
     "favorites.json",
     "appearance.json",
+    "sheets.json",
     "amp-art",
 ];
 

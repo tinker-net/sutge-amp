@@ -1956,6 +1956,7 @@ html[data-skin=sutge] #railUtility #railConfig svg{width:18px;height:18px}
  html body #captureDialog .catalog-toolbar,#libraryWindow .lib-bar{gap:6px}
  html body #captureDialog #captureSearch,html body #libraryWindow #libSearch{flex:1 1 100%}
  html body #captureDialog .picker-tabs,html body #captureDialog .picker-tabs button,#libraryWindow .lib-bar button{flex:1 1 0;white-space:nowrap}
+ html body #captureDialog .picker-tabs button{flex:1 1 auto;padding:0 6px}
  html body #captureDialog #catalogFilters{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
  html body #captureDialog #pickerSinglesToggle{grid-column:1/-1}
  html body #libraryWindow .lib-grid{grid-template-columns:minmax(0,1fr)}
@@ -2004,7 +2005,7 @@ html[data-skin=sutge] #railUtility #railConfig svg{width:18px;height:18px}
 <div class="lib-bar"><input id="libSearch" type="search" placeholder="Find in this folder"><button id="libImport" type="button" class="primary">Import files</button><button id="libImportFolder" type="button">Import folder</button><button id="libNew" type="button">+ Folder</button></div>
 <div class="lib-path"><nav id="libPath" aria-label="Folder"></nav><small id="libCount" role="status"></small></div>
 <div class="lib-grid"><nav id="libFolders" aria-label="Folders"></nav><div id="libFiles" aria-label="Files"></div><div id="libDrop" aria-hidden="true">Drop to import here</div></div>
-<div class="picker-footer lib-footer"><small id="libSelection"></small><button id="libAll" type="button">Select all</button><button id="libNone" type="button">Clear</button><button id="libMove" type="button">Move…</button><button id="libDelete" type="button" class="danger">Delete…</button><button id="libPanel" type="button" class="lib-old" title="The column on the left, as before">Side panel</button></div></dialog><dialog id="moveDialog" aria-labelledby="moveTitle"><div class="picker-head"><h2 id="moveTitle">Move to folder</h2><button id="moveClose" type="button">Cancel</button></div><p id="moveSource"></p><div id="moveFolders" aria-label="Destination folders"></div><p id="moveDestination"></p><div class="picker-footer"><button id="moveNewFolder" type="button">+ New folder</button><button id="moveAccept" type="button" class="primary">Move here</button></div></dialog><dialog id="captureDialog" aria-labelledby="captureTitle"><div class="picker-head"><h2 id="captureTitle">Choose capture</h2><button id="captureClose" title="Go back to the sound you had">Cancel</button></div><div class="catalog-toolbar"><input id="captureSearch" type="search" placeholder="Search brand, model or tone"><div class="picker-tabs"><button id="pickerLibrary" class="selected" aria-pressed="true">Library</button><button id="pickerRecent" aria-pressed="false">Recent</button><button id="pickerFavorites" aria-pressed="false">★ Favorites</button><button id="pickerIndexMetadata" type="button">Index metadata</button></div></div><div class="catalog-navigation"><div class="scope-row"><button id="pickerScope" type="button" aria-pressed="false" title="Return to all equipment">All equipment</button><small id="pickerScopePath" aria-live="polite"></small></div><button id="pickerReset" type="button" class="catalog-reset" hidden>Reset filters</button><small id="pickerSearchCount" role="status"></small></div><div id="pickerQuickFilters" class="picker-quick" aria-label="Quick search filters"></div><div id="catalogFilters" class="picker-quick" aria-label="Catalog filters"></div><div class="picker-grid"><nav id="pickerFolders" aria-label="Equipment catalog"></nav><div id="pickerFiles" aria-label="Captures"></div></div><div class="picker-footer"><small id="pickerSelection"></small><button id="pickerNone">None</button><button id="pickerPrev" aria-label="Previous sound" title="Previous (up arrow)">▲</button><button id="pickerNext" aria-label="Next sound" title="Next (down arrow)">▼</button><button id="pickerLoad" class="primary" title="Keep this sound (Enter)">Done</button></div></dialog><dialog id="powerDialog" aria-labelledby="powerTitle"><form method="dialog"><div class="modal-head"><h2 id="powerTitle">Power options</h2><button value="cancel" autofocus>Cancel</button></div><div class="modal-stack"><button value="reboot">Restart device</button><button class="danger" value="poweroff">Shut down device</button></div></form></dialog><dialog id="editDialog" aria-labelledby="editTitle"><form id="editForm" method="dialog"><div class="modal-head"><h2 id="editTitle"></h2></div><p id="editDescription"></p><label id="editField"><span id="editLabel">Name</span><input id="editValue" autocomplete="off"></label><div id="editError" role="alert"></div><div id="editActions" class="edit-actions"><button type="button" id="editCancel">Cancel</button><button type="submit" id="editAccept" class="primary">Save</button></div><div id="editMenu" class="edit-menu" hidden><button type="button" id="editRename">Rename</button><button type="button" id="editMove">Move to folder…</button><button type="button" id="editNewFolder">New subfolder…</button><button type="button" id="editMenuCancel">Cancel</button><button type="button" id="editDelete" class="danger">Delete permanently</button></div></form></dialog><input id="master_auto" type="checkbox" hidden aria-label="Automatic master"><script>
+<div class="picker-footer lib-footer"><small id="libSelection"></small><button id="libAll" type="button">Select all</button><button id="libNone" type="button">Clear</button><button id="libMove" type="button">Move…</button><button id="libDelete" type="button" class="danger">Delete…</button><button id="libPanel" type="button" class="lib-old" title="The column on the left, as before">Side panel</button></div></dialog><dialog id="moveDialog" aria-labelledby="moveTitle"><div class="picker-head"><h2 id="moveTitle">Move to folder</h2><button id="moveClose" type="button">Cancel</button></div><p id="moveSource"></p><div id="moveFolders" aria-label="Destination folders"></div><p id="moveDestination"></p><div class="picker-footer"><button id="moveNewFolder" type="button">+ New folder</button><button id="moveAccept" type="button" class="primary">Move here</button></div></dialog><dialog id="captureDialog" aria-labelledby="captureTitle"><div class="picker-head"><h2 id="captureTitle">Choose capture</h2><button id="captureClose" title="Go back to the sound you had">Cancel</button></div><div class="catalog-toolbar"><input id="captureSearch" type="search" placeholder="Search brand, model or tone"><div class="picker-tabs"><button id="pickerLibrary" class="selected" aria-pressed="true">Library</button><button id="pickerRecent" aria-pressed="false">Recent</button><button id="pickerFavorites" aria-pressed="false">★ Favorites</button><button id="pickerPack" aria-pressed="false" title="The cabinets that came with the amplifier in use" hidden>This amp</button><button id="pickerIndexMetadata" type="button">Index metadata</button></div></div><div class="catalog-navigation"><div class="scope-row"><button id="pickerScope" type="button" aria-pressed="false" title="Return to all equipment">All equipment</button><small id="pickerScopePath" aria-live="polite"></small></div><button id="pickerReset" type="button" class="catalog-reset" hidden>Reset filters</button><small id="pickerSearchCount" role="status"></small></div><div id="pickerQuickFilters" class="picker-quick" aria-label="Quick search filters"></div><div id="catalogFilters" class="picker-quick" aria-label="Catalog filters"></div><div class="picker-grid"><nav id="pickerFolders" aria-label="Equipment catalog"></nav><div id="pickerFiles" aria-label="Captures"></div></div><div class="picker-footer"><small id="pickerSelection"></small><button id="pickerNone">None</button><button id="pickerPrev" aria-label="Previous sound" title="Previous (up arrow)">▲</button><button id="pickerNext" aria-label="Next sound" title="Next (down arrow)">▼</button><button id="pickerLoad" class="primary" title="Keep this sound (Enter)">Done</button></div></dialog><dialog id="powerDialog" aria-labelledby="powerTitle"><form method="dialog"><div class="modal-head"><h2 id="powerTitle">Power options</h2><button value="cancel" autofocus>Cancel</button></div><div class="modal-stack"><button value="reboot">Restart device</button><button class="danger" value="poweroff">Shut down device</button></div></form></dialog><dialog id="editDialog" aria-labelledby="editTitle"><form id="editForm" method="dialog"><div class="modal-head"><h2 id="editTitle"></h2></div><p id="editDescription"></p><label id="editField"><span id="editLabel">Name</span><input id="editValue" autocomplete="off"></label><div id="editError" role="alert"></div><div id="editActions" class="edit-actions"><button type="button" id="editCancel">Cancel</button><button type="submit" id="editAccept" class="primary">Save</button></div><div id="editMenu" class="edit-menu" hidden><button type="button" id="editRename">Rename</button><button type="button" id="editMove">Move to folder…</button><button type="button" id="editNewFolder">New subfolder…</button><button type="button" id="editMenuCancel">Cancel</button><button type="button" id="editDelete" class="danger">Delete permanently</button></div></form></dialog><input id="master_auto" type="checkbox" hidden aria-label="Automatic master"><script>
 const el=id=>document.getElementById(id);
 const toastEntries=new Map();
 function dismissToast(key){const entry=toastEntries.get(key);if(!entry)return;clearTimeout(entry.timer);entry.node.remove();toastEntries.delete(key);}
@@ -3261,6 +3262,31 @@ function infoDate(d){
  return [String(d.year),String(d.month).padStart(2,"0"),String(d.day).padStart(2,"0")].join("-");
 }
 function infoNumber(n,suffix="",digits=2){return typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(digits))+suffix:null;}
+// What the maker says of each capture: its knobs, its pedals and its cabinets.
+let sheets={};
+async function loadSheets(){try{const v=await request("/api/sheets");sheets=v&&typeof v.captures==="object"&&v.captures||{};}catch(e){}}
+loadSheets();
+function sheetOf(f){
+ const parts=String(f||"").split("/"),name=parts.pop().replace(/\.nam$/i,""),version=parts.find(x=>/^A[12]$/i.test(x)),both=["A1","A2"].map(v=>sheets[v+"|"+name]);
+ return version?both[version.slice(1)-1]:both[0]&&both[1]?null:both[0]||both[1]||null;
+}
+// The files of its cabinets. Several packs repeat a name: its own folder first.
+function sheetCabs(f){
+ const s=sheetOf(f);if(!s?.cabs||!state)return [];
+ return s.cabs.map(n=>{const same=state.files.filter(x=>x.split("/").pop().toLowerCase()===(n+".wav").toLowerCase());return same.find(x=>x.split("/").at(-2).trim()===s.folder)||same[0];}).filter(Boolean);
+}
+const sheetGain={CLEAN:"Clean. For even cleaner, lower GAIN",EDGE:"On the edge: breaks up when you dig in",CRUNCH:"Breaks up with normal picking, cleans up when soft",DIMED:"All the gain the amplifier has by itself",DRIVE:"Overdrive",LEAD:"Lead",FUZZ:"Fuzz"};
+const sheetEQ={THN:"Bright with less bass. Best with humbuckers",BRI:"More highs, presence and bite",BAL:"Even. Suits most guitars",WRM:"More mids, less highs. Suits single coils and the bridge pickup",FAT:"Tames harsh pickups, big with any guitar",SCP:"Less mids, more bass and treble",PED:"A base for drive and fuzz pedals"};
+function sheetInfo(body,model){
+ const s=sheetOf(model);if(!s)return;
+ const words=model.split("/").pop().replace(/\.nam$/i,"").toUpperCase().split(/\s+/).map(w=>w.replace(/\d+$/,"")),about=t=>t[words.find(w=>Object.hasOwn(t,w))];
+ const title=t=>{const h=document.createElement("h3");h.textContent=t;body.append(h);};
+ infoRows(body,[["Gain",about(sheetGain)],["EQ",about(sheetEQ)]]);
+ if(s.knobs?.length){title("Amplifier settings");infoRows(body,s.knobs);}
+ if(s.pedals?.length){title(s.knobs?(s.pedals.length>1?"Pedals":"Pedal")+" in the capture":"Pedal settings");infoRows(body,s.pedals.map(([code,v])=>[expandTone(code)===code&&!s.knobs?"Knobs":expandTone(code),v]));}
+ if(s.as)infoRows(body,[["In the sheet",s.as]]);
+ const cabs=sheetCabs(model);if(cabs.length){title("Cabinets of this pack");infoRows(body,cabs.map((f,i)=>[i?"\u00a0":"IR",smartName(f)]));}
+}
 function showCaptureInfo(data,model,quality){
  const body=el("captureInfoBody");body.replaceChildren();
  const m=data.metadata&&typeof data.metadata==="object"?data.metadata:{};
@@ -3271,6 +3297,8 @@ function showCaptureInfo(data,model,quality){
  el("captureInfoName").textContent=smartEnabled?smartName(model):title;
  const make=typeof m.gear_make==="string"?m.gear_make:null;
  const gear=typeof m.gear_model==="string"?m.gear_model:null;
+ sheetInfo(body,model);
+ if(body.children.length){const h=document.createElement("h3");h.textContent="File";body.append(h);}
  infoRows(body,[["Author",m.modeled_by||m.author],["Type",m.gear_type||m.t3k_gear],["Make",make],["Model",gear!==make?gear:null],["Tone",m.tone_type],["Description",m.description],["Date",infoDate(m.date)],["Trainer",m.trainer]]);
  const h=document.createElement("h3");h.textContent="Technical";body.append(h);
  infoRows(body,[["Architecture",data.architecture==="SlimmableContainer"?"Slimmable · "+(selected?.architecture||"NAM"):data.architecture],["Quality",subs.length?(quality===0?"Lite":"Full"):null],["NAM version",data.version],["Sample rate",infoNumber(selected?.sample_rate??data.sample_rate," Hz",0)],["Input reference",infoNumber(sm.input_level_dbu??m.input_level_dbu," dBu")],["Output reference",infoNumber(sm.output_level_dbu??m.output_level_dbu," dBu")],["Loudness",infoNumber(sm.loudness??m.loudness)],["Gain",infoNumber(sm.gain??m.gain,"",3)]]);
@@ -3300,7 +3328,7 @@ for(const id of ["ir","ir2"])el(id+"Info").onclick=async()=>{el("captureKindRow"
  catch(e){if(epoch===infoEpoch&&el("captureInfoDialog").open)el("captureInfoBody").textContent=e.message;}
 };
 el("captureInfoClose").onclick=()=>el("captureInfoDialog").close();
-let pickerBase=null,pickerApplied="",pickerRecent=false,pickerSingles=false,pickerTimer=null;
+let pickerBase=null,pickerApplied="",pickerRecent=false,pickerPack=false,pickerSingles=false,pickerTimer=null;
 let pickerId="model",pickerFolder="",pickerFav=false,pickerSelected="",pickerSlot="",pickerGlobal=false,pickerExtra=null;
 const captureKinds=new Map();try{for(const [p,k] of Object.entries(JSON.parse(localStorage.getItem("stg.captureKinds.v1")||"{}")))if(["pedal","amp"].includes(k))captureKinds.set(p,k);}catch(e){}
 function captureKind(f){
@@ -3518,9 +3546,11 @@ function drawPicker(){
  const ir=pickerId==="ir"||pickerId==="ir2",entries=all.map(catalogEntry),groups=catalogGroups(entries);
  // One microphone at one spot: most of the files, and seldom the ones wanted.
  // Put away unless asked for, but never leave a cabinet empty.
- const mixed=new Set(ir?entries.filter(e=>!singleTake(e.path)).map(e=>e.key):[]),plain=!pickerFav&&!pickerRecent;
+ const mixed=new Set(ir?entries.filter(e=>!singleTake(e.path)).map(e=>e.key):[]),pack=new Set(ir?[el("second").value,el("extraAmp").firstElementChild?.querySelector(".stage-model")?.value].flatMap(sheetCabs):[]);
+ if(!pack.size)pickerPack=false;
+ const plain=!pickerFav&&!pickerRecent&&!pickerPack;
  const taken=e=>ir&&singleTake(e.path)&&mixed.has(e.key),away=entries.filter(e=>plain&&taken(e)&&(!catalogVendor||e.vendor===catalogVendor));
- const sourceEntries=entries.filter(e=>(!pickerFav||fav.has(e.path))&&(!pickerRecent||recent.has(e.path))&&(!catalogVendor||e.vendor===catalogVendor)&&(pickerSingles||!plain||!taken(e)));
+ const sourceEntries=entries.filter(e=>(!pickerFav||fav.has(e.path))&&(!pickerRecent||recent.has(e.path))&&(!pickerPack||pack.has(e.path))&&(!catalogVendor||e.vendor===catalogVendor)&&(pickerSingles||!plain||!taken(e)));
  const eligible=sourceEntries.filter(e=>catalogBrowseMatch(e,catalogBrowse));
  const found=q?eligible.filter(e=>pickerRank(e.path,q,pickerMetadata.get(e.path)||"")>=0):eligible;
  const visibleGroups=catalogGroups(found);
@@ -3533,7 +3563,7 @@ function drawPicker(){
   const art=document.createElement("span");art.className="catalog-art";if(!ir&&/\.nam$/i.test(g.entries[0].path))putAmpArt(art,artworkChoice(g.entries[0].path));else{art.innerHTML='<svg viewBox="0 0 76 50" aria-hidden="true"><rect x="5" y="4" width="66" height="40" rx="4" fill="#252526" stroke="#777"/><rect x="10" y="9" width="56" height="30" fill="#494640" stroke="#888"/><path d="M10 15H66M10 21H66M10 27H66M10 33H66" stroke="#80796f"/><rect x="11" y="44" width="7" height="3" fill="#777"/><rect x="58" y="44" width="7" height="3" fill="#777"/></svg>';}
   const copy=document.createElement("span");copy.className="catalog-copy";const title=document.createElement("span");title.textContent=g.title;const sub=document.createElement("small");const gens=[...new Set(g.entries.map(e=>e.generation).filter(Boolean))];sub.textContent=[ir&&g.vendor==="Amalgam"?"Mixes":g.vendor,g.speaker,gens.join(" / "),g.entries.length+" "+(g.entries.length===1?"file":"files")].filter(Boolean).join(" · ");copy.append(title,sub);b.append(art,copy);b.classList.toggle("selected",g.key===pickerFolder&&!pickerGlobal);b.setAttribute("aria-pressed",String(g.key===pickerFolder&&!pickerGlobal));b.onclick=()=>{pickerGlobal=false;pickerFolder=g.key;catalogVariants={};pickerSelected="";drawPicker();};nav.append(b);
  }
- el("pickerRecent").classList.toggle("selected",pickerRecent);el("pickerRecent").setAttribute("aria-pressed",String(pickerRecent));el("pickerLibrary").classList.toggle("selected",plain);el("pickerFavorites").classList.toggle("selected",pickerFav);el("pickerLibrary").setAttribute("aria-pressed",String(plain));el("pickerFavorites").setAttribute("aria-pressed",String(pickerFav));
+ el("pickerPack").hidden=!pack.size;el("pickerPack").classList.toggle("selected",pickerPack);el("pickerPack").setAttribute("aria-pressed",String(pickerPack));el("pickerRecent").classList.toggle("selected",pickerRecent);el("pickerRecent").setAttribute("aria-pressed",String(pickerRecent));el("pickerLibrary").classList.toggle("selected",plain);el("pickerFavorites").classList.toggle("selected",pickerFav);el("pickerLibrary").setAttribute("aria-pressed",String(plain));el("pickerFavorites").setAttribute("aria-pressed",String(pickerFav));
  pickerQuickFilters();el("pickerQuickFilters").hidden=true;el("pickerIndexMetadata").hidden=true;
  const filters=el("catalogFilters");filters.replaceChildren();
  const resetScope=()=>{pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
@@ -3611,7 +3641,7 @@ function cancelPicker(){
  render(base.preset);uiGeneration++;clearTimeout(liveTimer);livePending={slot,preset:base.preset,revision:renderedRevision,exact:true};sendLive(true);
 }
 function openCapturePicker(id,extra=null){
- if(busy||!state)return;pickerId=id;pickerExtra=extra;pickerSlot=slot;const row=extra?(extra==="amp-b"?el("extraAmp").firstElementChild:pedalRow(extra)):null;pickerSelected=row?row.querySelector(".stage-model").value:el(id).value;pickerFolder=pickerSelected?pickerSelected.split("/").slice(0,-1).join("/"):libraryTarget;pickerFav=false;pickerRecent=false;if(id!=="ir"&&id!=="ir2")loadDrive();pickerSingles=singleTake(pickerSelected);pickerGlobal=!pickerSelected;catalogVendor="";catalogBrowse={};catalogVariants={};
+ if(busy||!state)return;pickerId=id;pickerExtra=extra;pickerSlot=slot;const row=extra?(extra==="amp-b"?el("extraAmp").firstElementChild:pedalRow(extra)):null;pickerSelected=row?row.querySelector(".stage-model").value:el(id).value;pickerFolder=pickerSelected?pickerSelected.split("/").slice(0,-1).join("/"):libraryTarget;pickerFav=false;pickerRecent=false;pickerPack=false;if(id!=="ir"&&id!=="ir2")loadDrive();pickerSingles=singleTake(pickerSelected);pickerGlobal=!pickerSelected;catalogVendor="";catalogBrowse={};catalogVariants={};
  pickerApplied=pickerSelected;pickerBase={preset:{...read(),masters:state.presets[slot]?.masters??null},file:pickerSelected};
  el("captureTitle").textContent=extra==="amp-b"?"Choose amplifier B":extra?"Choose pedal":id==="model"?"Choose Pedal":id==="second"?"Choose Amplifier":id==="ir2"?"Choose cabinet IR B":"Choose cabinet IR A";el("captureSearch").value="";drawPicker();el("captureDialog").showModal();el("captureSearch").focus();pickerMark(true);
 }
@@ -3627,9 +3657,10 @@ el("pickerPrev").onclick=()=>pickerStep(-1);el("pickerNext").onclick=()=>pickerS
 el("captureDialog").addEventListener("close",()=>{pickerIndexEpoch++;});
 el("pickerIndexMetadata").onclick=indexPickerMetadata;
 el("captureSearch").oninput=drawPicker;
-el("pickerRecent").onclick=()=>{pickerRecent=true;pickerFav=false;catalogBrowse={};catalogVendor="";pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
-el("pickerLibrary").onclick=()=>{pickerFav=false;pickerRecent=false;catalogBrowse={};catalogVendor="";pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
-el("pickerFavorites").onclick=()=>{pickerFav=true;pickerRecent=false;catalogBrowse={};catalogVendor="";pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
+el("pickerPack").onclick=()=>{pickerPack=true;pickerRecent=false;pickerFav=false;catalogBrowse={};catalogVendor="";pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
+el("pickerRecent").onclick=()=>{pickerPack=false;pickerRecent=true;pickerFav=false;catalogBrowse={};catalogVendor="";pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
+el("pickerLibrary").onclick=()=>{pickerPack=false;pickerFav=false;pickerRecent=false;catalogBrowse={};catalogVendor="";pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
+el("pickerFavorites").onclick=()=>{pickerPack=false;pickerFav=true;pickerRecent=false;catalogBrowse={};catalogVendor="";pickerGlobal=true;pickerFolder="";catalogVariants={};drawPicker();};
 el("pickerScope").onclick=()=>{pickerGlobal=!pickerGlobal;catalogVariants={};drawPicker();};
 el("pickerLoad").onclick=finishPicker;
 el("pickerNone").onclick=()=>{clearTimeout(pickerTimer);pickerTimer=null;applyPicker("");finishPicker();};

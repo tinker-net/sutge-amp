@@ -61,6 +61,13 @@ fn get(app: &App, q: &Request) -> Response {
             let v = lock(&app.amp).levels((&seen.0, &seen.1));
             Response::json(200, &v)
         }
+        // What the maker says of each capture: written by tools/sheets.py.
+        "/api/sheets" => {
+            let file = lock(&app.amp).data.join("sheets.json");
+            let v = std::fs::read(file).ok();
+            let v = v.and_then(|b| serde_json::from_slice::<Value>(&b).ok());
+            Response::json(200, &v.unwrap_or_else(|| json!({"captures": {}})))
+        }
         "/api/drive" => Response::json(200, &drives(app)),
         "/api/version" => Response::json(
             200,
