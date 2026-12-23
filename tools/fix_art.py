@@ -4,8 +4,8 @@
 import io, subprocess, sys
 import numpy as np
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
-from cabs import cloth, ROOT
+from PIL import Image, ImageFilter
+from cabs import wheat, fender_logo, ROOT
 
 def load(n):
     b = subprocess.check_output(["git", "show", f"0a84245:assets/artwork/{n}.webp"], cwd=ROOT.parent)
@@ -13,8 +13,6 @@ def load(n):
 def save(n, rgb, al):
     Image.fromarray((np.dstack([np.clip(rgb, 0, 1), al]) * 255).round().astype("uint8"), "RGBA").save(ROOT / "artwork" / f"{n}.webp", quality=88, method=6)
 def soft(mask, r=1.2): return np.asarray(Image.fromarray((mask * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(r)), float)[..., None] / 255
-def poly(shape, pts):
-    m = Image.new("L", shape[::-1]); ImageDraw.Draw(m).polygon(pts, fill=255); return np.asarray(m) > 0
 def grid(a): return np.mgrid[:a.shape[0], :a.shape[1]]
 
 def bassman():
@@ -22,12 +20,13 @@ def bassman():
     c, al = load("fender-bassman-blonde"); y, x = grid(al); l = c.mean(2); sat = c.max(2) - c.min(2)
     panel = (x > 84) & (x < 1696) & (y > 188) & (y < 328); grille = (x > 66) & (x < 1709) & (y > 376) & (y < 772); handle = (x > 550) & (x < 1228) & (y < 120)
     vinyl = (sat > .16) & ~panel & ~grille & ~(handle & (c[..., 0] < .62) ) & (al > 0); base = np.median(l[vinyl])
-    m = soft(vinyl); new = np.array([.92, .865, .715]) * (np.clip(l / base, 0, 1.25) ** .8)[..., None]; c = c * (1 - m) + new * m
-    badge = poly(al.shape, [(116, 500), (148, 440), (205, 422), (224, 450), (292, 420), (306, 376), (334, 378), (342, 396), (372, 382), (386, 402), (412, 394), (426, 412), (416, 434), (214, 582), (198, 612), (148, 616), (140, 600), (158, 570), (176, 556), (180, 524), (134, 524)])
-    h, w = al.shape; t = cloth("fender-super-reverb-1965", (440, 430, 1230, 1060), w, h, 1.0); t = t.mean(2, keepdims=True) / t.mean() * np.array([.76, .68, .43])
-    d = np.minimum.reduce([x - 66, 1709 - x, y - 376, 772 - y]).clip(0); t = t * (1 - .55 * np.exp(-d / 9) - .12 * np.exp(-d / 60))[..., None]
-    near = np.asarray(Image.fromarray((badge * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(7)), float)[..., None] / 255; t = t * (1 - .45 * near)
-    m = soft(grille & ~badge); c = c * (1 - m) + t * m
+    m = soft(vinyl); new = np.array([.93, .86, .70]) * (np.clip(l / base, 0, 1.25) ** .8)[..., None]; c = c * (1 - m) + new * m
+    h, w = al.shape; rng = np.random.default_rng(4); t = wheat(w, h, rng) * 1.04
+    d = np.minimum.reduce([x - 66, 1709 - x, y - 376, 772 - y]).clip(0); t = t * (1 - .5 * np.exp(-d / 9) - .1 * np.exp(-d / 60))[..., None]
+    m = soft(grille); c = c * (1 - m) + t * m
+    logo = np.zeros((h, w, 4)); im = np.asarray(fender_logo(330), float) / 255; logo[382:382 + im.shape[0], 96:96 + im.shape[1]] = im
+    m = logo[..., 3:]; near = np.asarray(Image.fromarray((np.roll(m[..., 0], (5, 3), (0, 1)) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(6)), float)[..., None] / 255
+    c = c * (1 - .5 * near); c = c * (1 - m) + logo[..., :3] * m
     for cx in (399, 545, 904, 1042, 1184):
         r = np.hypot(x - cx, y - 246); m = np.clip(37 - r, 0, 1)[..., None]
         k = np.where(l > .5, .22, .66 + .75 * l + .14 * np.exp(-((x - cx + 11) ** 2 + (y - 234) ** 2) / 300) - .16 * np.clip((r - 27) / 9, 0, 1)); c = c * (1 - m) + np.array([.98, .93, .80]) * k[..., None] * m
@@ -55,7 +54,7 @@ def rat():
 def jtm():
     "Without the strip of floor that came under it."
     c, al = load("marshall-jtm50-1967"); y, x = grid(al)
-    feet = (y < 764) & (((x > 170) & (x < 283)) | ((x > 1720) & (x < 1836))); al = np.where((y > 706) & ~feet, 0, al)
+    feet = (y < 734) & (((x > 170) & (x < 283)) | ((x > 1720) & (x < 1836))); al = np.where((y > 706) & ~feet, 0, al)
     save("marshall-jtm50-1967", c, al)
 
 def run(name): globals()[name]()

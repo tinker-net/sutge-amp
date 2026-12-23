@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw the cabinets of the page. That of a combo has no panel: with its own
 amplifier the page shows the combo, and with another one, this.
-   python3 tools/cabs.py     writes assets/cabs/*.webp (needs numpy, scipy, Pillow)
-Cloth and logos come from the drawings of the amplifiers; sizes are the real ones."""
+   python3 tools/cabs.py     writes assets/cabs/*.webp, or only those named (needs numpy, scipy, Pillow)
+Cloth is woven here thread by thread; logos come from the drawings of the amplifiers; sizes are the real ones."""
 import numpy as np
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -13,21 +13,50 @@ W = 900
 def art(name, box):
     return Image.open(ROOT / "artwork" / f"{name}.webp").convert("RGB").crop(box)
 
-def cloth(name, box, w, h, scale):
-    "A clean piece of cloth of a drawing, mirrored until it covers w x h."
-    im = art(name, box); im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
-    a = np.asarray(im, float) / 255
-    flat = a / np.maximum(blur(a, (60, 60, 0)), .02) * a.mean((0, 1))      # its own light, out
-    row = np.concatenate([flat, flat[:, ::-1]], 1); tile = np.concatenate([row, row[::-1]], 0)
-    return np.tile(tile, (h // tile.shape[0] + 1, w // tile.shape[1] + 1, 1))[:h, :w]
+def threads(w, h, p, warp, weft, rng, relief=.5):
+    "Plain weave, thread by thread: colours of the upright and of the level ones, repeated."
+    y, x = np.mgrid[:h * 2, :w * 2] / 2; i, j = (x // p).astype(int), (y // p).astype(int); u, v = x / p % 1 - .5, y / p % 1 - .5
+    up = ((i + j) % 2 == 0)[..., None]; bend = lambda across, along: (1 - relief * (2 * across) ** 2) * (1 - .35 * relief * (2 * along) ** 2)
+    ti, tj = 1 + .05 * rng.standard_normal(i.max() + 1), 1 + .05 * rng.standard_normal(j.max() + 1)
+    c = np.where(up, np.array(warp)[i % len(warp)] * (bend(u, v) * ti[i])[..., None], np.array(weft)[j % len(weft)] * (bend(v, u) * tj[j])[..., None])
+    return c.reshape(h, 2, w, 2, 3).mean((1, 3))
 
-def weave(w, h, cell, a, b, rng):
-    "Basketweave: squares of threads, one across and the next down."
-    y, x = np.mgrid[:h, :w]; odd = ((y // cell + x // cell) % 2)[..., None]
-    n = 3; across = .5 + .5 * np.cos((y % cell) / cell * n * 2 * np.pi + np.pi); down = .5 + .5 * np.cos((x % cell) / cell * n * 2 * np.pi + np.pi)
-    bow = lambda t: .72 + .28 * np.sin((t % cell + .5) / cell * np.pi)
-    c = np.where(odd, np.array(a) * (.62 + .38 * across * bow(x))[..., None], np.array(b) * (.62 + .38 * down * bow(y))[..., None])
-    return c * (1 + .05 * rng.standard_normal((h // cell + 1, w // cell + 1)).repeat(cell, 0).repeat(cell, 1)[:h, :w])[..., None]
+def cane(w, h, light, dark, rng, a=9, b=13):
+    "Basket cloth: upright strands in staggered rows over a dark ground."
+    y, x = np.mgrid[:h * 2, :w * 2] / 2; j = (y // b).astype(int); xs = x + (j % 2) * a / 2; i = (xs // a).astype(int); u, v = xs / a % 1 - .5, y / b % 1 - .5
+    m = np.clip(4 * (1 - np.hypot(u / .40, v / .60)), 0, 1); tone = 1 + .05 * rng.standard_normal((j.max() + 1, i.max() + 1))[j, i]
+    strand = np.array(light) * (tone * (1.05 - 1.1 * u ** 2 - .9 * v ** 2) * (.94 + .06 * np.cos(u * 6 * np.pi)))[..., None]
+    c = np.array(dark) * (.85 + .3 * np.cos(v * 2 * np.pi) ** 2)[..., None] * (1 - m[..., None]) + strand * m[..., None]
+    return c.reshape(h, 2, w, 2, 3).mean((1, 3))
+
+def diamonds(w, h, rng, dx=74, dy=118):
+    "Vox: gold lines crossing over a red brown weave."
+    c = threads(w, h, 3, [(.42, .165, .10), (.33, .12, .075)], [(.38, .145, .09)], rng, .45); y, x = np.mgrid[:h, :w]; n = 1 / np.hypot(1 / dx, 1 / dy)
+    for s in (1, -1):
+        t = ((x - w / 2) / dx + s * (y - h / 2) / dy) % 1; d = np.minimum(t, 1 - t) * n; m = np.clip(2.6 - d, 0, 1)[..., None]; sh = np.clip(1 - d / 6, 0, 1)[..., None]
+        c = c * (1 - .3 * sh); c = c * (1 - m) + np.array([.80, .62, .34]) * (.82 + .18 * np.cos(y * 1.3))[..., None] * m
+    return c
+
+def twill(h, w, body, rng):
+    "Tweed: fine slanting threads, light and dark."
+    y, x = np.mgrid[:h, :w]; t = .5 + .5 * np.sin((x + y) * 2 * np.pi / 6.5); fine = .5 + .5 * np.sin((x - y) * 2 * np.pi / 3.2)
+    return np.array(body) * (.74 + .34 * t + .07 * fine + .035 * rng.standard_normal((h, w)))[..., None]
+
+def fendercloth(w, h, rng, light, mid, dark, a=22, b=12):
+    "Fender cloth: level threads, one bright and one dark in each band, tied by a light upright one."
+    y, x = np.mgrid[:h * 2, :w * 2] / 2; j = (y // b).astype(int); i = (x // a).astype(int); v, u = y % b, x % a
+    n = rng.standard_normal; row = 1 + .05 * n(j.max() + 1)[j]; tick = .90 + .10 * np.cos(x * 2 * np.pi / 3 + (v // 2) * np.pi)
+    bump = lambda t, c, r: np.clip(1 - ((t - c) / r) ** 2, 0, 1)[..., None]
+    c = np.array(mid) * (row * tick * (.86 + .14 * np.cos(v * 2 * np.pi / 2)))[..., None]
+    m = bump(v, 8.5, 2.2) ** .6 * (bump(u, a / 2 + 1, a / 2 - 1.2) > .03); c = c * (1 - .92 * m) + np.array(dark) * .92 * m
+    m = bump(v, 2.5, 1.7) ** .6; c = c * (1 - m) + np.array(light) * (row * (.92 + .08 * np.cos(x * 2 * np.pi / 5)))[..., None] * m
+    m = bump(u, 1.4, 1.5) ** .6 * (.55 + .45 * np.cos(v * 2 * np.pi / b) ** 2)[..., None]; c = c * (1 - m) + np.array(light) * (.96 * (1 + .04 * n(i.max() + 1)[i]))[..., None] * m
+    return c.reshape(h, 2, w, 2, 3).mean((1, 3))
+
+silver = lambda w, h, r: fendercloth(w, h, r, (.93, .92, .88), (.70, .69, .655), (.13, .13, .14))
+wheat = lambda w, h, r: fendercloth(w, h, r, (.97, .92, .76), (.84, .77, .57), (.47, .39, .24))
+def oxblood(w, h, r):
+    c = threads(w, h, 4, [(.30, .135, .095), (.24, .10, .07)], [(.27, .115, .08)] * 3 + [(.72, .52, .27)], r); return c
 
 def grain(h, w, rng, deep):
     "Vinyl: small bumps lit from above."
@@ -42,28 +71,25 @@ def rounded(h, w, x0, y0, x1, y1, r):
 
 cover = lambda d: np.clip(.5 - d, 0, 1)[..., None]
 
-def cabinet(name, ratio, body, fabric, piping, corner, logo=None, cones=(2, 2), rim=44, bumps=1.0, slant=False, skids=False):
-    rng = np.random.default_rng(8); foot = 18; h = round(W / ratio); H = h + foot
+def cabinet(name, ratio, body, fabric, piping, corner, logo=None, rim=44, bumps=1.0, slant=False, skids=False, tweed=False):
+    rng = np.random.default_rng(8); foot = 12; h = round(W / ratio); H = h + foot
     img, alpha = np.zeros((H, W, 3)), np.zeros((H, W, 1)); yy, xx = np.mgrid[:H, :W]; y = yy / H
     def put(c, colour):
         nonlocal img, alpha; img = img * (1 - c) + np.clip(colour, 0, 1) * c; alpha = np.maximum(alpha, c)
-    for x in ((60, W - 220) if skids else (80, W - 150)): put(cover(rounded(H, W, x, h - 14, x + (160 if skids else 70), H - 2, 5)), np.array([.05, .045, .04]))
+    for x in ((60, W - 220) if skids else (90, W - 142)): put(cover(rounded(H, W, x, h - 14, x + (160 if skids else 52), H - 1, 4)), np.array([.05, .045, .04]))
     box = rounded(H, W, 2, 2, W - 2, h, 17); edge = np.clip(1 + box / 12, 0, 1)
-    turn = 1 + .75 * edge * (yy < 36) - .55 * edge * (yy > h - 36) - .4 * edge * ((xx < 22) | (xx > W - 22))
-    put(cover(box), np.array(body) * ((1 + grain(H, W, rng, bumps)) * (1.12 - .34 * y) * turn)[..., None])
+    gy, gx = np.gradient(box); turn = 1 + edge * (-.55 * gy - .3 * abs(gx))
+    skin = twill(H, W, body, rng) if tweed else np.array(body) * (1 + grain(H, W, rng, bumps))[..., None]
+    put(cover(box), skin * ((1.08 - .26 * y) * turn)[..., None])
     m = rim; inner = rounded(H, W, m, m, W - m, h - m, 8)
     img *= (1 - .55 * np.clip(1 - np.clip(inner, 0, 15) / 15, 0, 1) * (inner > 0))[..., None]; put(cover(inner), np.array([.02] * 3))
     ring = abs(rounded(H, W, m + 6, m + 6, W - m - 6, h - m - 6, 6) + 4); c = np.clip(4.5 - ring, 0, 1)[..., None]
     put(c, np.array(piping) * (np.sqrt(np.clip(1 - (ring / 4.5) ** 2, 0, 1)) * (.8 + .2 * np.sin((xx + yy) * .9)) * (1.05 - .4 * y))[..., None])
     inside = rounded(H, W, m + 14, m + 14, W - m - 14, h - m - 14, 4)
-    light = 1.10 - .48 * y + .10 * np.exp(-((xx / W - .42) ** 2 / .09 + (y - .18) ** 2 / .05))
-    fall = 1 - .6 * np.exp(np.clip(inside, -200, 0) / 12) - .2 * np.exp(np.clip(inside, -400, 0) / 65)
-    cols, rows = cones; r = min((W - 2 * m) / cols, (h - 2 * m) / rows) * .43
-    for i in range(rows):
-        for j in range(cols):
-            d = np.hypot(xx - (m + (W - 2 * m) * (j + .5) / cols), yy - (m + (h - 2 * m) * (i + .5) / rows)); light = light * (1 - .12 / (1 + np.exp((d - r) / 9)))
+    light = 1.06 - .26 * y
+    fall = 1 - .55 * np.exp(np.clip(inside, -200, 0) / 9) - .10 * np.exp(np.clip(inside, -400, 0) / 60)
     if slant:                                                               # the upper half leans back
-        k = h * .47; light = light * (1 + .13 * (yy < k) - .30 * np.exp(-((yy - k) / 3.0) ** 2) + .10 * np.exp(-((yy - k + 9) / 5.0) ** 2))
+        k = h * .47; light = light * (1 + .07 * (yy < k) - .22 * np.exp(-((yy - k) / 2.0) ** 2))
     put(cover(inside), fabric(W, H, rng) * (light * fall)[..., None])
     if corner is not None:
         for sx in (0, 1):
@@ -84,10 +110,14 @@ def marshall(out, m, h):
     a = np.asarray(art("marshall-super-bass-1968", (770, 195, 1205, 318)), float) / 255; lum = a.mean(2)
     im = Image.fromarray((np.dstack([a, np.clip((lum - .30) / .22, 0, 1)]) * 255).astype("uint8"), "RGBA"); im = im.resize((300, round(300 * im.height / im.width)), Image.LANCZOS); stamp(out, im, (W - 300) // 2, m + 34)
 
-def fender(out, m, h):
-    im = art("fender-super-reverb-1965", (90, 330, 430, 560)); mask = Image.new("L", im.size)
-    ImageDraw.Draw(mask).polygon([(26, 118), (44, 88), (92, 44), (118, 52), (196, 14), (222, 22), (262, 34), (316, 40), (320, 66), (92, 216), (48, 218), (48, 184), (74, 168), (66, 120), (34, 128)], fill=255)
-    im.putalpha(mask.filter(ImageFilter.GaussianBlur(1.2))); im = im.resize((230, round(230 * im.height / im.width)), Image.LANCZOS); stamp(out, im, m + 34, m + 30)
+def fender_logo(width):
+    "The badge alone, cut along the edge of its dark plate."
+    im = art("fender-super-reverb-1965", (90, 330, 430, 560)); k = 4; mask = Image.new("L", (im.width * k, im.height * k))
+    edge = [(30, 118), (33, 104), (42, 90), (58, 70), (78, 54), (94, 49), (106, 48), (116, 54), (119, 64), (119, 82), (127, 83), (132, 92), (142, 94), (152, 88), (160, 82), (172, 76), (184, 68), (194, 61), (196, 44), (200, 28), (206, 19), (216, 18), (221, 26), (219, 42), (222, 48), (236, 46), (240, 32), (248, 25), (258, 25), (266, 30), (274, 36), (275, 46), (284, 49), (300, 39), (311, 41), (314, 50), (308, 62), (290, 73), (250, 97), (200, 127), (150, 157), (110, 180), (100, 186), (98, 197), (90, 208), (78, 209), (62, 212), (52, 213), (50, 206), (54, 194), (55, 184), (62, 180), (78, 170), (82, 158), (84, 140), (72, 137), (62, 132), (50, 132), (38, 131)]
+    ImageDraw.Draw(mask).polygon([(x * k, y * k) for x, y in edge], fill=255); im.putalpha(mask.filter(ImageFilter.GaussianBlur(3)).resize(im.size, Image.LANCZOS))
+    return im.resize((width, round(width * im.height / im.width)), Image.LANCZOS)
+
+def fender(out, m, h): stamp(out, fender_logo(230), m + 34, m + 30)
 
 def badge(out, m, h):
     im = art("fender-deluxe-tweed-1957", (659, 132, 879, 200)).convert("RGBA"); mask = Image.new("L", im.size); ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height + 6), 9, fill=255); im.putalpha(mask)
@@ -101,31 +131,31 @@ def hiwatt(out, m, h):
     im = Image.new("RGBA", (250, 58)); d = ImageDraw.Draw(im); d.rounded_rectangle((0, 0, 249, 57), 5, fill=(16, 16, 17, 255), outline=(205, 205, 200, 255), width=2)
     f = ImageFont.truetype("/usr/share/fonts/truetype/lato/Lato-Black.ttf", 40); d.text((125, 28), "HIWATT", font=f, fill=(232, 232, 226, 255), anchor="mm"); stamp(out, im, (W - 250) // 2, m + 34)
 
-silver = lambda w, h, rng: cloth("fender-super-reverb-1965", (440, 430, 1230, 1060), w, h, 1.0)
-pepper = lambda k: lambda w, h, rng: np.repeat(cloth("fender-twin-reverb-silverface", (640, 420, 1400, 900), w, h, 1.25).mean(2, keepdims=True), 3, 2) * np.array([1, .985, .95]) * k
-oxblood = lambda w, h, rng: cloth("fender-deluxe-tweed-1957", (180, 260, 1380, 840), w, h, 1.0) * 1.05
+salt = lambda k: lambda w, h, r: threads(w, h, 4, [(.86 * k,) * 3, (.62 * k,) * 3, (.14 * k,) * 3], [(.80 * k,) * 3, (.14 * k,) * 3, (.60 * k,) * 3], r)
+black = lambda w, h, r: threads(w, h, 5, [(.15, .15, .153), (.12, .12, .123)], [(.10, .10, .103)], r, .7)
 BLACK, WHITE, GOLD = (.062, .062, .064), (.80, .78, .72), (.78, .62, .34)
 cabs = {
-    "marshall": (1.0, BLACK, lambda w, h, r: weave(w, h, 10, (.80, .665, .49), (.60, .475, .33), r), WHITE, (.07, .07, .075), marshall, (2, 2), 44, 1.0, True),
-    "orange": (1.03, (.86, .33, .04), lambda w, h, r: weave(w, h, 14, (.62, .50, .33), (.27, .17, .10), r), WHITE, (.07, .07, .075), None, (2, 2), 50, .8, False, True),
-    "mesa-2": (1.72, BLACK, lambda w, h, r: weave(w, h, 6, (.15, .15, .153), (.095, .095, .098), r), (.17, .17, .17), (.13, .13, .135), None, (2, 1), 42, 1.5),
-    "mesa-4": (1.0, BLACK, lambda w, h, r: weave(w, h, 6, (.15, .15, .153), (.095, .095, .098), r), (.17, .17, .17), (.13, .13, .135), None, (2, 2), 42, 1.5),
-    "matchless": (1.29, BLACK, pepper(.95), WHITE, None, None, (2, 1), 46),
-    "bassman": (1.05, (.74, .50, .19), oxblood, (.50, .30, .12), None, badge, (2, 2), 62, .55),
-    "deluxe": (1.40, BLACK, silver, (.70, .70, .69), (.45, .45, .45), fender, (1, 1), 40),
-    "super": (1.02, BLACK, silver, (.70, .70, .69), (.45, .45, .45), fender, (2, 2), 40),
-    "twin": (1.36, BLACK, lambda w, h, r: cloth("fender-twin-reverb-silverface", (640, 420, 1400, 900), w, h, 1.0), (.74, .75, .76), (.45, .45, .45), fender, (2, 1), 40),
-    "tweed": (1.22, (.74, .50, .19), oxblood, (.50, .30, .12), None, badge, (1, 1), 62, .55),
-    "pano": (1.22, BLACK, lambda w, h, r: cloth("fender-pano-verb", (480, 480, 1160, 1020), w, h, 1.0), (.70, .70, .69), (.45, .45, .45), fender, (1, 1), 40),
-    "imperial": (1.18, (.085, .072, .066), lambda w, h, r: cloth("tone-king-imperial-mkii", (180, 420, 1150, 1000), w, h, 1.0), (.86, .74, .56), None, None, (1, 1), 48),
-    "vox": (1.27, BLACK, lambda w, h, r: cloth("vox-ac30", (170, 420, 1380, 920), w, h, .9), GOLD, (.07, .07, .075), vox, (2, 1), 44),
-    "hiwatt": (1.0, BLACK, pepper(.62), WHITE, None, hiwatt, (2, 2), 44),
-    "black-4": (1.0, BLACK, pepper(.42), GOLD, (.07, .07, .075), None, (2, 2), 44),
-    "black-2": (1.42, BLACK, pepper(.42), GOLD, (.07, .07, .075), None, (2, 1), 44),
+    "marshall": (1.0, BLACK, lambda w, h, r: cane(w, h, (.80, .66, .47), (.36, .26, .16), r), WHITE, (.07, .07, .075), marshall, 44, 1.0, True),
+    "orange": (1.03, (.86, .33, .04), lambda w, h, r: cane(w, h, (.62, .50, .34), (.20, .135, .085), r, 12, 17), WHITE, (.07, .07, .075), None, 50, .8, False, True),
+    "mesa-2": (1.72, BLACK, black, (.17, .17, .17), (.13, .13, .135), None, 42, 1.5),
+    "mesa-4": (1.0, BLACK, black, (.17, .17, .17), (.13, .13, .135), None, 42, 1.5),
+    "matchless": (1.29, BLACK, salt(.86), WHITE, None, None, 46),
+    "bassman": (1.05, (.80, .59, .27), oxblood, (.50, .30, .12), None, badge, 62, .55, False, False, True),
+    "deluxe": (1.40, BLACK, silver, (.70, .70, .69), (.45, .45, .45), fender, 40),
+    "super": (1.02, BLACK, silver, (.70, .70, .69), (.45, .45, .45), fender, 40),
+    "twin": (1.36, BLACK, silver, (.74, .75, .76), (.45, .45, .45), fender, 40),
+    "tweed": (1.22, (.80, .59, .27), oxblood, (.50, .30, .12), None, badge, 62, .55, False, False, True),
+    "pano": (1.22, BLACK, silver, (.70, .70, .69), (.45, .45, .45), fender, 40),
+    "imperial": (1.18, (.085, .072, .066), wheat, (.86, .74, .56), None, None, 48),
+    "vox": (1.27, BLACK, diamonds, GOLD, (.07, .07, .075), vox, 44),
+    "hiwatt": (1.0, BLACK, salt(.62), WHITE, None, hiwatt, 44),
+    "black-4": (1.0, BLACK, salt(.36), GOLD, (.07, .07, .075), None, 44),
+    "black-2": (1.42, BLACK, salt(.36), GOLD, (.07, .07, .075), None, 44),
 }
 def draw(n): cabinet(n, *cabs[n])
 
 if __name__ == "__main__":
+    import sys
     from multiprocessing import get_context
     (ROOT / "cabs").mkdir(exist_ok=True)
-    with get_context("fork").Pool(3) as pool: pool.map(draw, cabs, chunksize=1)
+    with get_context("fork").Pool(3) as pool: pool.map(draw, sys.argv[1:] or cabs, chunksize=1)
