@@ -82,6 +82,10 @@ pub const FONT: &[u8] = include_bytes!("../assets/inter.woff2");
 /// Cabinets, drawn by `tools/cabs.py`.
 pub const CABS: &[(&str, &[u8])] = &[
     (
+        "/cab-bassman.webp",
+        include_bytes!("../assets/cabs/bassman.webp"),
+    ),
+    (
         "/cab-black-2.webp",
         include_bytes!("../assets/cabs/black-2.webp"),
     ),
@@ -90,43 +94,46 @@ pub const CABS: &[(&str, &[u8])] = &[
         include_bytes!("../assets/cabs/black-4.webp"),
     ),
     (
-        "/cab-grey-2.webp",
-        include_bytes!("../assets/cabs/grey-2.webp"),
+        "/cab-deluxe.webp",
+        include_bytes!("../assets/cabs/deluxe.webp"),
     ),
     (
-        "/cab-grey-4.webp",
-        include_bytes!("../assets/cabs/grey-4.webp"),
+        "/cab-hiwatt.webp",
+        include_bytes!("../assets/cabs/hiwatt.webp"),
     ),
     (
-        "/cab-orange-2.webp",
-        include_bytes!("../assets/cabs/orange-2.webp"),
+        "/cab-imperial.webp",
+        include_bytes!("../assets/cabs/imperial.webp"),
     ),
     (
-        "/cab-orange-4.webp",
-        include_bytes!("../assets/cabs/orange-4.webp"),
+        "/cab-marshall.webp",
+        include_bytes!("../assets/cabs/marshall.webp"),
     ),
     (
-        "/cab-silver-2.webp",
-        include_bytes!("../assets/cabs/silver-2.webp"),
+        "/cab-matchless.webp",
+        include_bytes!("../assets/cabs/matchless.webp"),
     ),
     (
-        "/cab-silver-4.webp",
-        include_bytes!("../assets/cabs/silver-4.webp"),
+        "/cab-mesa-2.webp",
+        include_bytes!("../assets/cabs/mesa-2.webp"),
     ),
     (
-        "/cab-tweed-2.webp",
-        include_bytes!("../assets/cabs/tweed-2.webp"),
+        "/cab-mesa-4.webp",
+        include_bytes!("../assets/cabs/mesa-4.webp"),
     ),
     (
-        "/cab-tweed-4.webp",
-        include_bytes!("../assets/cabs/tweed-4.webp"),
+        "/cab-orange.webp",
+        include_bytes!("../assets/cabs/orange.webp"),
+    ),
+    ("/cab-pano.webp", include_bytes!("../assets/cabs/pano.webp")),
+    (
+        "/cab-super.webp",
+        include_bytes!("../assets/cabs/super.webp"),
     ),
     (
-        "/cab-vox-2.webp",
-        include_bytes!("../assets/cabs/vox-2.webp"),
+        "/cab-tweed.webp",
+        include_bytes!("../assets/cabs/tweed.webp"),
     ),
-    (
-        "/cab-vox-4.webp",
-        include_bytes!("../assets/cabs/vox-4.webp"),
-    ),
+    ("/cab-twin.webp", include_bytes!("../assets/cabs/twin.webp")),
+    ("/cab-vox.webp", include_bytes!("../assets/cabs/vox.webp")),
 ];

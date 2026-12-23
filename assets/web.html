@@ -1348,8 +1348,8 @@ html[data-wall-light] :is(.scene-rig,.is-pedal .expanded-unit-art)::after{backgr
 .expanded-unit{display:flex;flex-direction:column;align-items:center;flex:none;width:var(--w,120px)}
 html body .expanded-unit-art{position:relative;display:block;width:var(--w,120px);height:var(--h,120px);min-height:0;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
 .expanded-unit-art :is(img,svg){display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
-.expanded-unit.stage-off .expanded-unit-art>*{filter:brightness(.42) saturate(.6)}.expanded-unit.chosen .expanded-unit-art{outline:2px solid var(--ink)!important;outline-offset:5px;border-radius:5px}
-html body .expanded-unit-art:focus-visible{outline:2px solid var(--ink)!important;outline-offset:4px;border-radius:6px}
+.expanded-unit.stage-off .expanded-unit-art>*{filter:brightness(.42) saturate(.6)}
+html body .expanded-unit-art:is(:hover,:focus,:focus-visible,:active){outline:0!important;border:0!important;background:none!important;box-shadow:none!important}
 .is-pedal{position:relative;margin-bottom:-4px}
 .pedal-level{display:flex;align-items:center;gap:7px;width:100%;height:32px;margin:0;font-size:13px;color:var(--n60)}#pieceLevel:empty{display:none}
 .pedal-level b{flex:none;min-width:40px;text-align:right;font-size:12.5px;font-weight:600;color:var(--n85);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1401,7 +1401,7 @@ html body #bench .fx-dial{position:relative;display:flex;flex-direction:column;a
 .fx-face{order:1;width:88px;height:88px}.fx-face svg{display:block;width:100%;height:100%}.fx-dial>span:not(.fx-face){order:2;margin-top:6px}
 html body #bench .fx-dial output{order:3;min-width:0;margin:0;padding:0;border:0;background:none!important;font:650 19px/1.25 Inter,system-ui;font-variant-numeric:tabular-nums;color:var(--ink);text-align:center}
 html body #bench .fx-dial input{position:absolute;left:5px;top:0;width:88px;height:88px;margin:0;opacity:0;pointer-events:none}
-.fx-dial:has(input:focus-visible) .fx-face,.dial:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px;border-radius:50%}.fx-dial.off{opacity:.4}
+.dial input:focus-visible,.fx-dial input:focus-visible{outline:0}.knob:has(input[type=range]:focus-visible)>span,.fx-dial:has(input:focus-visible)>span:not(.fx-face){color:var(--ink)}.fx-dial.off{opacity:.4}
 .seg-row{display:flex;flex:none;flex-direction:column;gap:6px;min-width:0;font-size:13px;color:var(--n60)}.seg-row[hidden]{display:none}.seg-row small{font-size:12px;line-height:1.4;color:var(--n50)}.seg-row select{width:100%}
 .segments{padding:3px!important;border:0!important;border-radius:7px!important;background:var(--n10)!important}html body :is(#bench,dialog[id]) .segments button{flex:1 1 0;min-width:0;height:34px;min-height:0;margin:0;padding:0 6px;border:0!important;border-radius:7px;background:none;box-shadow:none;color:var(--n65);font-size:13px;white-space:nowrap}
 html body :is(#bench,dialog[id]) .segments button[aria-pressed=true]{background:var(--ink)!important;color:var(--ground);font-weight:600}html body :is(#bench,dialog[id]) .segments button:disabled{opacity:.35}
@@ -1520,6 +1520,29 @@ html body .studio-chain-wrap :is(.rail-toggle,.rail-direct){height:38px!importan
 html body .studio-chain-wrap .fx-run:not(:empty){display:flex!important;flex-flow:row wrap!important}.fx-tile{flex:1 1 30%;min-height:40px}
 html body :is(#captureDialog,#libraryWindow,#settingsDialog,#metroPanel,#railConfigDialog,#captureInfoDialog) :is(input:not([type=range],[type=checkbox],[type=file],#metroBpm),select,.modal-head button:not(.dlg-x),.catalog-toolbar button,.lib-bar button,.picker-footer button,.set-row button,.metro-transport button){height:36px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;border-radius:6px!important;font-size:13px!important}
 html body #bench :is(#pieceAll,#pieceTools button,.fx-bar>button){height:32px!important}
+/* ===== Fifth round: a narrower panel; green is on, red is off; nothing lights up under the pointer ===== */
+:root{--live:#3fae68;--dead:#b8473c}
+html[data-skin=sutge] body{--panel:362px}.rail-name{font-size:13.5px}
+.controls-panel{padding:16px 10px 12px!important}.controls{padding-right:4px}.knob{--dial:70px}
+.studio-chain-wrap{padding:8px 8px 8px 12px}#bench{padding:12px 12px 0 14px}#benchClose{right:8px!important}
+.rail-stage{grid-template-columns:42px minmax(0,1fr) 30px}html body .studio-chain-wrap .rail-direct{grid-template-columns:42px minmax(0,1fr);gap:0 8px;padding:2px 4px 2px 8px!important}
+html body .studio-chain-wrap :is(.rail-direct,.fx-open):is(:hover,:focus,:active){background:none!important;color:inherit}
+html body .studio-chain-wrap .rail-x{align-self:center;display:grid;place-items:center;width:30px;height:38px;border-radius:5px;color:var(--n45);font-size:19px;line-height:1}html body .studio-chain-wrap .rail-x:hover{color:var(--ink)}
+html body .studio-chain-wrap .rail-stage .rail-toggle,html body .studio-chain-wrap .fx-tile .fx-led{border:1.5px solid var(--dead)!important;background:var(--ground)!important;color:var(--n60)}
+html body .studio-chain-wrap .rail-stage:not(.stage-off) .rail-toggle,html body .studio-chain-wrap .fx-tile.on .fx-led{border-color:var(--live)!important;background:var(--ground)!important;color:var(--ink)}
+html body .studio-chain-wrap :is(.rail-stage,.rail-stage:not(.stage-off),.fx-tile,.fx-tile.on) :is(.rail-toggle,.fx-led):hover:not(:disabled){background:var(--n12)!important;color:var(--ink)}
+html body .studio-chain-wrap .fx-led{width:38px}.fx-tile{grid-template-columns:38px minmax(0,1fr)}html body .studio-chain-wrap .fx-open{padding:0 2px 0 6px!important}.fx-text b{font-size:12.5px!important}
+html body .rail-add{padding-left:58px!important}
+.piece-chips{gap:3px}html body .piece-chips button{padding:0 5px;font-size:11.5px}
+html body button.match-gain{position:static;order:4;display:block;width:62px;height:30px;margin-top:6px;border:1.5px solid var(--n35,var(--n30))!important;border-radius:5px;color:var(--n85);font-size:12.5px;font-weight:600;text-align:center}
+.knob>span:has(.match-gain){display:contents}html body button.match-gain:hover{background:var(--n12)!important}
+html body #masterAuto{border-color:var(--dead)!important}html body #masterAuto.on{border-color:var(--live)!important;color:var(--ink)}html body #gateAuto.shut{border-color:var(--dead)!important}
+html body #captureDialog .picker-footer #pickerNone{padding:0 12px!important;border:1px solid var(--n25)!important;background:var(--n10)!important;color:var(--ink)}
+@media(max-width:1330px) and (min-width:1001px){html[data-skin=sutge] body{--panel:352px}.knob{--dial:66px}}
+@media(min-width:1600px) and (min-height:860px){html[data-skin=sutge] body{--panel:400px}.knob{--dial:82px}}
+@media(max-width:1000px){.studio-chain-wrap,#bench{padding:12px 24px}}
+@media(max-width:640px){body>:is(.studio-chain-wrap,#bench){padding:10px 12px}}
+html body .studio-chain-wrap .stage-empty .rail-x{visibility:hidden}
 </style></head><body>
 <header><div class="studio-brand"><button id="aboutOpen" type="button" title="Settings, backup and version" aria-label="Settings, backup and version"><div class="brand" aria-label="SUTGE"><img class="brand-wordmark" src="/logo.png" alt="SUTGE" style="width:144px;height:40px;object-fit:contain;object-position:center"></div></button></div><div class="preset-bank" id="presetBank" aria-label="Preset slots"><div class="slots" id="slots"></div></div><div class="header-actions"><div class="header-telemetry" aria-label="Device status"><span>TEMP <strong id="headerTemp" data-health="unknown">—</strong></span></div><div class="toolbar-group device-group" role="group" aria-label="Device controls"><button id="tuner" type="button" aria-label="Toggle chromatic tuner" aria-pressed="false" title="Toggle tuner" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v6a5 5 0 0 0 10 0V3M12 14v7M10 21h4"/></svg></button><button id="metroOpen" type="button" title="Metronome" aria-label="Metronome" aria-controls="metroPanel" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l5 18H4L9 3Z M12 17l5-10 M10 17h4"/><circle cx="17" cy="7" r="1.5"/></svg></button><button id="libraryToggle" type="button" aria-label="Library" aria-haspopup="dialog" title="Library"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3Z"/></svg></button><button id="settingsOpen" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-.5 2.4-1.9.8-2.1-1.3-2 2 1.3 2.1-.8 1.9L2 10v4l2.4.5.8 1.9-1.3 2.1 2 2 2.1-1.3 1.9.8.1 2h4l.5-2.4 1.9-.8 2.1 1.3 2-2-1.3-2.1.8-1.9 2-.1v-4l-2.4-.5-.8-1.9 1.3-2.1-2-2-2.1 1.3-1.9-.8L14 2Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="toolbar-group device-group" role="group" aria-label="Audio"><button id="status" type="button" aria-pressed="false" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span id="statusText">Audio off</span></button></div><div class="toolbar-power"><button id="poweroff" type="button" title="Power options" aria-label="Power options" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button></div></div></header>
 <div class="studio-chain-wrap"><div id="fxPre" class="fx-run"></div><div id="signalRail" class="signal-rail" role="group" aria-label="Signal chain"></div><div id="fxPost" class="fx-run" role="group" aria-label="Effects"><div class="fx-tile" data-fx="comp"><button type="button" class="fx-led" data-for="compToggle" aria-label="Compressor: on or off"><i></i></button><button id="compOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l6-7h5l7-6M3 21h18M3 3v18"/></svg><span class="fx-text"><b>Compressor</b><small></small></span><em></em></button></div><div class="fx-tile" data-fx="chorus"><button type="button" class="fx-led" data-for="chorusToggle" aria-label="Modulation: on or off"><i></i></button><button id="chorusOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8q5-7 10 0t10 0M2 16q5-7 10 0t10 0"/></svg><span class="fx-text"><b>Modulation</b><small></small></span><em></em></button></div><div class="fx-tile" data-fx="delay"><button type="button" class="fx-led" data-for="delayToggle" aria-label="Delay: on or off"><i></i></button><button id="delayOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14M8 8v11M13 11v8M18 14v5M22 17v2"/></svg><span class="fx-text"><b>Delay</b><small></small></span><em></em></button></div><div class="fx-tile" data-fx="reverb"><button type="button" class="fx-led" data-for="reverbToggle" aria-label="Reverb: on or off"><i></i></button><button id="reverbOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3m3-7v14m4-11v8m4-6v4m4-3v2"/></svg><span class="fx-text"><b>Reverb</b><small></small></span><em></em></button></div><div class="fx-tile" data-fx="peq"><button type="button" class="fx-led" data-for="peqEnabled" aria-label="EQ: on or off"><i></i></button><button id="peqOpen" type="button" class="fx-open" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5M3 19h18M5 15h3l3-7 4 8 3-4h3"/></svg><span class="fx-text"><b>EQ</b><small></small></span><em></em></button></div></div><div id="railUtility" role="group" aria-label="Rig controls"><label hidden title="Assign the physical footswitch to a pedal"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><path d="M10 7h4"/></svg><span>Stomp</span><select id="railStomp" aria-label="Stomp assignment"></select></label><button type="button" id="railConfig" title="Routing &amp; levels" aria-label="Routing and levels" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path stroke-width="3" d="M8 3v6M16 9v6M10 15v6"/></svg></button></div></div>
@@ -2005,7 +2028,7 @@ for(const [key,[min,max,step]] of Object.entries(ranges)){
  out.addEventListener("blur",()=>{commit();update();});
  out.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();out.blur();}if(e.key==="Escape"){e.preventDefault();cancelEdit=true;out.blur();}});
  let drag=null;dial.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();input.focus();drag={y:e.clientY,x:e.clientX,v:Math.min(max,turn(Number(input.value)))};dial.setPointerCapture(e.pointerId);});dial.addEventListener("pointermove",e=>{if(!drag)return;const delta=(drag.y-e.clientY+e.clientX-drag.x)*(max-min)/(e.shiftKey?2000:200);drag.v=Math.max(min,Math.min(max,drag.v+delta));drag.y=e.clientY;drag.x=e.clientX;setValue(level(Math.round((drag.v-min)/step)*step+min));});for(const ev of ["pointerup","pointercancel","lostpointercapture"])dial.addEventListener(ev,()=>drag=null);
- if(key==="gate"){const b=document.createElement("button");b.type="button";b.id="gateAuto";b.className="match-gain";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18" stroke-dasharray="3 3"/><path d="M3 17h3l2-4 3 7 3-7 2 4h5"/></svg>';b.setAttribute("aria-label","Set the gate from the noise");b.title="Auto gate. Mute the strings and press: it listens for 2 seconds and sets the threshold just above the noise";b.onclick=learnGate;label.append(b);}else if(master){const b=document.createElement("button");b.type="button";b.id="masterAuto";b.className="match-gain";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4zM15.5 12.5l2.2 2.5 4-6"/></svg>';b.setAttribute("aria-label","Automatic master");b.onclick=()=>{const o=el("master_auto");o.checked=!o.checked;drawMaster();queueLive();};label.append(b);}
+ if(key==="gate"){const b=document.createElement("button");b.type="button";b.id="gateAuto";b.className="match-gain";b.textContent="Learn";b.setAttribute("aria-label","Set the gate from the noise");b.title="Auto gate. Mute the strings and press: it listens for 2 seconds and sets the threshold just above the noise";b.onclick=learnGate;label.append(b);}else if(master){const b=document.createElement("button");b.type="button";b.id="masterAuto";b.className="match-gain";b.textContent="Auto";b.setAttribute("aria-label","Automatic master");b.onclick=()=>{const o=el("master_auto");o.checked=!o.checked;drawMaster();queueLive();};label.append(b);}
  el("controls").append(label);update();
 }
 function requestDeadline(path,body){
@@ -2043,7 +2066,7 @@ async function writePreset(path,target,preset,revision=renderedRevision,exact=fa
 function options(id,files,value){const s=el(id),key=JSON.stringify(files);if(s.dataset.filesKey!==key){s.replaceChildren(new Option("None",""));for(const f of files)s.add(new Option(f,f));s.dataset.filesKey=key;}s.value=value||"";}
 function stageDefault(){return {model:"",enabled:false,slim:1,input_trim_db:0,output_trim_db:0};}
 let pedalOrder=["nam1"],stompTarget="nam1",ampReverse=false;
-function pedalLabel(id){return pedalOrder.length<2?"Pedal":"Pedal "+(pedalOrder.indexOf(id)+1);}
+function pedalLabel(id){const all=pedalOrder.filter(x=>x===id||pieceFile(x));return all.length<2?"Pedal":"Pedal "+(all.indexOf(id)+1);}
 function pedalRow(id){return Array.from(el("extraPedals").children).find(row=>row.dataset.stageId===id);}
 function allocatePedalId(){let n=1;while(pedalOrder.includes("p"+n))n++;return "p"+n;}
 function movePedal(id,delta){const i=pedalOrder.indexOf(id),j=i+delta;if(busy||i<0||j<0||j>=pedalOrder.length)return;[pedalOrder[i],pedalOrder[j]]=[pedalOrder[j],pedalOrder[i]];updateRouting();queueLive();}
@@ -2506,18 +2529,23 @@ function updateSignalRail(){
   const info=identity==="nam1"?el("modelInfo"):identity==="nam2"?el("secondInfo"):identity==="CAB A"?el("irInfo"):identity==="CAB B"?el("ir2Info"):row?.querySelector(".extra-info");
   const action=(symbol,label,handler)=>{const x=document.createElement("button");x.type="button";x.textContent=symbol;x.title=label;x.setAttribute("aria-label",label);x.onclick=handler;actions.append(x);return x;};
   {const x=action("",title+" information",()=>info?.click());x.innerHTML=infoIcon;x.disabled=!name||!info;}
-  if(identity!=="nam1"&&identity!=="nam2")action("×","Remove "+title,()=>{if(busy)return;if(row&&identity!=="nam1"&&identity!=="nam2"&&kind!=="rail-ir"){row.querySelector(".stage-top button:last-child")?.click();return;}const id=identity==="nam1"?"model":identity==="nam2"?"second":identity==="CAB A"?(legacyCab&&!el("ir").value?"second":"ir"):"ir2";options(id,state.files.filter(f=>id==="ir"||id==="ir2"?/\.wav$/i.test(f):/\.nam$/i.test(f)),"");updateAmp();renderTree(true);queueLive();}).disabled=!name&&!row;
   if(kind!=="rail-ir"){const quality=identity==="nam1"?el("slim"):identity==="nam2"?el("slim2"):row?.querySelector(".stage-slim");if(quality){const q=action(quality.value==="0"?"L":"F",title+" quality · "+(quality.value==="0"?"Lite":"Full"),()=>{quality.value=quality.value==="0"?"1":"0";quality.dispatchEvent(new Event("change",{bubbles:true}));railSignature="";updateSignalRail();});q.className="rail-quality";q.textContent=quality.value==="0"?"Lite":"Full";q.hidden=!hasLite(name);}}
   if(kind==="rail-pedal"){const stomp=action("","Assign Stomp to "+title,()=>{if(busy)return;el("stompTarget").value=identity;el("stompTarget").dispatchEvent(new Event("change",{bubbles:true}));});stomp.className="rail-stomp";stomp.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><path d="M10 7h4"/></svg>';stomp.setAttribute("aria-pressed",String(stompTarget===identity));}
-  const thumb=document.createElement("span");thumb.className="rail-thumb";thumb.setAttribute("aria-hidden","true");if(name&&kind!=="rail-ir")putAmpArt(thumb,artworkChoice(name));else if(name){const img=new Image();img.src=cabLook(identifyCapture(name).title+" "+smartName(name)).src;img.alt="";thumb.append(img);}direct.prepend(thumb);pieceTools.set(identity,actions);node.append(toggle,direct);return node;
+  const thumb=document.createElement("span");thumb.className="rail-thumb";thumb.setAttribute("aria-hidden","true");if(name&&kind!=="rail-ir")putAmpArt(thumb,artworkChoice(name));else if(name){const img=new Image();img.src=cabLook(identifyCapture(name).title+" "+smartName(name)).src;img.alt="";thumb.append(img);}direct.prepend(thumb);pieceTools.set(identity,actions);const away=document.createElement("button");away.type="button";away.className="rail-x";away.textContent="×";away.title="Remove "+(name?value.textContent:title);away.setAttribute("aria-label",away.title);away.onclick=()=>removeStage(identity);node.append(toggle,direct,away);return node;
  };
  const plus=(title,fn)=>{const n=document.createElement("button");n.type="button";n.className="rail-add";n.textContent="+ "+title.replace(/^Add (.)/,(_,c)=>c.toUpperCase());n.title=title;n.setAttribute("aria-label",title);n.onclick=fn;return n;};
+ const removeStage=id=>{
+  if(busy)return;const row=id==="amp-b"?ampB:pedalRow(id);
+  if(row)row.querySelector(".stage-top button:last-child")?.click();
+  else{const slotId=id==="nam1"?"model":id==="nam2"?"second":id==="CAB A"?(legacyCab&&!el("ir").value?"second":"ir"):"ir2";options(slotId,state.files.filter(f=>/^ir/.test(slotId)?/\.wav$/i.test(f):/\.nam$/i.test(f)),"");updateAmp();renderTree(true);queueLive();}
+  if(benchOpen()&&!pieceFx&&piece===id)closeBench();
+ };
  const arrow=()=>{const n=document.createElement("span");n.className="rail-arrow";n.setAttribute("aria-hidden","true");n.textContent="";return n;};
  const byId=new Map(descriptors.map(v=>[v.id,v]));
  pedalOrder.forEach((id,i)=>{
   if(i)frag.append(arrow());
   const v=id==="nam1"?{model:pedal,enabled}:byId.get(id);
-  if(!v)return;
+  if(!v?.model)return;
   const wrapper=document.createElement("div");wrapper.className="rail-pedal-group";
   const n=button(pedalLabel(id),v.model,!v.enabled||!v.model,"rail-pedal",()=>id==="nam1"?revealRig(el("primaryPedalFields")):revealRig(pedalRow(id),true),id);
   n.dataset.stageId=id;n.draggable=true;
@@ -2529,7 +2557,7 @@ function updateSignalRail(){
 
   frag.append(wrapper);
  });
- frag.append(plus("Add pedal",()=>{if(busy)return;el("addPedal").click();const row=pedalRow(pedalOrder[pedalOrder.length-1]);if(row)openStageCapture(row.dataset.stageId);}),arrow());
+ frag.append(plus("Add pedal",()=>{if(busy)return;const free=pedalOrder.find(id=>!pieceFile(id));if(free)return openStageCapture(free);el("addPedal").click();const row=pedalRow(pedalOrder[pedalOrder.length-1]);if(row)openStageCapture(row.dataset.stageId);}),arrow());
  const amps=document.createElement("div");amps.className="rail-amps";
  const a=button("Amplifier 1",legacyCab?"":amp,bypassAmp||!amp||legacyCab,"rail-amp",()=>revealRig(el("primaryAmpFields")),"nam2");
  if(b){amps.classList.add(mode==="parallel"?"rail-parallel":"rail-series");const bb=button("Amplifier 2",b.model,bypassAll||!b.enabled||!b.model,"rail-amp",()=>revealRig(el("extraAmp").firstElementChild,true),"amp-b");
@@ -2539,7 +2567,7 @@ function updateSignalRail(){
  frag.append(amps);
  if(!b)frag.append(plus("Add amplifier",()=>{if(busy)return;el("addAmp").click();if(el("extraAmp").firstElementChild)openStageCapture("amp-b");}));
  frag.append(arrow());
- const cabs=document.createElement("div");cabs.className="rail-cabs";cabs.append(button("CAB A",cabinetA,bypassCabA||!cabinetA,"rail-ir",()=>revealRig(el("irPicker"))),button("CAB B",cabinetB,bypassCabB||!cabinetB,"rail-ir",()=>revealRig(el("ir2Picker"))));const cabGroup=document.createElement("div");cabGroup.className="rail-ir-group";cabGroup.append(cabs);frag.append(cabGroup);
+ const cabs=document.createElement("div");cabs.className="rail-cabs";for(const [id,file,off] of [["CAB A",cabinetA,bypassCabA],["CAB B",cabinetB,bypassCabB]])if(file)cabs.append(button(id,file,off,"rail-ir"));if(!cabinetA||!cabinetB)cabs.append(plus("Add cabinet",()=>openStageCapture(cabinetA?"CAB B":"CAB A")));const cabGroup=document.createElement("div");cabGroup.className="rail-ir-group";cabGroup.append(cabs);frag.append(cabGroup);
  rail.replaceChildren(frag);drawPiece();
 }
 
@@ -3504,11 +3532,15 @@ function artworkChoice(name){
 }
 let expandedArtworkSignature="";
 // ---- The scene: the equipment as it would stand in the room ----
-// A cabinet, chosen by its name: the cloth of its maker, and two or four speakers.
+// A cabinet, chosen by its name: the one that was recorded. Its shape, its width
+// beside the others, and the drawing of the combo that it belongs to, if any.
+const cabKinds={marshall:[1,1.02],orange:[1.03,1.04],"mesa-2":[1.72,1],"mesa-4":[1,1],matchless:[1.29,.9],bassman:[1.05,.8],deluxe:[1.4,.8],hiwatt:[1,1],"black-4":[1,1],"black-2":[1.42,.95],
+ super:[1.02,.84,"fender-super-reverb-1965"],twin:[1.36,.89,"fender-twin-reverb-silverface"],tweed:[1.22,.68,"fender-deluxe-tweed-1957"],pano:[1.22,.75,"fender-pano-verb"],imperial:[1.18,.72,"tone-king-imperial-mkii"],vox:[1.27,.94,"vox-ac30"]};
+const comboWidth=Object.fromEntries(Object.values(cabKinds).filter(k=>k[2]).map(k=>[k[2],k[1]]));
 function cabLook(name){
- const n=name.toLowerCase(),m=n.match(/(\d)\s*[×x]\s*(\d+)/),count=m?Number(m[1]):/twin|vox|ac30|deluxe|princeton|imperial/.test(n)?2:4,wide=count<3;
- const look=/orange/.test(n)?"orange":/tweed/.test(n)?"tweed":/vox/.test(n)?"vox":/fender|imperial/.test(n)?"silver":/matchless|bogner|mesa/.test(n)?"grey":"black";
- return {src:"/cab-"+look+"-"+(wide?2:4)+".webp",ratio:wide?1000/660:1000/1010};
+ const n=name.toLowerCase(),m=n.match(/(\d)\s*[×x]\s*\d+/),wide=m?Number(m[1])<4:/carr|mercury|dusk/.test(n);
+ const kind=/marshall|mrsh|1960a/.test(n)?"marshall":/orange|orng/.test(n)?"orange":/mesa|rectifier/.test(n)?wide?"mesa-2":"mesa-4":/matchless|mtch/.test(n)?"matchless":/bassman/.test(n)?"bassman":/hiwatt/.test(n)?"hiwatt":/vox|ac30/.test(n)?"vox":/pano/.test(n)?"pano":/imperial/.test(n)?"imperial":/super reverb/.test(n)?"super":/deluxe reverb/.test(n)?"deluxe":/deluxe/.test(n)?"tweed":/fender|twin/.test(n)?"twin":wide?"black-2":"black-4";
+ const [ratio,width,combo]=cabKinds[kind];return {src:"/cab-"+kind+".webp",ratio:ratio*.98,width,combo};
 }
 function updateExpandedArtwork(){
  const host=el("expandedArtwork"),chain=el("ampChain"),b=el("extraAmp").firstElementChild,amps2=el("bypass_amps").checked,cabsOn=el("bypass_ir").checked;
@@ -3524,12 +3556,15 @@ function updateExpandedArtwork(){
  if(sig===expandedArtworkSignature)return;expandedArtworkSignature=sig;
  const unit=(v,kind)=>{
   const n=make("div","expanded-unit is-"+kind),art=make("button","expanded-unit-art");n.dataset.stageId=v.id;n.classList.toggle("stage-off",!v.enabled);
-  art.type="button";art.title=v.name||smartName(v.model);art.setAttribute("aria-label",art.title);if(kind==="cab"){const look=cabLook(v.name+" "+identifyCapture(v.model).title+" "+smartName(v.model)),img=new Image();img.src=look.src;img.alt="";art.append(img);n.dataset.ratio=look.ratio;}else putAmpArt(art,artworkChoice(v.model));
+  art.type="button";art.title=v.name||smartName(v.model);art.setAttribute("aria-label",art.title);if(kind==="cab"){const look=cabLook(v.name+" "+identifyCapture(v.model).title+" "+smartName(v.model)),img=new Image();img.src=look.src;img.alt="";art.append(img);n.dataset.ratio=look.ratio;n.dataset.width=look.width;}else{putAmpArt(art,artworkChoice(v.model));n.dataset.width=comboWidth[artworkChoice(v.model)]||.86;}
   art.onclick=()=>selectPiece(v.id);n.append(art);return n;
  };
  const parts=[];
  if(pedals.length){const g=make("div","scene-pedals");g.append(...pedals.map(v=>unit(v,"pedal")));parts.push(g);}
- const rigs=amps.length?amps.map(v=>[v]):[[]];cabs.forEach((c,i)=>rigs[Math.min(i,rigs.length-1)].push(c));
+ const rigs=amps.length?amps.map(v=>[v]):[[]];cabs.forEach((c,i)=>{
+  // The cabinet of a combo that is there is the combo itself.
+  const combo=cabLook(c.name+" "+identifyCapture(c.model).title+" "+smartName(c.model)).combo;if(combo&&amps.some(a=>artworkChoice(a.model)===combo))return;
+  rigs[Math.min(i,rigs.length-1)].push(c);});
  for(const rig of rigs){if(!rig.length)continue;const g=make("div","scene-rig");g.append(...rig.map(v=>unit(v,v.name?"cab":"amp")));parts.push(g);}
  host.replaceChildren(...parts);scheduleArtworkFit();
 }
@@ -3544,8 +3579,8 @@ function scheduleArtworkFit(){
   const gap=.07,rigs=[...host.querySelectorAll(".scene-rig")].map(g=>{
    const amp=g.querySelector(".is-amp"),cabs=[...g.querySelectorAll(".is-cab")],r=amp?ratio(amp):0,head=!!amp&&r>1.55&&cabs.length>0;g.classList.toggle("stacked",head);
    const size=[],pile=!head&&!!amp&&cabs.length===2;let w=0,h=0;g.classList.toggle("piled",pile);
-   if(amp){const aw=r>1.55?1:.86;size.push([amp,aw,aw/r]);w=aw;h=aw/r;}
-   cabs.forEach((c,i)=>{const q=ratio(c),cw=head?1.02:q>1.3?.98:.86,ch=cw/q;size.push([c,cw,ch]);if(head&&!i)h+=ch;else if(pile&&i)h=Math.max(amp?size[0][2]:0,size[1][2]+ch);else{w+=cw+(w?gap*.5:0);h=Math.max(h,ch);}});
+   if(amp){const aw=r>1.55?1:Number(amp.dataset.width)||.86;size.push([amp,aw,aw/r]);w=aw;h=aw/r;}
+   cabs.forEach((c,i)=>{const q=ratio(c),cw=head?Math.max(.92,Number(c.dataset.width)):Number(c.dataset.width),ch=cw/q;size.push([c,cw,ch]);if(head&&!i)h+=ch;else if(pile&&i)h=Math.max(amp?size[0][2]:0,size[1][2]+ch);else{w+=cw+(w?gap*.5:0);h=Math.max(h,ch);}});
    return {size,w,h};});
   const pedals=[...host.querySelectorAll(".is-pedal")].map(p=>[p,Math.min(.36,.44*ratio(p)),Math.min(.36,.44*ratio(p))/ratio(p)]);
   const wide=rigs.reduce((a,r)=>a+r.w,0)+pedals.reduce((a,p)=>a+p[1],0)+gap*(rigs.length+pedals.length-1),level=0,high=Math.max(.01,...rigs.map(r=>r.h),...pedals.map(p=>p[2]));
