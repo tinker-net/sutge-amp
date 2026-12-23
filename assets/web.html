@@ -1284,7 +1284,7 @@ html body #railConfigDialog output{border:0;background:none;padding:0;white-spac
 }
 /* <<< */
 /* ===== The room: no frames. The chain, the equipment, the tone ===== */
-html[data-skin=sutge] body{display:grid;grid-template:"head head head head" 60px "way bench stage tone" minmax(0,1fr)/248px var(--drawer,0px) minmax(0,1fr) 236px;width:100%;max-width:none;height:100dvh;min-height:520px;margin:0;padding:0;overflow:hidden;color:var(--ink);background:radial-gradient(62% 58% at 54% 56%,var(--glow),transparent 100%),var(--ground)}
+html[data-skin=sutge] body{display:grid;grid-template:"head head head head" 60px "way bench stage tone" minmax(0,1fr)/268px var(--drawer,0px) minmax(0,1fr) 236px;width:100%;max-width:none;height:100dvh;min-height:520px;margin:0;padding:0;overflow:hidden;color:var(--ink);background:radial-gradient(62% 58% at 54% 56%,var(--glow),transparent 100%),var(--ground)}
 body.bench-open{--drawer:348px}body.bench-open.bench-eq{--drawer:440px}
 body>header{grid-area:head}body>.studio-chain-wrap{grid-area:way}body>main{grid-area:stage}body>#bench{grid-area:bench}body>.controls-panel{grid-area:tone}
 /* Head */
@@ -1319,7 +1319,7 @@ html body :is(.rail-toggle,.fx-led){display:grid!important;place-items:center;z-
 .stage-off .rail-led,.fx-tile:not(.on) .fx-led i{background:var(--ground);box-shadow:inset 0 0 0 2px var(--n45)}
 html body :is(.rail-toggle,.fx-led):hover:not(:disabled) :is(i,.rail-led){transform:scale(1.25)}
 html body :is(.rail-direct,.fx-open){display:flex!important;flex-direction:column;justify-content:center;gap:1px;width:100%;height:100%;padding:3px 10px 3px 6px!important}
-.rail-role{font-size:11.5px;line-height:1.25;color:var(--n50)}.rail-name{overflow:hidden;font-size:15px;font-weight:600;line-height:1.25;color:var(--n85);text-overflow:ellipsis;white-space:nowrap}
+.rail-role{font-size:11.5px;line-height:1.25;color:var(--n50)}.rail-name{overflow:hidden;font-size:14.5px;letter-spacing:-.01em;font-weight:600;line-height:1.25;color:var(--n85);text-overflow:ellipsis;white-space:nowrap}
 .stage-off .rail-name{color:var(--n50)}.stage-empty .rail-name{font-weight:400}
 .stomp-assigned .rail-role::after{content:" · footswitch"}
 html body .fx-open{flex-direction:row!important;justify-content:flex-start!important;align-items:center}
@@ -1331,6 +1331,7 @@ html body .rail-add{height:28px;padding:0 0 0 40px!important;font-size:12.5px;co
 .rail-parallel .rail-stage::before{left:13px;width:6px;border:solid var(--n25);border-width:0 2px;background:none}
 #railUtility{margin-top:auto;padding-top:12px}
 html body #railConfig{display:flex!important;align-items:center;gap:9px;width:100%;height:40px;padding:0 9px!important;color:var(--n55)!important}html body #railConfig::after{content:"Routing and levels";font-size:13px}html body #railConfig:hover{color:var(--ink)!important}
+html body .header-actions button svg{margin:0;transform:none;position:static}html body .header-actions #tuner{line-height:0;padding:0!important}
 /* The equipment */
 body>main{display:flex;min-width:0;min-height:0;margin:0;padding:0}#libraryPanel,#resizeLibrary,.layout>[id^=resize]{display:none!important}
 .stage{position:relative;display:flex;flex:1;min-width:0;min-height:0;margin:0;padding:0;border:0!important;background:none!important;overflow:visible}
@@ -1339,7 +1340,7 @@ body>main{display:flex;min-width:0;min-height:0;margin:0;padding:0}#libraryPanel
 #expandedArtwork{display:flex;flex:1;align-items:flex-end;justify-content:center;gap:var(--gap,24px);min-width:0;min-height:0}#expandedArtwork[hidden]{display:none}
 .scene-pedals{display:flex;align-items:flex-end;gap:var(--gap,24px);flex:none}
 .scene-rig{position:relative;display:flex;flex:none;align-items:flex-end;gap:calc(var(--gap,24px)*.5)}
-.scene-rig.stacked{display:grid;grid-template-columns:auto auto;justify-items:center}.scene-rig.stacked>.is-amp{grid-area:1/1;margin-bottom:-2px;z-index:1}.scene-rig.stacked>.is-cab{grid-area:2/1}.scene-rig.stacked>.is-cab~.is-cab{grid-area:2/2}
+.scene-rig.stacked{display:grid;grid-template-columns:auto auto;justify-items:center;row-gap:0}.scene-rig.stacked>.is-amp{grid-area:1/1;margin-bottom:-5px;z-index:1}.scene-rig.stacked>.is-cab{grid-area:2/1}.scene-rig.stacked>.is-cab~.is-cab{grid-area:2/2}
 :is(.scene-rig,.is-pedal .expanded-unit-art)::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:-13px;height:30px;border-radius:50%;background:radial-gradient(closest-side,#000000a6,#0000)}
 html[data-light] :is(.scene-rig,.is-pedal .expanded-unit-art)::after{background:radial-gradient(closest-side,#0000006b,#0000)}
 .scene-rig,.is-pedal{isolation:isolate}
@@ -1360,7 +1361,7 @@ html body .pedal-level input{-webkit-appearance:none;appearance:none;flex:1 1 40
 #pieceView{display:flex;flex-direction:column;flex:1;gap:10px;min-width:0;min-height:0}#pieceView[hidden]{display:none}
 .piece-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px;min-width:0}.piece-title{flex:1 1 100%;min-width:0;padding-right:44px;box-sizing:border-box}
 #pieceRole{display:block;font-size:12.5px;color:var(--n55)}
-html body #bench h2{overflow:hidden;margin:1px 0 0;font-size:22px;font-weight:650;line-height:1.2;letter-spacing:-.015em;color:var(--ink)!important;text-transform:none!important;text-overflow:ellipsis;white-space:nowrap}
+html body #bench h2{overflow:hidden;margin:1px 0 0;font-size:19.5px;font-weight:650;line-height:1.2;letter-spacing:-.015em;color:var(--ink)!important;text-transform:none!important;text-overflow:ellipsis;white-space:nowrap}
 html body #benchClose{position:absolute;z-index:3;top:10px;right:8px;display:grid;place-items:center;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0 0 3px;border:0!important;border-radius:50%;background:none!important;box-shadow:none!important;color:var(--n60);font-size:24px}html body #benchClose:hover{color:var(--ink);background:var(--n10)!important}
 #pieceTools{display:flex;margin-left:auto}#pieceTools .rail-actions{display:flex}
 html body #pieceTools button{display:grid;place-items:center;min-width:36px;height:36px;min-height:0;margin:0;padding:0 6px;border:0!important;border-radius:18px;background:none!important;box-shadow:none!important;color:var(--n60);font-size:13px}html body #pieceTools button[hidden]{display:none}
@@ -1372,7 +1373,7 @@ html body .piece-filters .catalog-filter-row{display:block;width:auto;margin:0}
 html body .piece-filters select{width:auto;max-width:130px;height:32px;min-height:0;margin:0;padding:0 6px;border:0!important;border-radius:16px;background:none;color:var(--n65);font-size:13px}html body .piece-filters select option{background:var(--n5);color:var(--ink)}html body .piece-filters select.set{color:var(--hot);font-weight:650}
 html body .piece-link{height:32px;min-height:0;margin:0;padding:0 8px;border:0!important;background:none!important;box-shadow:none!important;color:var(--n65);font-size:13px}html body .piece-link:hover{color:var(--ink)}.piece-sort{margin-left:auto!important}
 #pieceList{display:block;flex:1;min-height:0;margin:0 -8px 0 -10px;padding-bottom:20px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--n25) transparent;-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent)}#pieceList p{padding:0 10px;color:var(--n55)}
-html body .sound{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:44px;margin:0;padding:4px 10px;border:0!important;border-radius:10px;background:none!important;box-shadow:none!important;color:var(--n85);text-align:left}
+html body .sound{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:44px;margin:0;padding:4px 10px;border:0!important;border-radius:10px!important;background:none!important;box-shadow:none!important;color:var(--n85);text-align:left}
 html body .sound:hover{background:var(--n8)!important}html body .sound.on{background:var(--ink)!important;color:var(--ground)}
 .sound-text{flex:1;min-width:0}.sound-text>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sound b{font-size:14.5px;font-weight:550;line-height:1.3}.sound small{font-size:12px;line-height:1.3;color:var(--n55)}
 html body .sound.on small{color:var(--n30)!important}
@@ -1394,11 +1395,11 @@ html body #bench .fx-head{display:block;flex:none;min-height:0;margin:0;padding:
 html body #bench .fx-bar label.fx-switch{display:flex;flex:none;align-items:center;gap:10px;min-height:32px;margin:0;padding:0;border:0;font-size:14px;color:var(--n85)}
 .fx-bar .segments{flex:1 1 100%}
 html body #bench .fx-bar>button{height:34px;min-height:0;margin:0 0 0 auto;padding:0 16px;border:0;border-radius:17px;background:var(--n12);font-size:13px}
-.fx-dials{display:grid;grid-template-columns:1fr 1fr;gap:20px 8px;flex:none;padding:6px 0}.fx-dials:has(>:only-child){grid-template-columns:1fr}.fx-dials>.fx-dial:nth-child(3):nth-last-child(1){grid-column:1/-1}
-html body #bench .fx-dial{position:relative;display:flex;flex-direction:column;align-items:center;justify-self:center;width:132px;margin:0;font-size:13.5px;color:var(--n65)}html body .fx-dial[hidden]{display:none!important}
-.fx-face{order:1;width:104px;height:104px}.fx-face svg{display:block;width:100%;height:100%}.fx-dial>span:not(.fx-face){order:2;margin-top:6px}
+.fx-dials{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 6px;flex:none;padding:6px 0}
+html body #bench .fx-dial{position:relative;display:flex;flex-direction:column;align-items:center;width:98px;margin:0;font-size:13.5px;color:var(--n65)}html body .fx-dial[hidden]{display:none!important}
+.fx-face{order:1;width:88px;height:88px}.fx-face svg{display:block;width:100%;height:100%}.fx-dial>span:not(.fx-face){order:2;margin-top:6px}
 html body #bench .fx-dial output{order:3;min-width:0;margin:0;padding:0;border:0;background:none!important;font:650 19px/1.25 system-ui;font-variant-numeric:tabular-nums;color:var(--ink);text-align:center}
-html body #bench .fx-dial input{position:absolute;left:14px;top:0;width:104px;height:104px;margin:0;opacity:0;pointer-events:none}
+html body #bench .fx-dial input{position:absolute;left:5px;top:0;width:88px;height:88px;margin:0;opacity:0;pointer-events:none}
 .fx-dial:has(input:focus-visible) .fx-face,.dial:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px;border-radius:50%}.fx-dial.off{opacity:.4}
 .seg-row{display:flex;flex:none;flex-direction:column;gap:6px;min-width:0;font-size:13px;color:var(--n60)}.seg-row[hidden]{display:none}.seg-row small{font-size:12px;line-height:1.4;color:var(--n50)}.seg-row select{width:100%}
 .segments{padding:3px!important;border:0!important;border-radius:20px!important;background:var(--n10)!important}html body :is(#bench,dialog[id]) .segments button{flex:1 1 0;min-width:0;height:34px;min-height:0;margin:0;padding:0 6px;border:0!important;border-radius:17px;background:none;box-shadow:none;color:var(--n65);font-size:13px;white-space:nowrap}
@@ -1446,6 +1447,11 @@ html body #gateAuto{left:calc(50% + var(--dial)/2 + 6px);top:8px}
 /* Tuner */
 html[data-skin=sutge] #tunerView{width:min(100%,560px);min-height:0;margin:auto;gap:8px;padding:8px 16px}#pitch{font-size:clamp(60px,16vh,130px)!important;line-height:1!important}#tunerView[data-pitch=in] :is(#pitch,#pitchLock){color:var(--good)!important}#tunerView[data-pitch=in] #needle{background:var(--good)!important}
 @media(max-width:1000px){body>main:has(#tunerView:not([hidden])){height:auto!important}}
+.scene-rig.piled{display:grid;grid-template-columns:auto auto;align-items:end;row-gap:0}.scene-rig.piled>.is-amp{grid-area:1/1/3/2}.scene-rig.piled>.is-cab{grid-area:2/2}.scene-rig.piled>.is-cab~.is-cab{grid-area:1/2;margin-bottom:-3px}
+html body #settingsDialog .health strong:not([data-health=warn],[data-health=bad]){color:var(--ink)!important}
+html body #toneChoice button{flex:1 1 84px;padding:0 10px}
+html body header .header-actions .toolbar-group button#tuner{height:44px!important;width:44px!important;display:grid!important;place-items:center;align-content:center;padding:0!important}html body header #tuner svg{display:block;margin:0!important;transform:none!important}
+@media(max-width:640px){.is-pedal>.pedal-level{left:0}html body header .header-actions .toolbar-group button#tuner{width:38px!important}}
 /* Windows */
 html body dialog[id]:not(.fx-dialog){background:var(--n5)!important;border:0!important;border-radius:18px;color:var(--ink);box-shadow:0 30px 90px #000a;outline:none}html body dialog[id]::backdrop{background:#0008;backdrop-filter:none!important}
 html body dialog[id]:not(.fx-dialog) .modal-head,html body dialog[id] .picker-head{border-bottom:0!important}
@@ -3450,17 +3456,18 @@ let expandedArtworkSignature="";
 // A cabinet, drawn from its name: so many speakers, and the cloth of its maker.
 function cabLook(name){
  const n=name.toLowerCase(),m=n.match(/(\d)\s*[×x]\s*(\d+)/),count=m?Number(m[1]):/twin|vox|ac30/.test(n)?2:/deluxe|princeton|imperial/.test(n)?1:/bassman|super|4 ?10/.test(n)?4:4;
- const look=/orange/.test(n)?["#c8571b","#a8431a","#b49a6a","#8d774e"]:/tweed/.test(n)?["#b9965a","#9a7a45","#5d4a33","#4a3a28"]:/vox/.test(n)?["#25272b","#17181b","#6d4a33","#51351f"]:/fender|imperial/.test(n)?["#2a2c30","#1a1b1e","#9aa0a3","#757b80"]:/matchless/.test(n)?["#2a2c30","#1a1b1e","#8b8d8c","#6b6d6d"]:["#26282c","#17181b","#33363b","#222428"];
+ const look=/orange/.test(n)?["#c8571b","#a8431a","#b49a6a","#8d774e"]:/tweed/.test(n)?["#b9965a","#9a7a45","#5d4a33","#4a3a28"]:/vox/.test(n)?["#25272b","#17181b","#6d4a33","#51351f"]:/fender|imperial/.test(n)?["#2a2c30","#1a1b1e","#858b8e","#5f6569"]:/matchless/.test(n)?["#2a2c30","#1a1b1e","#8b8d8c","#6b6d6d"]:["#26282c","#17181b","#33363b","#222428"];
  return {count,look,wide:count===1?1.12:count===2?1.42:1.04};
 }
 let cabId=0;
 function cabSvg(name){
  const {count,look:[body,edge,cloth,cloth2],wide}=cabLook(name),h=300,w=Math.round(h*wide),id="cab"+(++cabId),m=20,iw=w-2*m,ih=h-2*m,cols=count===1?1:2,rows=count>2?2:1,r=Math.min(iw/cols,ih/rows)*.43;
- let cones="";for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cx=m+iw*(x+.5)/cols,cy=m+ih*(y+.5)/rows;cones+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#'+id+'c)"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r*.34+'" fill="#000" opacity=".16"/>';}
- return '<svg class="cab-art" viewBox="0 0 '+w+' '+(h+8)+'" aria-hidden="true"><defs><linearGradient id="'+id+'b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+body+'"/><stop offset="1" stop-color="'+edge+'"/></linearGradient><linearGradient id="'+id+'l" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".10"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient><radialGradient id="'+id+'c"><stop offset=".55" stop-color="#000" stop-opacity=".30"/><stop offset=".93" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><pattern id="'+id+'p" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="'+cloth+'"/><path d="M0 0h2.5v2.5H0zM2.5 2.5H5V5H2.5z" fill="'+cloth2+'"/></pattern></defs>'
+ const trim=/marshall|orange|tweed|matchless/i.test(name)?"#d9c28a":"#d9dcdd",corners=[[0,0,1,1],[w,0,-1,1],[0,h,1,-1],[w,h,-1,-1]].map(([x,y,a,b])=>'<path d="M'+(x+1*a)+' '+(y+20*b)+'V'+(y+8*b)+'Q'+(x+1*a)+' '+(y+1*b)+' '+(x+8*a)+' '+(y+1*b)+'H'+(x+20*a)+'Q'+(x+18*a)+' '+(y+12*b)+' '+(x+12*a)+' '+(y+12*b)+'T'+(x+1*a)+' '+(y+20*b)+'z" fill="#0d0e10" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/>').join("");
+ let cones="";for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cx=m+iw*(x+.5)/cols,cy=m+ih*(y+.5)/rows;cones+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#'+id+'c)"/>';}
+ return '<svg class="cab-art" viewBox="0 0 '+w+' '+(h+8)+'" aria-hidden="true"><defs><linearGradient id="'+id+'b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+body+'"/><stop offset="1" stop-color="'+edge+'"/></linearGradient><linearGradient id="'+id+'l" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".10"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><radialGradient id="'+id+'c"><stop stop-color="#000" stop-opacity=".30"/><stop offset=".3" stop-color="#000" stop-opacity=".20"/><stop offset=".62" stop-color="#000" stop-opacity=".12"/><stop offset=".9" stop-color="#000" stop-opacity=".24"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><pattern id="'+id+'p" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="'+cloth+'"/><path d="M0 0h1.5v1.5H0zM1.5 1.5H3V3H1.5z" fill="'+cloth2+'"/></pattern></defs>'
   +'<rect x="22" y="'+(h-2)+'" width="26" height="9" rx="2" fill="#0c0d0e"/><rect x="'+(w-48)+'" y="'+(h-2)+'" width="26" height="9" rx="2" fill="#0c0d0e"/>'
   +'<rect width="'+w+'" height="'+h+'" rx="9" fill="url(#'+id+'b)"/><rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="8" fill="none" stroke="#fff" stroke-opacity=".13"/>'
-  +'<rect x="'+(m-5)+'" y="'+(m-5)+'" width="'+(iw+10)+'" height="'+(ih+10)+'" rx="4" fill="#0b0c0d"/><rect x="'+m+'" y="'+m+'" width="'+iw+'" height="'+ih+'" rx="2" fill="url(#'+id+'p)"/>'+cones+'<rect x="'+m+'" y="'+m+'" width="'+iw+'" height="'+ih+'" rx="2" fill="url(#'+id+'l)"/></svg>';
+  +'<rect x="'+(m-5)+'" y="'+(m-5)+'" width="'+(iw+10)+'" height="'+(ih+10)+'" rx="4" fill="#0b0c0d"/><rect x="'+m+'" y="'+m+'" width="'+iw+'" height="'+ih+'" rx="2" fill="url(#'+id+'p)"/>'+cones+corners+'<rect x="'+(m+3)+'" y="'+(m+3)+'" width="'+(iw-6)+'" height="'+(ih-6)+'" rx="1" fill="none" stroke="'+trim+'" stroke-width="1.6" opacity=".75"/><rect x="'+m+'" y="'+m+'" width="'+iw+'" height="'+ih+'" rx="2" fill="url(#'+id+'l)"/></svg>';
 }
 function updateExpandedArtwork(){
  const host=el("expandedArtwork"),chain=el("ampChain"),b=el("extraAmp").firstElementChild,amps2=el("bypass_amps").checked,cabsOn=el("bypass_ir").checked;
@@ -3495,9 +3502,9 @@ function scheduleArtworkFit(){
   const ratio=u=>{if(u.dataset.ratio)return Number(u.dataset.ratio);const g=u.querySelector("img,svg"),vb=g?.viewBox?.baseVal,w=g?.naturalWidth||vb?.width||0,h=g?.naturalHeight||vb?.height||0;return w&&h?w/h:1;};
   const gap=.07,rigs=[...host.querySelectorAll(".scene-rig")].map(g=>{
    const amp=g.querySelector(".is-amp"),cabs=[...g.querySelectorAll(".is-cab")],r=amp?ratio(amp):0,head=!!amp&&r>1.55&&cabs.length>0;g.classList.toggle("stacked",head);
-   const size=[];let w=0,h=0;
+   const size=[],pile=!head&&!!amp&&cabs.length===2;let w=0,h=0;g.classList.toggle("piled",pile);
    if(amp){const aw=r>1.55?1:.86;size.push([amp,aw,aw/r]);w=aw;h=aw/r;}
-   cabs.forEach((c,i)=>{const q=ratio(c),cw=head?(q>1.3?1:.96):.82,ch=cw/q;size.push([c,cw,ch]);if(head&&!i)h+=ch;else{w+=cw+(w?gap*.5:0);h=Math.max(h,ch);}});
+   cabs.forEach((c,i)=>{const q=ratio(c),cw=head?(q>1.3?1:.96):.82,ch=cw/q;size.push([c,cw,ch]);if(head&&!i)h+=ch;else if(pile&&i)h=Math.max(amp?size[0][2]:0,size[1][2]+ch);else{w+=cw+(w?gap*.5:0);h=Math.max(h,ch);}});
    return {size,w,h};});
   const pedals=[...host.querySelectorAll(".is-pedal")].map(p=>[p,Math.min(.36,.44*ratio(p)),Math.min(.36,.44*ratio(p))/ratio(p)]);
   const wide=rigs.reduce((a,r)=>a+r.w,0)+pedals.reduce((a,p)=>a+p[1],0)+gap*(rigs.length+pedals.length-1),level=pedals.length?40:0,high=Math.max(.01,...rigs.map(r=>r.h),...pedals.map(p=>p[2]));
@@ -3597,18 +3604,19 @@ for(const select of document.querySelectorAll("select.seg")){
 }
 for(const led of document.querySelectorAll(".fx-led"))led.onclick=()=>{if(!state)return;const o=el(led.dataset.for);o.checked=!o.checked;o.dispatchEvent(new Event("change",{bubbles:true}));};
 const fxTiles=[...document.querySelectorAll(".fx-tile")],fxDials=[...document.querySelectorAll(".fx-dial")],fxChoices=[...document.querySelectorAll(".segments")],wayBox=document.querySelector(".studio-chain-wrap");
+const pageBody=document.body;
 // ---- The bench: what belongs to the piece chosen in the chain ----
 var pieceTools=new Map(),piece="nam2",pieceFx="",pieceKey="",pieceFilter={},pieceSingles=false,pieceTimer=null;
 const cabIcon='<svg viewBox="0 0 40 30"><rect x="6" y="2" width="28" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="10" r="4" fill="none" stroke="currentColor"/><circle cx="26" cy="10" r="4" fill="none" stroke="currentColor"/><circle cx="14" cy="20" r="4" fill="none" stroke="currentColor"/><circle cx="26" cy="20" r="4" fill="none" stroke="currentColor"/></svg>';
 const pieceSlot=id=>({nam1:["model",null],nam2:["second",null],"CAB A":["ir",null],"CAB B":["ir2",null]})[id]||[id==="amp-b"?"second":"model",id];
 function pieceFile(id){const [slotId,extra]=pieceSlot(id);if(!extra)return el(slotId).value;const row=extra==="amp-b"?el("extraAmp").firstElementChild:pedalRow(extra);return row?row.querySelector(".stage-model").value:"";}
-function selectPiece(id){if(!state)return;if(benchOpen()&&!pieceFx&&piece===id)return closeBench();piece=id;showFx("");document.body.classList.add("bench-open");pieceKey="";drawPiece();}
-const benchOpen=()=>document.body.classList.contains("bench-open");
-function closeBench(){document.body.classList.remove("bench-open");showFx("");}
+function selectPiece(id){if(!state)return;if(benchOpen()&&!pieceFx&&piece===id)return closeBench();piece=id;showFx("");pageBody.classList.add("bench-open");pieceKey="";drawPiece();}
+const benchOpen=()=>pageBody.classList.contains("bench-open");
+function closeBench(){pageBody.classList.remove("bench-open");showFx("");}
 el("benchClose").onclick=closeBench;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&benchOpen()&&!document.querySelector("dialog[open]:not(.fx-dialog)"))closeBench();});
-function openFx(id){if(benchOpen()&&pieceFx===id)return closeBench();document.body.classList.add("bench-open");showFx(id);}
-function showFx(id){pieceFx=id;document.body.classList.toggle("bench-eq",id==="peq");for(const other of Object.keys(fxNames)){const d=el(other+"Dialog");if(other===id){if(!d.open)d.show();}else if(d.open)d.close();}markPiece();}
+function openFx(id){if(benchOpen()&&pieceFx===id)return closeBench();pageBody.classList.add("bench-open");showFx(id);}
+function showFx(id){pieceFx=id;pageBody.classList.toggle("bench-eq",id==="peq");for(const other of Object.keys(fxNames)){const d=el(other+"Dialog");if(other===id){if(!d.open)d.show();}else if(d.open)d.close();}markPiece();}
 function markPiece(){
  el("pieceView").hidden=!!pieceFx;
  for(const x of el("signalRail").querySelectorAll(".rail-stage"))x.classList.toggle("chosen",benchOpen()&&!pieceFx&&x.dataset.railKey===piece);

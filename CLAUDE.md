@@ -26,8 +26,9 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
 - Captures and IRs are commercial: never commit them or audio made from them.
 - NAM Core is only a test reference. As few dependencies as possible.
 - The audio thread never allocates, locks, logs or parses.
-- The page since 2026-12-23 (redesign asked for by the owner, who disliked amps above and knobs below, and the
-  brown and amber): the chain from top to bottom on the left, with the effects where the sound meets them; the equipment
-  in the middle and, under it, the bench (`#bench`): the sounds of the chosen piece, or the knobs of the chosen effect;
-  tone and levels always on the right. Neutral greys and one accent, the red of the logo; white is "chosen".
-  Colour belongs to the drawings of the equipment. The version before is the tag `antes-del-rediseno`.
+- The page since 2026-12-23 (redesign asked for by the owner): no frames or cards. The chain is a cable from top to bottom
+  on the left, effects where the sound meets them. The equipment is the front line (`updateExpandedArtwork`): pedals on the
+  floor, a head on its cabinet, cabinets drawn by `cabSvg` from the name of the IR. Touching a piece opens `#bench` beside
+  the chain, with its sounds or the knobs of the effect; again closes it. Tone and levels on the right. All knobs flat and
+  alike. Colours are a ground, an ink and an accent (`tones`; `--n5`…`--n85` are mixtures of the two): never write a hex
+  for the page. Not brown, not amber. Before: tags `antes-del-rediseno` and commit 149bb52. The owner uses a Surface.
