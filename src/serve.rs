@@ -18,7 +18,7 @@ const MAX_FILE: usize = 32 << 20;
 struct App {
     amp: Mutex<Amp>,
     /// How much each capture breaks up, while its file does not change.
-    drive: Mutex<HashMap<PathBuf, (Option<SystemTime>, Option<f64>)>>,
+    captures: Mutex<HashMap<PathBuf, (Option<SystemTime>, Option<f64>, bool)>>,
 }
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     // A request that panicked must not take the controls away from the rest.
@@ -73,7 +73,8 @@ fn get(app: &App, q: &Request) -> Response {
             let v = v.and_then(|b| serde_json::from_slice::<Value>(&b).ok());
             Response::json(200, &v.unwrap_or_else(|| json!({"captures": {}})))
         }
-        "/api/drive" => Response::json(200, &drives(app)),
+        "/api/drive" => Response::json(200, &captures(app).0.into()),
+        "/api/lite" => Response::json(200, &captures(app).1.into()),
         "/api/version" => Response::json(
             200,
             &json!({"edition": "SUTGE Amp", "version": env!("CARGO_PKG_VERSION"),
@@ -89,30 +90,34 @@ fn get(app: &App, q: &Request) -> Response {
     }
 }
 
-/// How much every capture of the library breaks up, for the list.
-fn drives(app: &App) -> Value {
+/// How much every capture of the library breaks up, and which have a lighter version.
+fn captures(app: &App) -> (serde_json::Map<String, Value>, Vec<Value>) {
     let (root, files) = {
         let mut amp = lock(&app.amp);
         (amp.library.root.clone(), amp.library.index().files.clone())
     };
-    let mut known = lock(&app.drive);
+    let mut known = lock(&app.captures);
     let mut out = serde_json::Map::new();
+    let mut light = vec![];
     for f in files.into_iter().filter(|f| library::is(f, "nam")) {
         let p = root.join(&f);
         let date = p.metadata().and_then(|m| m.modified()).ok();
-        let v = match known.get(&p) {
-            Some((d, v)) if *d == date => *v,
+        let (v, lite) = match known.get(&p) {
+            Some((d, v, lite)) if *d == date => (*v, *lite),
             _ => {
-                let v = info::drive(&p);
-                known.insert(p, (date, v));
-                v
+                let (v, lite) = (info::drive(&p), info::lite(&p));
+                known.insert(p, (date, v, lite));
+                (v, lite)
             }
         };
+        if lite {
+            light.push(f.clone().into());
+        }
         if let Some(v) = v {
             out.insert(f, ((v * 1000.0).round() / 1000.0).into());
         }
     }
-    out.into()
+    (out, light)
 }
 
 fn power(operation: &str) -> Result<(), String> {
@@ -401,7 +406,7 @@ pub fn run(args: &[String], stop: &AtomicBool) -> Result<(), String> {
     let device = amp.device.clone();
     let app = Arc::new(App {
         amp: Mutex::new(amp),
-        drive: Mutex::default(),
+        captures: Mutex::default(),
     });
 
     let shared = app.clone();

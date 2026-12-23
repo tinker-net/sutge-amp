@@ -39,6 +39,13 @@ pub fn drive(file: &Path) -> Option<f64> {
     let f: File = serde_json::from_slice(&head).ok()?;
     good(&f.metadata?)
 }
+/// Whether a capture brings a lighter version of itself. It says so at the start.
+pub fn lite(file: &Path) -> bool {
+    let mut head = vec![];
+    std::fs::File::open(file)
+        .and_then(|f| f.take(16384).read_to_end(&mut head))
+        .is_ok_and(|_| head.windows(20).any(|w| w == b"\"SlimmableContainer\""))
+}
 /// The metadata of the file itself, not that of a model inside, if it is here.
 fn own_metadata(head: &[u8]) -> Option<Value> {
     let (mut depth, mut quoted, mut i) = (0, false, 0);

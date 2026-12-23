@@ -13,36 +13,58 @@ A={
 'fender-bassman-blonde':C(f='bassman.png',px=1092,clean=1,wh=(22.25,8.9),top=70,cloth=(41,199,1045,423),keep=[(105,226,335,397)],band=(397,421),flat=0,cut=1,feet=1),
 'fender-deluxe-tweed-1957':C(f='amp_Fender_Deluxe',wh=(20,16.75),top=33,cloth=(34,103,754,589),cut=1,feet=1),
 'fender-pano-verb':C(f='pano.jpeg',dark=0,px=1000,clean=1,wh=(26.6,25.6),top=58,cloth=(36,173,966,881),keep=[(62,188,270,344)],band=(350,870)),
-'fender-super-reverb-1965':C(f='super.jpeg',dark=14,px=1000,clean=1,wh=(25.12,24.75),top=68,cloth=(39,179,957,979),keep=[(88,212,277,340)],band=(345,965)),
-'marshall-jtm50-1967':C(f='amp_Marshall_JTM50',wh=(26,9.6),top=33,band=(200,282)),
-'marshall-super-bass-1968':C(f='amp_Marshall_Super_Bass',wh=(29.1,10.6),top=46,band=(240,300)),
+'fender-super-reverb-1965':C(f='super.jpeg',dark=14,px=1000,wh=(25.12,24.75),top=68,cloth=(39,179,957,979),keep=[(88,212,277,340)],band=(345,965),low=(.05,.14)),
+'marshall-jtm50-1967':C(f='amp_Marshall_JTM50',wh=(26,9.6),top=33,band=(200,282),feet=1),
+'marshall-super-bass-1968':C(f='amp_Marshall_Super_Bass',wh=(29.1,10.6),top=46,band=(240,300),feet=1),
 'matchless-phoenix-35':C(f='amp_Matchless_Phoenix_35',wh=(21.5,9.3),top=61,feet=1),
 'orange-gro-100':C(f='gro100.png',px=1115,clean=1,wh=(21.65,9.58),top=50),
 'orange-rockerverb-100-mkii':C(f='amp_Orange_Rockerverb_100',wh=(21.65,9.9),top=19,feet=1),
-'tone-king-imperial-mkii':C(f='amp_Tone_King_Imperial_MKII',wh=(22.5,9.3),top=44),
+'tone-king-imperial-mkii':C(f='amp_Tone_King_Imperial_MKII',wh=(22.5,9.3),top=44,feet=1),
 'two-rock-crs':C(f='amp_Two_Rock_Classic_Reverb',wh=(20.65,10.7),top=69,cut=1,feet=1),
 'vox-ac30':C(f='amp_Vox_AC30_Head',wh=(27.76,9.7),top=36,feet=1),
 'cab/bassman':C(f='cab_Fender_Bassman_4x10',wh=(23.5,23),top=37,cloth=(32,96,758,725),band=(120,700),cut=1,soft=1.4,feet=1),
-'cab/super':C(f='cab_Fender_Super_Reverb',wh=(25.12,24.75),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740)),
-'cab/deluxe':C(f='cab_Fender_Super_Reverb',wh=(24.5,17.5),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740)),
-'cab/twin':C(f='cab_Fender_Twin_2x12',wh=(26.2,19.9),top=62,cloth=(27,68,1045,674),keep=[(50,82,240,224)],band=(240,660),black=1),
+'cab/super':C(f='cab_Fender_Super_Reverb',wh=(25.12,24.75),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740),feet=1),
+'cab/deluxe':C(f='cab_Fender_Super_Reverb',wh=(24.5,17.5),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740),feet=1),
+'cab/twin':C(f='cab_Fender_Twin_2x12',wh=(26.2,19.9),top=62,cloth=(27,68,1045,674),keep=[(50,82,240,224)],band=(240,660),black=1,low=(.035,.125)),
 'cab/kerry':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2,feet=1),
-'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620)),
-'cab/mesa-2':C(f='cab_Mesa_2x12',wh=(30.125,17.5),top=40),
-'cab/orange':C(f='cab_Orange_PPC412',wh=(30.71,29.13),top=2,cloth=(77,75,846,772),keep=[(360,230,560,480)],band=(485,760)),
-'cab/vox':C(f='cab_Vox_AC30_2x12',wh=(27.76,22.48),top=5,cloth=(36,199,838,584),flat=0,band=(212,575),free=(30,150)),
+'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620),feet=1),
+'cab/mesa-2':C(f='cab_Mesa_2x12',wh=(30.125,17.5),top=40,feet=1),
+'cab/orange':C(f='cab_Orange_PPC412',wh=(30.71,29.13),top=2,cloth=(77,75,846,772),keep=[(360,230,560,480)],band=(485,760),feet=1,base=(.04,.11)),
+'cab/vox':C(f='cab_Vox_AC30_2x12',wh=(27.76,22.48),top=5,cloth=(36,199,838,584),flat=0,band=(212,575),free=(30,150),feet=1),
 }
-def outline(m):
-    """The outline without the bites: along each side what most of its neighbours say."""
-    H,W=m.shape;m=m>.5;l,_=label(m);s=np.bincount(l.ravel());s[0]=0;m=l==s.argmax();full=binary_fill_holes(m)
-    def side(a,k):
-        ok=a.any(1);p=np.where(ok,a.argmax(1),0).astype(float);i=np.where(ok)[0];q=p[i[0]:i[-1]+1].copy();q=median_filter(q,k,mode='nearest');q=G1(q,3,mode='nearest');r=np.full(len(p),1e6);r[i[0]:i[-1]+1]=q;return r
-    x=np.arange(W);y=np.arange(H)[:,None];ss=lambda d:np.clip(d,0,1)
-    L=side(full,31);R=side(full[:,::-1],31);T=side(full.T,15);B=side(full[::-1].T,15)
-    e=1.6;a=ss(x-L[:,None]-e+.5)*ss((W-1-R[:,None])-x-e+.5)*ss(y-T[None,:]-e+.5)*ss((H-1-B[None,:])-y-e+.5)
-    soft=lambda b,s:np.clip((G(b.astype(float),s)-.5)*s*2.2+.5,0,1)
-    holes=full&~m;hl,n=label(holes);hs=np.bincount(hl.ravel());big=np.isin(hl,[i for i in range(1,n+1) if hs[i]>250])
-    return a*(1-soft(big,1.6))*soft(full,2.4)
+def outline(m,below=False,base=None,low=None):
+    """The outline in parts, or shadows are left where they meet: the case with straight sides and round corners,
+    the handle by itself and, when they stay (`below`), what the case stands on."""
+    H,W=m.shape;m=m>.5;l,_=label(m);s=np.bincount(l.ravel());s[0]=0;m=l==s.argmax();full=binary_fill_holes(m);w=full.sum(1);ys=np.where(w>w.max()*.9)[0];y0,y1=ys[0],ys[-1];y,x=np.arange(H)[:,None],np.arange(W)[None,:]
+    f=full[(y0+y1)//2];xl,xr=np.where(f)[0][[0,-1]];n=xr-xl
+    def line(cols,edge,q):
+        """A straight edge through most of what is measured, that passes over bumps."""
+        c,v=cols,edge[cols].astype(float);k=np.ones(len(c),bool)
+        for _ in range(6): p=np.polyfit(c[k],v[k],1);r=v-np.polyval(p,c);k=(r>-q[0])&(r<q[1])if ((r>-q[0])&(r<q[1])).sum()>len(c)*.2 else k
+        return np.polyval(p,np.arange(len(edge)))
+    top=full.argmax(0);bot=H-1-full[::-1].argmax(0);side=np.r_[np.arange(xl+int(n*.05),xl+int(n*.2)),np.arange(xl+int(n*.8),xl+int(n*.95))];T=line(side,top,(1.5,3));c=np.r_[np.arange(xl+int(n*base[0]),xl+int(n*base[1])),np.arange(xr-int(n*base[1]),xr-int(n*base[0]))] if base else np.arange(xl+int(n*.3),xl+int(n*.7));B=line(c,bot,(3,1.5))
+    band=full&(y>=T)&(y<=B);k=band.any(1);a,b=np.where(k)[0][[0,-1]]
+    def edge(v):
+        r=v.astype(float);q=r[a:b+1].copy();c=max(8,len(q)//14);wide=min(151,(len(q)//3)|1);q[:c]=np.median(q[c:2*c]);q[-c:]=np.median(q[-2*c:-c]);r[a:b+1]=G1(median_filter(q,wide,mode='nearest'),14,mode='nearest');return r
+    L=edge(band.argmax(1));R=edge(W-1-band[:,::-1].argmax(1));e=1.6;ss=lambda d:np.clip(d+.5,0,1);G2=lambda z,q:np.clip((G(z.astype(float),q)-.5)*q*2.2+.5,0,1)
+    dl,dr,dt,db=x-L[:,None]-e,R[:,None]-x-e,y-T-e,B-y-e;case=ss(dl)*ss(dr)*ss(dt)*ss(db)*(y>=a)*(y<=b)
+    # corners as round as they are drawn; those of a case seen from above, as they are
+    z=int(n*.07)
+    for h,v,sx,sy in ((dl,dt,x<xl+z,y<a+z),(dr,dt,x>xr-z,y<a+z),(dl,db,x<xl+z,y>b-z),(dr,db,x>xr-z,y>b-z)):
+        q=sx&sy;gone=(q&(h>0)&(v>0)&~band).sum();rad=float(np.clip(np.sqrt(gone/.2146),4,1e9))
+        if rad>z*.9: case=np.where(q,np.minimum(case,G2(band,3)),case);continue
+        case=np.where((h<rad)&(v<rad)&(h>-2)&(v>-2)&q,np.minimum(case,ss(rad-np.hypot(rad-h,rad-v))),case)
+    # the handle: what is tall enough above the case; not the shadow of a flat thing
+    up=binary_opening(m&(y<T),np.ones((7,1)));l,c=label(up);keep=np.zeros_like(m)
+    for j in range(1,c+1):
+        yy,xx=np.where(l==j)
+        if np.ptp(yy)>=9 and len(yy)>200: keep|=l==j
+    keep|=(y>=T)&(y<T+3)&keep[np.clip(np.floor(T).astype(int)-2,0,H-1),np.arange(W)][None,:]
+    out=np.maximum(case,G2(keep,1.6)*(y<T+3))
+    if below:
+        lo=binary_opening(full&(y>B-3),iterations=2)
+        if low: u=(x-xl)/n;lo&=((u>low[0])&(u<low[1]))|((1-u>low[0])&(1-u<low[1]));out=np.maximum(out,G2(lo,1.6)*(y>B-3))
+    return out
 def even(a,box,keep):
     """The cloth without its stains: the broad light stays, the blotches go. The logo only follows the light."""
     x0,y0,x1,y1=box;c=a[y0:y1,x0:x1,:3];h,w=c.shape[:2];yy,xx=np.mgrid[:h,:w];d=np.minimum.reduce([xx,w-1-xx,yy,h-1-yy]);m=(d>=14).astype(float)
@@ -125,11 +147,11 @@ def make(k,out):
         x0,y0,x1,y1=r['cloth'];t=np.ones(a.shape[:2]);t[y0:y1,x0:x1]=0;s=a[...,2]-a[...,0];g=a[...,:3].mean(2,keepdims=True);w=(np.clip(s*60,0,1)*t)[...,None];a[...,:3]=a[...,:3]*(1-w)+g*.92*w
     # colour under the outline comes from inside, so that no old background shows
     al=a[...,3]
-    if not r.get('clean'): core=D(a[...,3]>.6)>3.2;i=D(~core,return_distances=False,return_indices=True);edge=~core;al=outline(a[...,3]);near=(D(a[...,3]>.6)<=1.6);a[...,:3][near]=a[i[0],i[1],:3][near];a[...,3]=al
+    if not r.get('clean'): core=D(a[...,3]>.6)>3.2;i=D(~core,return_distances=False,return_indices=True);edge=~core;al=outline(a[...,3],not r.get('feet'),r.get('base'),r.get('low'));near=(D(a[...,3]>.6)<=1.6);a[...,:3][near]=a[i[0],i[1],:3][near];a[...,3]=al
     solid=al>.5;c=solid.sum(0);xs=np.where(c>c.max()*.8)[0];w=xs[-1]-xs[0]+1;want=w*r['wh'][1]/r['wh'][0];have=end-r['top'];note='';left=want-have
     if r.get('band') and abs(left)>8:
         a,left=splice(a,r['band'],int(round(left)),r.get('free'))
-        if not r.get('clean'): a[...,3]=outline(a[...,3])
+        if not r.get('clean'): a[...,3]=outline(a[...,3],not r.get('feet'),r.get('base'),r.get('low'))
         note+=f' pieza {want-have:+.0f}'
     f=1+(left/ (want-left) if want-left else 0)
     f=float(np.clip(f,.94,1.06));ys,xs=np.where(a[...,3]>.04);a=a[ys.min():ys.max()+1,xs.min():xs.max()+1]
