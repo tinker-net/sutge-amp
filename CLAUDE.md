@@ -18,6 +18,9 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
   owner long to tune: compare `tests/page/names.js` before and after any page change. Ask before changing any of it.
 - Modulation, analogue and tape echo and the reverbs are not those of 0.8: the
   owner found them artificial and asked to replace them (December 2026).
+- What the makers say of each sound (`tools/sheets.py` → `sheets.json`, beside the library, never
+  in the repository) is drawn as the front of the amplifier: knobs from 0 to 10 like GAIN and
+  MASTER, technical data folded. Any new level or amount on the page uses that scale.
 - Audio always starts off.
 - `cargo test`, `cargo clippy`, `tools/compare.py`, `tools/parity.sh LIBRARY NAM_CORE_DIR`.
 - Captures and IRs are commercial: never commit them or audio made from them.

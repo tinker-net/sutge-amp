@@ -1983,6 +1983,31 @@ html[data-skin=sutge] #railUtility #railConfig svg{width:18px;height:18px}
  html[data-skin=sutge] .studio-chain-wrap #railUtility{flex:0 0 auto;min-height:0;border:0;padding:0;order:3}
  #railMixControls{flex:0 1 auto;order:2}
 }
+/* What the makers say of each sound, drawn as the front of the amplifier */
+html body #captureInfoDialog{width:min(500px,94vw)}
+#captureInfoName{margin:12px 0 4px}
+.sheet-lead{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:#b9b5ad}
+.sheet-note{margin:0 0 8px;font-size:12px;line-height:1.45;color:#96938e}
+.sheet-plate{margin:0 0 10px;padding:10px 12px;border:1px solid #3a3936;border-radius:7px;background:linear-gradient(#2b2a27,#201f1d)}
+.sheet-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:18px}
+#captureInfoBody .sheet-head h3{flex:1;margin:0;padding:0;border:0;font-size:11px;letter-spacing:.08em;color:#b9b5ad}
+.sheet-chip{padding:2px 7px;border:1px solid #4a4843;border-radius:9px;font-size:10.5px;color:#cfcac0}
+.sheet-hint{font-size:11px;color:#86837d}
+.sheet-dials{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:10px 4px;margin-top:10px}
+.sheet-dial{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.sheet-knob{width:42px;height:42px}.sheet-knob svg{display:block;width:100%;height:100%}
+.sheet-knob path{fill:none;stroke-width:1.8;stroke-linecap:round}.sheet-knob .track{stroke:#45423d}.sheet-knob .arc{stroke:#d9a95f}
+.sheet-knob .cap{fill:#3b3936;stroke:#17161a;stroke-width:1.5}.sheet-knob .dot{fill:#f1ede4}
+.sheet-dial small{margin-top:4px;font-size:9.5px;line-height:1.15;letter-spacing:.03em;text-transform:uppercase;color:#cfcac0}
+.sheet-dial b{margin-top:2px;font:650 13px ui-monospace,monospace;color:#f1ede4}
+html body #captureInfoDialog .sheet-row{display:flex;align-items:baseline;gap:10px;width:100%;min-height:0;height:auto;margin:0;padding:7px 0;border:0;border-top:1px solid #35332f;border-radius:0;background:none;box-shadow:none;text-align:left;font-size:12.5px}
+html body #captureInfoDialog .sheet-head+.sheet-row{margin-top:6px}
+.sheet-row b{flex:1;min-width:0;font-weight:500;color:#e6e1d8}.sheet-row small{flex:none;max-width:55%;text-align:right;font-size:11px;color:#96938e}
+html body #captureInfoDialog button.sheet-row:hover b,html body #captureInfoDialog button.sheet-row:hover small{color:var(--amber)}
+html body #captureInfoDialog .sheet-row.on small,html body #captureInfoDialog button.sheet-row.on:hover small{color:#62c9a0}
+.sheet-fold{margin-top:12px}.sheet-fold summary{cursor:pointer;font-size:12px;color:#96938e}.sheet-fold summary:hover{color:#e6e1d8}
+.sheet-mini{font-style:normal;color:#77746e}.sheet-mini::before{content:" · "}
+@media(max-width:640px){.sheet-mini{display:none}}
 </style></head><body>
 <header><div class="studio-brand"><button id="aboutOpen" type="button" title="About SUTGE · backup and version" aria-label="About SUTGE"><div class="brand" aria-label="SUTGE"><img class="brand-wordmark" src="/logo.png" alt="SUTGE" style="width:144px;height:40px;object-fit:contain;object-position:center"></div></button></div><div class="preset-bank" id="presetBank" aria-label="Preset slots"><div class="slots" id="slots"></div></div><div class="header-actions"><div class="header-telemetry" aria-label="Device status"><span>TEMP <strong id="headerTemp" data-health="unknown">—</strong></span></div><div class="toolbar-group device-group" role="group" aria-label="Device controls"><button id="tuner" type="button" aria-label="Toggle chromatic tuner" aria-pressed="false" title="Toggle tuner" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v6a5 5 0 0 0 10 0V3M12 14v7M10 21h4"/></svg></button><button id="metroOpen" type="button" title="Metronome" aria-label="Metronome" aria-controls="metroPanel" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l5 18H4L9 3Z M12 17l5-10 M10 17h4"/><circle cx="17" cy="7" r="1.5"/></svg></button><button id="libraryToggle" type="button" aria-label="Library" aria-haspopup="dialog" title="Library: import, move, rename and delete files"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3Z"/></svg></button></div><div class="toolbar-group effects-group" role="group" aria-label="Effects"><button id="compOpen" type="button" aria-label="Compressor" title="Compressor" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l6-7h5l7-6M3 21h18M3 3v18"/></svg></button><button id="chorusOpen" type="button" aria-label="Modulation" title="Modulation" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8q5-7 10 0t10 0M2 16q5-7 10 0t10 0"/></svg></button><button id="delayOpen" type="button" aria-label="Delay" title="Delay" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14M8 8v11M13 11v8M18 14v5M22 17v2"/></svg></button><button id="reverbOpen" type="button" aria-label="Reverb" title="Reverb" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3m3-7v14m4-11v8m4-6v4m4-3v2"/></svg></button></div><div class="toolbar-group device-group" role="group" aria-label="Resources and audio"><button id="peqOpen" type="button" aria-label="Advanced EQ · disabled" title="Advanced EQ · OFF" aria-haspopup="dialog" aria-controls="peqDialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5M3 19h18M5 15h3l3-7 4 8 3-4h3"/></svg></button><button id="settingsOpen" type="button" aria-label="PiSound settings" title="PiSound settings" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-.5 2.4-1.9.8-2.1-1.3-2 2 1.3 2.1-.8 1.9L2 10v4l2.4.5.8 1.9-1.3 2.1 2 2 2.1-1.3 1.9.8.1 2h4l.5-2.4 1.9-.8 2.1 1.3 2-2-1.3-2.1.8-1.9 2-.1v-4l-2.4-.5-.8-1.9 1.3-2.1-2-2-2.1 1.3-1.9-.8L14 2Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="status" type="button" aria-pressed="false" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button></div><div class="toolbar-power"><button id="poweroff" type="button" title="Power options" aria-label="Power options" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button></div></div></header>
 <main class="layout rig-hidden"><aside class="panel" id="libraryPanel"><div class="library-heading"><h2>Library</h2><label class="smart-switch" title="Show interpreted names instead of original filenames"><input id="smartNames" type="checkbox" role="switch"><span class="smart-track" aria-hidden="true"></span><span>Smart</span></label></div><div class="library"><input id="filter" type="search" placeholder="Find NAM or IR"><div class="scope-row"><button id="libraryScope" type="button" aria-pressed="false" title="Switch between this folder and the entire library">This folder</button><small id="libraryScopePath" aria-live="polite">Library root</small></div><div class="folder-tools"><button id="newFolder" title="Create folder in selected location">+ Folder</button><button id="collapseTree" title="Collapse all folders">Collapse</button></div><small id="folderTarget" hidden aria-hidden="true"></small><div id="fileTree" aria-label="Local file tree"></div><div id="importDrop" tabindex="0" aria-label="Drop files or folders to import"><span>Drop files or folders here</span><small id="importProgress">NAM / WAV · preserves folder structure</small></div><div class="import-buttons"><button id="uploadBtn" type="button">Import files</button><button id="folderBrowse" type="button" title="Browser may request folder access confirmation">Browse folder</button></div><input id="uploadFolder" type="file" webkitdirectory multiple hidden><input id="upload" type="file" accept=".nam,.wav" multiple hidden></div></aside><div class="layout-resizer" id="resizeLibrary" role="separator" aria-label="Library width" aria-orientation="vertical" tabindex="0" title="Drag to resize · double-click to reset"></div>
@@ -2272,7 +2297,7 @@ const channelMaps={
  "VX TB30":{BR:"Brilliant",NR:"Normal",N:"Normal",TB:"Top Boost"},
  "MTCH PHNX":{I:"I",II:"II"},"TRCK CRS":{NR:"Normal"}
 };
-const toneCodes={SCH:"Schaffer Replica",VTX:"Vertex Boost",DST:"MXR Distortion+",POT:"Analogman Prince of Tone",PBS:"Buffalo FX Power Booster",BAL:"Balanced",BRI:"Bright",BRT:"Bright",WRM:"Warm",FAT:"Fat",SCP:"Scooped",THN:"Thin",CLN:"Clean",FZZ:"Fuzz",EOB:"Edge",EOD:"Edge",PED:"Pedal Platform",BSB:"Bluesbreaker","808":"TS808",KLN:"Klon",PAG:"Kingsley Page",KOT:"King of Tone",TMY:"Timmy",ZEN:"Zendrive",T9:"TS9",BST:"Boost",TS:"Tube Screamer",ALLON10:"All on 10"};
+const toneCodes={SCH:"Schaffer Replica",VTX:"Vertex Boost",DST:"MXR Distortion+",POT:"Analogman Prince of Tone",PBS:"Buffalo FX Power Booster",BAL:"Balanced",BRI:"Bright",BRT:"Bright",WRM:"Warm",FAT:"Fat",SCP:"Scooped",THN:"Thin",CLN:"Clean",FZZ:"Fuzz",EOB:"Edge",EOD:"Edge",PED:"Pedal Platform",BSB:"Bluesbreaker","808":"TS808",KLN:"Klon",PAG:"Kingsley Page",KOT:"King of Tone",TMY:"Timmy",ZEN:"Zendrive",T9:"TS9",TY:"Timmy",KT:"King of Tone",KL:"Klon",BST:"Boost",TS:"Tube Screamer",ALLON10:"All on 10"};
 function expandTone(token){
  const m=token.match(/^([a-z]+)(\d*)$/i);
  if(m&&Object.hasOwn(toneCodes,m[1].toUpperCase()))return toneCodes[m[1].toUpperCase()]+(m[2]?" "+m[2]:"");
@@ -3276,23 +3301,52 @@ function sheetCabs(f){
  return s.cabs.map(n=>{const same=state.files.filter(x=>x.split("/").pop().toLowerCase()===(n+".wav").toLowerCase());return same.find(x=>x.split("/").at(-2).trim()===s.folder)||same[0];}).filter(Boolean);
 }
 const irSheet=f=>irSheets[String(f||"").split("/").pop().replace(/\.wav$/i,"")]||null;
+const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+// A knob as those of the front, on the same scale as GAIN and MASTER.
+function sheetDial(name,value,top=10){
+ const v=Number(value),at=Math.max(0,Math.min(1,v/top)),a=(-135+270*at)*Math.PI/180,pt=(r,t)=>[(24+r*Math.sin(t)).toFixed(2),(24-r*Math.cos(t)).toFixed(2)],from=pt(21,-135*Math.PI/180),to=pt(21,a),end=pt(21,135*Math.PI/180),dot=pt(12.5,a);
+ const n=make("div","sheet-dial"),svg=make("span","sheet-knob");n.title=name+" at "+value+(top===10?"":" of "+top);
+ svg.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M'+from+' A21 21 0 1 1 '+end+'" class="track"/>'+(at>0?'<path d="M'+from+' A21 21 0 '+(at>2/3?1:0)+' 1 '+to+'" class="arc"/>':'')+'<circle cx="24" cy="24" r="17" class="cap"/><circle cx="'+dot[0]+'" cy="'+dot[1]+'" r="1.7" class="dot"/></svg>';
+ n.append(svg,make("small","",name),make("b","",/^\d+$/.test(value)?value+".0":value));return n;
+}
+function sheetPlate(body,title,knobs,extra=[],top=10){
+ const box=make("section","sheet-plate"),head=make("div","sheet-head");head.append(make("h3","",title));
+ for(const x of extra)head.append(make("span","sheet-chip",x));box.append(head);
+ if(knobs.length){const row=make("div","sheet-dials");for(const [k,v] of knobs)row.append(sheetDial(k,v,top));box.append(row);}
+ body.append(box);
+}
+// What only matters now and then goes folded, at the end.
+function infoFold(body){const d=make("details","sheet-fold");d.append(make("summary","","File and technical data"));body.append(d);return d;}
 function irSheetInfo(body,model){
- const s=irSheet(model);if(!s)return;
- const mics=s.mics||[];
- infoRows(body,[["Cabinet",s.cab],["Speaker",s.on],...mics.map((m,i)=>[i?"\u00a0":mics.length>1?"Mix of":"Microphone",m]),["Position",s.place],["Made by",s.by],["Note",s.note]]);
- const h=document.createElement("h3");h.textContent="File";body.append(h);
+ const s=irSheet(model);if(!s)return false;
+ body.append(make("p","sheet-lead",s.cab+(s.on?". This one, on the "+s.on:"")));
+ if(s.mics?.length){const box=make("section","sheet-plate"),head=make("div","sheet-head");head.append(make("h3","",s.mics.length>1?"Mix of":"Microphone"));box.append(head);
+  for(const [name,kind] of s.mics){const row=make("div","sheet-row");row.append(make("b","",name),make("small","",kind));box.append(row);}body.append(box);}
+ for(const t of [s.place,s.note,s.by&&"Mix made by "+s.by])if(t)body.append(make("p","sheet-note",t));
+ return true;
 }
 const sheetGain={CLEAN:"Clean. For even cleaner, lower GAIN",EDGE:"On the edge: breaks up when you dig in",CRUNCH:"Breaks up with normal picking, cleans up when soft",DIMED:"All the gain the amplifier has by itself",DRIVE:"Overdrive",LEAD:"Lead",FUZZ:"Fuzz"};
 const sheetEQ={THN:"Bright with less bass. Best with humbuckers",BRI:"More highs, presence and bite",BAL:"Even. Suits most guitars",WRM:"More mids, less highs. Suits single coils and the bridge pickup",FAT:"Tames harsh pickups, big with any guitar",SCP:"Less mids, more bass and treble",PED:"A base for drive and fuzz pedals"};
 function sheetInfo(body,model){
- const s=sheetOf(model);if(!s)return;
+ const s=sheetOf(model);if(!s)return false;
  const words=model.split("/").pop().replace(/\.nam$/i,"").toUpperCase().split(/\s+/).map(w=>w.replace(/\d+$/,"")),about=t=>t[words.find(w=>Object.hasOwn(t,w))];
- const title=t=>{const h=document.createElement("h3");h.textContent=t;body.append(h);};
- infoRows(body,[["Gain",about(sheetGain)],["EQ",about(sheetEQ)]]);
- if(s.knobs?.length){title("Amplifier settings");infoRows(body,s.knobs);}
- if(s.pedals?.length){title(s.knobs?(s.pedals.length>1?"Pedals":"Pedal")+" in the capture":"Pedal settings");infoRows(body,s.pedals.map(([code,v])=>[expandTone(code)===code&&!s.knobs?"Knobs":expandTone(code),v]));}
- if(s.as)infoRows(body,[["In the sheet",s.as]]);
- const cabs=sheetCabs(model);if(cabs.length){title("Cabinets of this pack");infoRows(body,cabs.map((f,i)=>[i?"\u00a0":"IR",smartName(f)]));}
+ const lead=[about(sheetGain),about(sheetEQ)].filter(Boolean).join(". ");if(lead)body.append(make("p","sheet-lead",lead));
+ if(s.knobs?.length)sheetPlate(body,"Amplifier",s.knobs,s.switches,s.top);
+ for(const [code,halves,extra] of s.pedals||[]){
+  const name=expandTone(code),title=name===code&&!s.knobs?"Pedal":name;if(!halves.length)sheetPlate(body,title,[],extra);
+  halves.forEach((h,i)=>sheetPlate(body,title+(halves.length>1?" · side "+(i+1):""),h,i?[]:extra));
+ }
+ if(s.as)body.append(make("p","sheet-note","In the sheet of the maker: "+s.as));
+ const cabs=sheetCabs(model);if(!cabs.length)return true;
+ const box=make("section","sheet-plate"),head=make("div","sheet-head"),live=!el("captureDialog").open&&[el("second").value,el("extraAmp").firstElementChild?.querySelector(".stage-model")?.value].includes(model);
+ head.append(make("h3","","Its cabinets"));if(live)head.append(make("span","sheet-hint","Press one to use it as CAB A"));box.append(head);
+ for(const f of cabs){
+  const row=make(live?"button":"div","sheet-row"),where=el("ir").value===f?"CAB A":el("ir2").value===f?"CAB B":"";row.dataset.path=f;row.append(make("b","",smartName(f)));
+  if(live){row.type="button";row.classList.toggle("on",!!where);row.append(make("small","",where||"Use"));
+   row.onclick=()=>{if(busy||!state||where)return;options("ir",state.files.filter(x=>/\.wav$/i.test(x)),f);updateAmp();renderTree(true);refreshCaptureFields();queueLive();const again=make("div");sheetInfo(again,model);const old=[...body.children].filter(x=>!x.classList.contains("sheet-fold"));old[0].before(...again.children);for(const x of old)x.remove();};}
+  box.append(row);
+ }
+ body.append(box);return true;
 }
 function showCaptureInfo(data,model,quality){
  const body=el("captureInfoBody");body.replaceChildren();
@@ -3304,11 +3358,10 @@ function showCaptureInfo(data,model,quality){
  el("captureInfoName").textContent=smartEnabled?smartName(model):title;
  const make=typeof m.gear_make==="string"?m.gear_make:null;
  const gear=typeof m.gear_model==="string"?m.gear_model:null;
- sheetInfo(body,model);
- if(body.children.length){const h=document.createElement("h3");h.textContent="File";body.append(h);}
- infoRows(body,[["Author",m.modeled_by||m.author],["Type",m.gear_type||m.t3k_gear],["Make",make],["Model",gear!==make?gear:null],["Tone",m.tone_type],["Description",m.description],["Date",infoDate(m.date)],["Trainer",m.trainer]]);
- const h=document.createElement("h3");h.textContent="Technical";body.append(h);
- infoRows(body,[["Architecture",data.architecture==="SlimmableContainer"?"Slimmable · "+(selected?.architecture||"NAM"):data.architecture],["Quality",subs.length?(quality===0?"Lite":"Full"):null],["NAM version",data.version],["Sample rate",infoNumber(selected?.sample_rate??data.sample_rate," Hz",0)],["Input reference",infoNumber(sm.input_level_dbu??m.input_level_dbu," dBu")],["Output reference",infoNumber(sm.output_level_dbu??m.output_level_dbu," dBu")],["Loudness",infoNumber(sm.loudness??m.loudness)],["Gain",infoNumber(sm.gain??m.gain,"",3)]]);
+ const known=sheetInfo(body,model),tech=known?infoFold(body):body;el("captureKindRow").hidden=known;
+ infoRows(tech,[["Author",m.modeled_by||m.author],["Type",m.gear_type||m.t3k_gear],["Make",make],["Model",gear!==make?gear:null],["Tone",m.tone_type],["Description",m.description],["Date",infoDate(m.date)],["Trainer",m.trainer]]);
+ const h=document.createElement("h3");h.textContent="Technical";tech.append(h);
+ infoRows(tech,[["Architecture",data.architecture==="SlimmableContainer"?"Slimmable · "+(selected?.architecture||"NAM"):data.architecture],["Quality",subs.length?(quality===0?"Lite":"Full"):null],["NAM version",data.version],["Sample rate",infoNumber(selected?.sample_rate??data.sample_rate," Hz",0)],["Input reference",infoNumber(sm.input_level_dbu??m.input_level_dbu," dBu")],["Output reference",infoNumber(sm.output_level_dbu??m.output_level_dbu," dBu")],["Loudness",infoNumber(sm.loudness??m.loudness)],["Gain",infoNumber(sm.gain??m.gain,"",3)]]);
 }
 async function openNAMInfo(model,quality){if(!/\.nam$/i.test(model))return;
  const epoch=++infoEpoch;el("captureKindRow").hidden=false;el("captureKindSelect").value=captureKinds.get(model)||"";el("captureKindSelect").onchange=()=>{classifyCapture(model,el("captureKindSelect").value);if(el("captureDialog").open)drawPicker();};el("captureInfoTitle").textContent="Capture info";el("captureInfoName").textContent=smartName(model);
@@ -3321,12 +3374,12 @@ function showIRInfo(data,model){
  const body=el("captureInfoBody");body.replaceChildren();
  const m=data.metadata||{};
  el("captureInfoName").textContent=smartEnabled?smartName(model):m.name||model.split("/").pop().replace(/\.wav$/i,"");
- irSheetInfo(body,model);
- infoRows(body,[["Author",m.author||m.originator],["Product",m.product],["Date",m.date],["Description",m.description||m.comment],["Software",m.software]]);
- infoRows(body,[["Format",data.encoding],["Sample rate",infoNumber(data.sample_rate," Hz",0)],["Bit depth",infoNumber(data.bits," bit",0)],["Channels",data.channels===1?"Mono":data.channels===2?"Stereo":data.channels],["Samples",data.frames],["Duration",infoNumber(data.duration_ms," ms")]]);
- const h=document.createElement("h3");h.textContent="Convolution";body.append(h);
- if(data.compatible)infoRows(body,[["Engine rate","48000 Hz"],["Effective samples",data.engine_frames],["Effective duration",infoNumber(data.engine_duration_ms," ms")]]);
- else infoRows(body,[["Status","Outside supported mono WAV / rate / length limits"]]);
+ const tech=irSheetInfo(body,model)?infoFold(body):body;
+ infoRows(tech,[["Author",m.author||m.originator],["Product",m.product],["Date",m.date],["Description",m.description||m.comment],["Software",m.software]]);
+ infoRows(tech,[["Format",data.encoding],["Sample rate",infoNumber(data.sample_rate," Hz",0)],["Bit depth",infoNumber(data.bits," bit",0)],["Channels",data.channels===1?"Mono":data.channels===2?"Stereo":data.channels],["Samples",data.frames],["Duration",infoNumber(data.duration_ms," ms")]]);
+ const h=document.createElement("h3");h.textContent="Convolution";tech.append(h);
+ if(data.compatible)infoRows(tech,[["Engine rate","48000 Hz"],["Effective samples",data.engine_frames],["Effective duration",infoNumber(data.engine_duration_ms," ms")]]);
+ else infoRows(tech,[["Status","Outside supported mono WAV / rate / length limits"]]);
 }
 for(const id of ["ir","ir2"])el(id+"Info").onclick=async()=>{el("captureKindRow").hidden=true;
  const model=el(id).value;if(!/\.wav$/i.test(model))return;
@@ -3381,7 +3434,7 @@ function pickerMetadataText(info){
  return out.join(" ").slice(0,8192);
 }
 function pickerRank(file,q,metadata=""){
- const terms=pickerNormalize(q).split(" ").filter(Boolean),name=pickerNormalize(file.split("/").pop().replace(/\.(nam|wav)$/i,"")),path=pickerNormalize(file),expanded=pickerExpand(file+" "+identifyCapture(file).label.replace(/×/g,"x")+" "+metadata+" "+(irSheet(file)?.mics||[]).join(" "));
+ const terms=pickerNormalize(q).split(" ").filter(Boolean),name=pickerNormalize(file.split("/").pop().replace(/\.(nam|wav)$/i,"")),path=pickerNormalize(file),expanded=pickerExpand(file+" "+identifyCapture(file).label.replace(/×/g,"x")+" "+metadata+" "+(irSheet(file)?.mics||[]).flat().join(" "));
  if(!terms.length)return 0;
  let score=0;
  for(const t of terms){
@@ -3599,7 +3652,7 @@ function drawPicker(){
  }
  for(const f of results){const b=document.createElement("button"),name=document.createElement("span"),path=document.createElement("small");b.type="button";b.className="picker-item";const identity=identifyCapture(f);const entry=entries.find(e=>e.path===f);const variantDetails=identity.details.filter(x=>!/^A[12]$/i.test(x)&&!(/^(?:Minimum Phase|Natural Phase|Stereo)$/i.test(x)&&ir)&&!(ir&&entry?.speaker===x));let display=entry?.detail||variantDetails.join(" · ");
  if(ir&&entry?.variant==="Mixes")display=display.replace(/\bMix(?:es)?\b/gi,"").replace(/\bEQ\b/gi,"").replace(/\s*·\s*·\s*/g," · ").replace(/^\s*·\s*|\s*·\s*$/g,"").trim();
- const main=smartEnabled?(!pickerGlobal?(display||(ir&&entry?.variant==="Mixes"?"Default":identity.title)):(ir&&entry?.vendor==="Amalgam"?identity.title:entry?.title||identity.title)):identity.raw;name.textContent=main;b.title=f;const technicalParts=ir?f.split("/").slice(0,-1).filter(x=>/^(?:44[._ ]?1|48|88[._ ]?2|96|176[._ ]?4|192)\s*(?:k(?:hz)?|000)?(?:\s*hz)?$|^MPT\b|^(?:Singles|Mixes)$/i.test(x)):[];path.textContent=smartEnabled?(!pickerGlobal?[...new Set([...identity.details.filter(x=>/^A[12]$/i.test(x)),...technicalParts.filter(x=>/^(?:44|48|88|96|176|192)/.test(x))])].join(" · "):identity.details.join(" · ")):f.split("/").slice(0,-1).join(" / ")||"Library root";if(ir&&smartEnabled&&!pickerGlobal)path.textContent=[entry?.speaker,entry?.vendor,path.textContent].filter(Boolean).join(" · ");if(smartEnabled&&entry){if(ir){const d=irDisplay(entry);name.textContent=d.title;path.textContent=d.sub;}else{const d=namVariantDisplay(entry);name.textContent=(pickerGlobal&&d.title!==entry.id.title?entry.title+" · "+d.title:d.title);path.textContent=d.sub;}}path.hidden=!path.textContent||path.textContent===name.textContent;b.append(name,path);b.dataset.path=f;b.onclick=()=>pickerTry(f);b.ondblclick=()=>finishPicker();{const line=document.createElement("div");line.className="picker-file-line";const heat=ir?null:driveBar(pickerDrive[f]);line.classList.toggle("two",!ir);const star=document.createElement("button");star.type="button";star.className="picker-classify picker-star";const show=()=>{const on=fav.has(f);star.textContent=on?"★":"☆";star.title=on?"Remove favorite":"Add favorite";star.setAttribute("aria-label",star.title);star.classList.toggle("on",on);};show();star.onclick=async()=>{const on=!fav.has(f);try{await flushLive();state=await request("/api/favorite",JSON.stringify({path:f,enabled:on}));on?fav.add(f):fav.delete(f);show();renderTree(true);}catch(e){notify(e.message,"error");}};line.append(b,...(heat?[heat]:[]),star);if(!ir){const info=document.createElement("button");info.type="button";info.className="picker-classify";info.innerHTML=infoIcon;info.title="Information and equipment type";info.onclick=()=>openNAMInfo(f,1);line.append(info);}list.append(line);}}
+ const main=smartEnabled?(!pickerGlobal?(display||(ir&&entry?.variant==="Mixes"?"Default":identity.title)):(ir&&entry?.vendor==="Amalgam"?identity.title:entry?.title||identity.title)):identity.raw;name.textContent=main;b.title=f;const technicalParts=ir?f.split("/").slice(0,-1).filter(x=>/^(?:44[._ ]?1|48|88[._ ]?2|96|176[._ ]?4|192)\s*(?:k(?:hz)?|000)?(?:\s*hz)?$|^MPT\b|^(?:Singles|Mixes)$/i.test(x)):[];path.textContent=smartEnabled?(!pickerGlobal?[...new Set([...identity.details.filter(x=>/^A[12]$/i.test(x)),...technicalParts.filter(x=>/^(?:44|48|88|96|176|192)/.test(x))])].join(" · "):identity.details.join(" · ")):f.split("/").slice(0,-1).join(" / ")||"Library root";if(ir&&smartEnabled&&!pickerGlobal)path.textContent=[entry?.speaker,entry?.vendor,path.textContent].filter(Boolean).join(" · ");if(smartEnabled&&entry){if(ir){const d=irDisplay(entry),s=irSheet(f);name.textContent=s&&!pickerGlobal?s.name:d.title;path.textContent=s?[pickerGlobal&&s.name,s.line,pickerGlobal&&entry.vendor,/^Natural/.test(entry.variant)&&entry.variant].filter(Boolean).join(" · "):d.sub;}else{const d=namVariantDisplay(entry);name.textContent=(pickerGlobal&&d.title!==entry.id.title?entry.title+" · "+d.title:d.title);path.textContent=d.sub;const s=sheetOf(f);if(s?.knobs){const m=make("i","sheet-mini",s.knobs.map(([k,v])=>k+" "+v).join(" · "));path.append(m);}}}path.hidden=!path.textContent||path.textContent===name.textContent;b.append(name,path);b.dataset.path=f;b.onclick=()=>pickerTry(f);b.ondblclick=()=>finishPicker();{const line=document.createElement("div");line.className="picker-file-line";const heat=ir?null:driveBar(pickerDrive[f]);line.classList.toggle("two",!ir);const star=document.createElement("button");star.type="button";star.className="picker-classify picker-star";const show=()=>{const on=fav.has(f);star.textContent=on?"★":"☆";star.title=on?"Remove favorite":"Add favorite";star.setAttribute("aria-label",star.title);star.classList.toggle("on",on);};show();star.onclick=async()=>{const on=!fav.has(f);try{await flushLive();state=await request("/api/favorite",JSON.stringify({path:f,enabled:on}));on?fav.add(f):fav.delete(f);show();renderTree(true);}catch(e){notify(e.message,"error");}};line.append(b,...(heat?[heat]:[]),star);if(!ir){const info=document.createElement("button");info.type="button";info.className="picker-classify";info.innerHTML=infoIcon;info.title="Information and equipment type";info.onclick=()=>openNAMInfo(f,1);line.append(info);}list.append(line);}}
  if(!results.length){const hint=document.createElement("p");hint.textContent="No matches. Try another equipment or clear the filters.";list.append(hint);}
  pickerMark();
 }
@@ -3607,9 +3660,9 @@ function drawPicker(){
 let pickerDrive={},pickerOrder=0;
 function driveBar(v){
  const box=document.createElement("span");box.className="drive";if(v===undefined){box.title="This capture does not say how much it breaks up";return box;}
- box.title="Breaks up "+v.toFixed(2)+" (0 clean, 1 fully saturated) with GAIN at 5";box.setAttribute("aria-label",box.title);
+ box.title="Breaks up "+(v*10).toFixed(1)+" of 10 with GAIN at 5";box.setAttribute("aria-label",box.title);
  for(let i=0;i<5;i++){const s=document.createElement("i");s.classList.toggle("on",i<Math.max(1,Math.ceil(v*5)));box.append(s);}
- const n=document.createElement("small");n.textContent=v.toFixed(2);box.append(n);return box;
+ const n=document.createElement("small");n.textContent=(v*10).toFixed(1);box.append(n);return box;
 }
 async function loadDrive(){try{const v=await request("/api/drive"),same=JSON.stringify(v)===JSON.stringify(pickerDrive);pickerDrive=v;if(!same&&el("captureDialog").open)drawPicker();}catch(e){}}
 function singleTake(f){return /(?:^|\/)[^\/]*singles[^\/]*\//i.test(f);}

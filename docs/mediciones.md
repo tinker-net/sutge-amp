@@ -286,6 +286,11 @@ del servicio (`journalctl -u sutge-amp`). Falta saber la causa con tiempo real.
   comparando la señal y −0,7 dB comparando dónde comprimen; media +0,8 ± 1,1 dB.
   Una captura suelta se desvía hasta 15 dB (desviación típica 6): no se puede deducir una a
   una, solo en conjunto.
+- Con las fichas (23-12-2026): 9 parejas A1/A2 del mismo ampli con los mandos iguales o casi
+  (Imperial y Super Reverb). La A1 necesita entre 3 y 18 dB más para comprimir igual, sin un valor
+  común ni dentro de un pack. Con la misma etiqueta (Clean, Edge, Crunch; 6 parejas), entre −7 y
+  +7 dB, en torno a cero. Se deja +15: conserva lo que promete la etiqueta.
+- MASTER automático con un limpio y 268 IR (mezclas): entre 6,7 y 9,9; ninguno llega al tope.
 - Corrección en la Pisound: 1,14 − 15 = −13,9 dB. Super Reverb VB Clean WRM, nota a
   −10 dBFS: distorsión de 17,9 a 2,3 % (A2) y de 19,8 a 1,1 % (A1); 9 y 7 dB menos
   de volumen.

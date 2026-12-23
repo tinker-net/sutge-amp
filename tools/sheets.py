@@ -95,27 +95,33 @@ YORK = {
     "ORNG 412 V30": ("York Audio ORNG 412 V30 Manual", "2006 Orange PPC412, original Celestion Vintage 30"),
     "VX30 212 BLUE": ("York Audio VX30 212 BLUE Manual", "1994 Vox AC30/6 TB, original Celestion Alnico Blue"),
 }
-MICS = {
-    "57": "Shure SM57", "57m": "Shure SM57 (modern)", "57v": "Shure SM57 Unidyne III (vintage)", "58": "Shure SM58",
-    "SM7": "Shure SM7", "421": "Sennheiser MD421", "421m": "Sennheiser MD421 (modern)", "421v": "Sennheiser MD421 (vintage)",
-    "906": "Sennheiser e906", "i5": "Audix i5", "M69m": "Beyerdynamic M69 (modern)", "M69v": "Beyerdynamic M69 (vintage)",
-    "121": "Royer R-121", "160": "Beyerdynamic M160", "313": "Shure KSM313", "4119": "STC / Coles 4119", "N22": "AEA Nuvo N22",
-    "E22": "Josephson e22S", "F47": "Neumann FET 47", "U47": "Telefunken U47", "U67": "ADK U67", "U87": "Dachman U87i",
-    "T49": "Neumann TLM 49", "184": "Neumann KM 184", "414": "AKG C414",
-    "REAR": "Telefunken U47 behind the cabinet",
+MICS = {  # name, kind, how it is called for short
+    "57": ("Shure SM57", "Dynamic", "SM57"), "57m": ("Shure SM57", "Dynamic, modern", "SM57"),
+    "57v": ("Shure SM57 Unidyne III", "Dynamic, vintage", "SM57 vintage"), "58": ("Shure SM58", "Dynamic", "SM58"),
+    "SM7": ("Shure SM7", "Dynamic", "SM7"), "421": ("Sennheiser MD421", "Dynamic", "MD421"),
+    "421m": ("Sennheiser MD421", "Dynamic, modern", "MD421"), "421v": ("Sennheiser MD421", "Dynamic, vintage", "MD421 vintage"),
+    "906": ("Sennheiser e906", "Dynamic", "e906"), "i5": ("Audix i5", "Dynamic", "i5"),
+    "M69m": ("Beyerdynamic M69", "Dynamic, modern", "M69"), "M69v": ("Beyerdynamic M69", "Dynamic, vintage", "M69 vintage"),
+    "121": ("Royer R-121", "Ribbon", "R-121"), "160": ("Beyerdynamic M160", "Ribbon", "M160"),
+    "313": ("Shure KSM313", "Ribbon", "KSM313"), "4119": ("STC / Coles 4119", "Ribbon", "Coles 4119"),
+    "N22": ("AEA Nuvo N22", "Ribbon", "N22"), "E22": ("Josephson e22S", "Condenser", "e22S"),
+    "F47": ("Neumann FET 47", "Condenser", "FET 47"), "U47": ("Telefunken U47", "Condenser", "U47"),
+    "U67": ("ADK U67", "Condenser", "U67"), "U87": ("Dachman U87i", "Condenser", "U87"),
+    "T49": ("Neumann TLM 49", "Condenser", "TLM 49"), "184": ("Neumann KM 184", "Condenser", "KM 184"),
+    "414": ("AKG C414", "Condenser", "C414"), "REAR": ("Telefunken U47", "Condenser, behind the cabinet", "rear U47"),
 }
-AMBIENT = {"ROOM": "Telefunken U47 in the room", "REAR": "Telefunken U47 behind the cabinet",
-           "SIDE": "Telefunken U47 at the side", "SUM": "AEA Nuvo N22, sum",
-           "RMS": "AEA R88 stereo, small room", "RML": "AEA R88 stereo, large room"}
-PLACES = {"CE": "Edge of the cap: bright, more attack", "CNT": "Centre of the cap: bright, more attack",
-          "CN": "Middle of the cone", "CNE": "Edge of the cone", "OA": "Off-axis",
-          "FCN": "Fredman technique, centre", "FOA": "Fredman technique, off-axis"}
+AMBIENT = {"ROOM": ("Room", "Telefunken U47", "Condenser, in the room"), "REAR": ("Rear", "Telefunken U47", "Condenser, behind the cabinet"),
+           "SIDE": ("Side", "Telefunken U47", "Condenser, at the side"), "SUM": ("Sum", "AEA Nuvo N22", "Ribbon"),
+           "RMS": ("Small room", "AEA R88", "Stereo ribbon, small room"), "RML": ("Large room", "AEA R88", "Stereo ribbon, large room")}
+PLACES = {"CE": ("Cap edge", "On the edge of the cap: bright, more attack"), "CNT": ("Cap centre", "On the centre of the cap: bright, more attack"),
+          "CN": ("Cone", "In the middle of the cone"), "CNE": ("Cone edge", "At the edge of the cone"), "OA": ("Off-axis", "Off-axis"),
+          "FCN": ("Fredman centre", "Fredman technique, the one at the centre"), "FOA": ("Fredman off-axis", "Fredman technique, the one off-axis")}
 # Mixes that the manuals describe without a list of microphones.
 SPECIAL = {
-    "FRED": {"mics": ["Shure SM57", "Shure SM57"], "note": "Fredman technique"},
-    "JA": {"note": "Made for Jim Adkins, of Jimmy Eat World"},
-    "BMAY": {"note": "After the tones of a truly “Royal” player"},
-    "EDGY": {"note": "After tones that “YOU TOO” will enjoy"},
+    "FRED": {"mics": [["Shure SM57", "Dynamic, at the centre"], ["Shure SM57", "Dynamic, off-axis"]], "line": "Two SM57, Fredman technique", "note": "Fredman technique: two microphones at an angle"},
+    "JA": {"line": "Made for Jim Adkins", "note": "Made for Jim Adkins, of Jimmy Eat World"},
+    "BMAY": {"line": "For a truly “Royal” player", "note": "After the tones of a truly “Royal” player"},
+    "EDGY": {"line": "For tones that “YOU TOO” will enjoy", "note": "After tones that “YOU TOO” will enjoy"},
 }
 # What Scott Henderson says of his own placements, always with an SM57.
 HENDERSON = {"1": "The darkest of the nine", "2": "In the cone, right beside the dust cap", "5": "On the seam of dust cap and cone",
@@ -130,16 +136,18 @@ def key(name):
 
 
 def pedal(code, tokens):
-    known, out, seen = PEDALS.get(code, {}), [], set()
+    """[code, [knobs of each half], other things]"""
+    known, halves, extra = PEDALS.get(code, {}), [[]], []
     for t in tokens:
         m = KNOB.match(t)
-        if m and m[1] in seen:  # The other half of a double pedal.
-            out.append("/")
-            seen.clear()
-        if m:
-            seen.add(m[1])
-        out.append(f"{known[m[1]]} {m[2]}" if m and m[1] in known else t)
-    return " · ".join(out).replace(" · / · ", " / ")
+        if not m:
+            extra.append(t)
+            continue
+        name = known.get(m[1], m[1])
+        if name in [k for k, _ in halves[-1]]:  # The other half of a double pedal.
+            halves.append([])
+        halves[-1].append([name, m[2]])
+    return [code, [h for h in halves if h], extra]
 
 
 def words(tokens):
@@ -170,7 +178,7 @@ def letters(tokens, known, codes):
         elif m and m[1] in known:
             out.append([known[m[1]], m[2]])
         elif t == "M.53":
-            out.append(["Middle", ".53 (as printed)"])
+            out.append(["Switches", "Middle printed as .53"])
         elif t != "B":  # One Bass without a number.
             raise SystemExit(f"? {t} in {tokens}")
     # The -10 dB of the Imperial may come after the pedals.
@@ -187,7 +195,7 @@ def rows(sheet, text):
             if not t or t[0] != "PEDAL" or t[1] not in ("MRSH", "KING", "IBNZ", "PRO", "KLN", "RMBL", "MRX"):
                 continue
             at = next(i for i, x in enumerate(t) if i > 4 and re.fullmatch(r"[A-Z]\d+(\.\d+)?", x))
-            yield key(" ".join(t[:at])), {"pedals": [[t[2], pedal(t[2], t[at:])]]}
+            yield key(" ".join(t[:at])), {"pedals": [pedal(t[2], t[at:])]}
             continue
         if "DI" not in t[4:] or not re.search(r"\d", " ".join(t[t.index("DI", 4) + 1:])):
             continue
@@ -202,12 +210,12 @@ def rows(sheet, text):
             knobs, rest = words(tail)
             if codes and codes[-1] == "BST":
                 name.remove("BST")  # The files leave it out.
-                pedals = [["BST", "12 dB"]]
+                pedals = [["BST", [], ["12 dB"]]]
             elif codes:
                 rest = rest[1:] if rest and rest[0] == codes[-1] else rest
                 if codes[-1] == "BSB" and re.match(r"\d", rest[0]):
                     rest[0] = "G" + rest[0]  # Printed without its letter.
-                pedals = [[codes[-1], pedal(codes[-1], rest)]]
+                pedals = [pedal(codes[-1], rest)]
             else:
                 pedals = []
                 if rest:
@@ -222,10 +230,13 @@ def rows(sheet, text):
                     pedals.append([x, []])
                 else:
                     pedals[-1][1].append(x)
-            pedals = [[c, pedal(c, p)] for c, p in pedals]
+            pedals = [pedal(c, p) for c, p in pedals]
         flags = [v for k, v in knobs if k == "Switches"]
-        knobs = [k for k in knobs if k[0] != "Switches"] + ([["Switches", ", ".join(flags)]] if flags else [])
-        yield key(" ".join(name)), {"knobs": knobs, "pedals": pedals}
+        flags += [f"FAC {v}" for k, v in knobs if k == "FAC"]  # A rotary switch.
+        entry = {"knobs": [k for k in knobs if k[0] not in ("Switches", "FAC")], "switches": flags, "pedals": pedals}
+        if "TWDLX" in name:
+            entry["top"] = 12  # Its panel goes up to 12.
+        yield key(" ".join(name)), {k: v for k, v in entry.items() if v}
 
 
 def read(folders, name):
@@ -239,26 +250,31 @@ def read(folders, name):
 def mixes(text):
     """{(speaker, "Mix 01"): entry}. Only the Matchless has lists by speaker."""
     out, speaker = {}, ""
-    for line in map(str.strip, text.splitlines()):
-        head = re.match(r"^(BLND|H30|M25)\b(?!.*Celestion)", line)
-        if head and not line.startswith("M25 speaker"):
+    for row in map(str.strip, text.splitlines()):
+        head = re.match(r"^(BLND|H30|M25)\b(?!.*Celestion)", row)
+        if head and not row.startswith("M25 speaker"):
             speaker = {"BLND": "BLND", "H30": "H", "M25": "M"}[head[1]]
-        m = re.match(r"^(Mix \d+|STM \d+) ?- (.+?)(?: \(Created by (.+)\))?$", line)
+        m = re.match(r"^(Mix \d+|STM \d+) ?- (.+?)(?: \(Created by (.+)\))?$", row)
         if not m:
             continue
-        entry, mics = {}, []
+        entry, mics, line = {}, [], []
         for x in m[2].split(" + "):
             on = re.match(r"^([HM]) (.+)$", x)
             code, note = (on[2] if on else x), ""
             if code == "M59m":  # No such microphone in the pack.
                 code, note = "M69m", " (printed as M59m)"
             if code in MICS:
-                mics.append(MICS[code] + note + (f", on the {'H30' if on[1] == 'H' else 'M25'}" if on else ""))
+                name, kind, short = MICS[code]
+                where = {"H": "H30", "M": "M25"}[on[1]] if on else ""
+                mics.append([name, kind + note + (f", on the {where}" if on else "")])
+                line.append(short + (f" ({where})" if on else ""))
             elif re.fullmatch(r"Mix \d+|(Small|Large) Room", x):
-                mics.append(x)
+                other = out.get(("", x))
+                mics.append([x, other["line"] if other else "AEA R88, stereo ribbon"])
+                line.append(x.lower() if other is None else x)
             else:
-                raise SystemExit(f"? {x} in {line}")
-        entry["mics"] = mics
+                raise SystemExit(f"? {x} in {row}")
+        entry["mics"], entry["line"] = mics, " + ".join(line)
         if m[3]:
             entry["by"] = m[3]
         if m[1] == "Mix 01" and "recommend starting with Mix 01" in text.replace("\n", " "):
@@ -271,15 +287,22 @@ def single(name):
     """One microphone in one place, by the end of its name."""
     m = re.match(r"^(?:([HM]) )?(ROOM|REAR|SIDE|SUM|RMS|RML)[ -]?(\d?)([LR]?)$", name)
     if m:
-        side = {"L": "Left side", "R": "Right side"}.get(m[4])
-        return {"mics": [AMBIENT[m[2]]], **({"place": side} if side else {}), **({"on": m[1]} if m[1] else {})}
-    m = re.match(r"^(?:([HM]) )?(\w+)-(?:(\d)|([A-Z]+))(?: (\w))?$", name)
-    if not m or m[2] not in MICS or (m[4] and m[4] not in PLACES):
-        return None
-    place = PLACES[m[4]] if m[4] else f"Sweet spot {m[3]}. The number does not mean brighter or darker"
-    if m[4] == "OA" and m[5] and m[5] in "ABC":
-        place = "Off-axis, towards the cone"
-    return {"mics": [MICS[m[2]]], "place": place, **({"on": m[1]} if m[1] else {})}
+        title, mic, kind = AMBIENT[m[2]]
+        side = {"L": "left", "R": "right"}.get(m[4])
+        entry = {"name": " ".join(filter(None, [title, m[3], side])), "line": f"{mic}, {kind[0].lower()}{kind[1:]}", "mics": [[mic, kind]]}
+    else:
+        m = re.match(r"^(?:([HM]) )?(\w+)-(?:(\d)|([A-Z]+))(?: (\w))?$", name)
+        if not m or m[2] not in MICS or (m[4] and m[4] not in PLACES):
+            return None
+        mic, kind, short = MICS[m[2]]
+        title, place = PLACES[m[4]] if m[4] else (f"position {m[3]}", "One of five good spots. The number does not mean brighter or darker")
+        if m[4] == "OA" and m[5] and m[5] in "ABC":
+            place = "Off-axis, pointing at the cone"
+        entry = {"name": f"{short} · {title}" + (f" {m[5]}" if m[5] else ""), "line": f"{mic}, {kind[0].lower()}{kind[1:]}",
+                 "mics": [[mic, kind]], "place": place}
+    if m[1]:
+        entry["on"] = m[1]
+    return entry
 
 
 def york(folders, library):
@@ -296,14 +319,20 @@ def york(folders, library):
             if m and (m[1] or "", m[2]) in listed:
                 used.add((m[1] or "", m[2]))
                 entry = dict(listed[m[1] or "", m[2]])
+                entry["name"] = m[2].replace("STM", "Stereo")
+                if m[1] == "BLND":
+                    entry["name"] = "Both speakers · " + entry["name"]
                 if m[4]:
-                    entry["place"] = {"L": "Left side", "R": "Right side"}[m[4]] + ". Goes with the other one"
+                    side, other = ("left", "right") if m[4] == "L" else ("right", "left")
+                    entry["name"] += " " + side
+                    entry["place"] = f"The {side} side: load the {other} one as the other cabinet"
                 if m[1] in ("H", "M"):
                     entry["on"] = m[1]
             elif m and m[3] in SPECIAL:
-                entry = dict(SPECIAL[m[3]])
+                entry = {"name": name, **SPECIAL[m[3]]}
             elif sh:
-                entry = {"mics": [MICS["57"]], "place": HENDERSON.get(sh[1], "From 1, dark, to 9, bright"), "note": "Placed by Scott Henderson"}
+                place = HENDERSON.get(sh[1], "Between 1, the darkest, and 9, the brightest")
+                entry = {"name": f"SM57 · Henderson {sh[1]}", "line": place, "mics": [list(MICS["57"][:2])], "place": place, "note": "Placed by Scott Henderson"}
             else:
                 entry = single(name)
             if not entry:
@@ -312,7 +341,8 @@ def york(folders, library):
             if name == "U67-1" and folder.startswith("KW"):
                 entry["note"] = "Scott Henderson likes it for a vintage Strat tone"
             if "on" in entry:
-                entry["on"] = {"H": "Celestion H30", "M": "Celestion M25"}[entry["on"]]
+                entry["on"] = {"H": "H30", "M": "M25"}[entry["on"]]
+                entry["name"] = f"{entry['on']} · {entry['name']}"
             done[p.stem] = {"cab": cab, **entry}
             count += 1
         print(f"{folder}: {len(listed)} mezclas en el manual, {count} archivos", *(["sin leer:", left] if left else []),
