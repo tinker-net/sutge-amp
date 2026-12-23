@@ -1600,43 +1600,51 @@ html body .studio-chain-wrap .rail-stage .rail-toggle:disabled{opacity:1!importa
 @media(max-width:640px){html body .studio-chain-wrap .rail-stage{min-height:64px}}
 @media(max-width:1000px) and (min-width:641px){html body #pieceList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ===== Eighth round: the chain along the bottom, from the guitar to the output; what is opened hangs from its box ===== */
-html[data-skin=sutge] body{--deck:176px;display:grid!important;grid-template:"head head head head head head" 60px "stage stage stage stage stage stage" minmax(0,1fr) "in gain gate way master out" var(--deck)/36px 80px 80px minmax(0,1fr) 84px 36px!important;height:100dvh!important;min-height:480px;overflow:hidden!important}
+html[data-skin=sutge] body{--deck:154px;display:grid!important;grid-template:"head head head head head head head head" 60px "stage stage stage stage stage stage stage stage" minmax(0,1fr) "way way way way way way way way" 72px "in gain gate pre . post master out" 82px/40px 124px 184px auto minmax(0,1fr) auto 184px 40px!important;height:100dvh!important;min-height:480px;overflow:hidden!important}
 body>.controls-panel,body>.controls-panel :is(.faceplate,.meter-console,.controls){display:contents!important}
+/* the three knobs, lying: the dial, what it says and its button */
 #inputMeter{grid-area:in}#outputMeter{grid-area:out}.controls>.knob:nth-child(1){grid-area:gain}.controls>.knob:nth-child(2){grid-area:gate}.controls>.knob:nth-child(3){grid-area:master}
-html body .signal-meter{box-sizing:border-box;padding:14px 0 12px}html body .knob{--dial:62px!important;justify-content:flex-start;align-self:start;padding-top:14px}
-body>main{order:0!important;height:auto!important;min-height:0!important;background:radial-gradient(90% 80% at 50% 0,var(--wall-light),transparent 78%),linear-gradient(var(--wall),var(--wall))!important}
-body>header{background:none!important;position:relative;z-index:2}html body header .brand-wordmark{mix-blend-mode:normal!important;filter:url(#logoLight)!important}html[data-wall-light] body header .brand-wordmark{filter:url(#logoDark)!important}html[data-skin=sutge] body{background:linear-gradient(var(--ground),var(--ground)) 0 100%/100% var(--deck) no-repeat,var(--wall)!important}
-body>main{grid-row:1/3!important;grid-column:1/-1!important;padding-top:60px!important}
-/* the floor they stand on, and the skirting board */
-body>main{position:relative}body>main::before{content:"";position:absolute;left:0;right:0;bottom:0;height:92px;background:linear-gradient(#00000073,#0000 5px),linear-gradient(var(--floor-edge),var(--floor))}body>main::after{content:"";position:absolute;left:0;right:0;bottom:92px;height:13px;background:linear-gradient(#ffffff17,#ffffff17 1px,#ffffff0a 1px,#0000001f)}
-.stage{z-index:1}html body #ampChain{padding:2px 44px 34px}
-/* the chain */
-html body .studio-chain-wrap{grid-area:way;order:0!important;display:flex!important;flex-direction:row;align-items:stretch;gap:9px;margin:0;padding:12px 8px!important;overflow:auto hidden;scrollbar-width:none;background:linear-gradient(var(--n30),var(--n30)) 0 50%/100% 4px no-repeat;background-attachment:scroll}
-html body .studio-chain-wrap::-webkit-scrollbar{display:none}
-.chain-end{display:none!important}
-html body .studio-chain-wrap :is(#signalRail,.rail-pedal-group,.rail-amps,.rail-cabs,.rail-ir-group,.rail-branch){display:contents!important}
-.studio-chain-wrap :is(#fxPre,#signalRail,#fxPost){background:none!important}
-html body .studio-chain-wrap .rail-stage{position:relative;display:block!important;flex:1 1 90px;min-width:88px;max-width:168px;min-height:0;box-sizing:border-box;border:1px solid var(--n25);border-radius:7px;background:var(--n8)}
-html body .studio-chain-wrap .rail-direct{position:absolute!important;inset:0;display:grid!important;width:100%;height:100%!important;grid-template:24px minmax(0,1fr) 32px 38px/minmax(0,1fr);gap:0;padding:4px 7px 2px 8px!important;text-align:left}
-html body .studio-chain-wrap .rail-role{grid-row:1;align-self:center;order:0;overflow:hidden;font-size:12px;font-weight:650;letter-spacing:-.025em;color:var(--ink);text-overflow:clip;white-space:nowrap;padding-right:12px}.stomp-assigned .rail-role::before{content:"● ";color:var(--live)}
-html body .studio-chain-wrap .rail-thumb{grid-row:2;height:100%;min-height:0;overflow:hidden}.studio-chain-wrap .rail-thumb>*{height:100%!important;min-height:0;max-height:62px;object-fit:contain}
-html body .studio-chain-wrap .rail-name{grid-row:3;align-self:center;font-size:12.5px;font-weight:500;line-height:1.2;letter-spacing:-.01em;color:var(--n85)}.stage-off .rail-role{color:var(--n65)!important}.stage-off .rail-name{color:var(--n55)!important}
-html body .studio-chain-wrap .rail-stage .rail-toggle{position:absolute!important;left:7px;bottom:7px;z-index:2;width:44px;height:26px!important}
-html body .studio-chain-wrap .rail-info{position:absolute!important;right:4px;bottom:5px;z-index:2;width:32px;height:30px}html body .studio-chain-wrap .rail-x{position:absolute!important;right:0;top:1px;z-index:2;width:22px;height:27px;padding-bottom:2px!important;font-size:17px}
+html body .signal-meter{box-sizing:border-box;padding:4px 0 8px;gap:3px;font-size:10px}html body .signal-meter .meter-track{min-height:0}html body .signal-meter output{display:none}
+html body .knob{--dial:56px!important;display:grid;grid-template:auto auto/56px 54px auto;gap:0 9px;align-content:center;align-items:center;justify-content:start;justify-items:start;padding:0 0 6px}
+.knob>.dial{grid-area:1/1/3/2}.knob>span{grid-area:1/2;order:0;margin:0;font-size:12.5px;line-height:1.2;align-self:end}.knob>.knob-readout{grid-area:2/2;order:0;align-items:flex-start;align-self:start}html body .knob .knob-position{text-align:left;font-size:17px}html body .knob input[type=text]{width:58px;height:15px;font-size:11.5px;line-height:15px;text-align:left}
+.knob>span:has(.match-gain){display:contents}.knob>span:has(.match-gain)>:not(.match-gain){grid-area:1/2;align-self:end}html body button.match-gain{grid-area:1/3/3/4;order:0;width:52px;height:28px;margin:0;align-self:center}
+/* A dark studio: the light falls on the equipment, and the floor runs into the black in front of it */
+html[data-skin=sutge] body{background:var(--ground)!important}
+body>header{background:none!important;position:relative;z-index:2}html body header .brand-wordmark{mix-blend-mode:normal!important;filter:url(#logoLight)!important}html[data-wall-light] body header .brand-wordmark{filter:url(#logoDark)!important}
+body>main{position:relative;order:0!important;grid-row:1/3!important;grid-column:1/-1!important;height:auto!important;min-height:0!important;padding-top:60px!important;background:radial-gradient(62% 74% at 50% 52%,var(--wall-light),transparent 100%),linear-gradient(var(--wall) 0,var(--wall) 66%,var(--floor-edge) 86%,var(--ground) 100%)!important}
+body>main::before{content:"";position:absolute;inset:auto 0 0;height:32%;background:radial-gradient(58% 60% at 50% 46%,#ffffff12,transparent),linear-gradient(transparent,var(--floor) 62%,var(--ground))}
+body>main::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stage{z-index:1}html body #ampChain{padding:2px 44px 40px}
+:is(.scene-rig,.is-pedal .expanded-unit-art)::after{left:-5%;right:-5%;bottom:-17px;height:38px}
+.expanded-unit.chosen:not(.stage-off) .expanded-unit-art>*{filter:brightness(1.12) drop-shadow(0 0 16px #ffffff40)}
+/* the chain: a lamp, what it is and its name */
+html body .studio-chain-wrap{display:contents!important}.chain-end,#railUtility{display:none!important}
+html body .studio-chain-wrap :is(.rail-pedal-group,.rail-amps,.rail-cabs,.rail-ir-group,.rail-branch){display:contents!important}
+html body .studio-chain-wrap #signalRail{grid-area:way;display:flex!important;flex-direction:row;align-items:stretch;gap:0;min-width:0;padding:8px 14px 6px;overflow:auto hidden;scrollbar-width:none;background:linear-gradient(var(--n25),var(--n25)) 0 calc(50% + 1px)/100% 3px no-repeat!important}#signalRail::-webkit-scrollbar{display:none}
+html body .studio-chain-wrap .rail-stage{position:relative;display:block!important;flex:1 1 150px;min-width:132px;max-width:330px;min-height:0;margin-right:10px;box-sizing:border-box;border:1px solid var(--n25);border-radius:7px;background:linear-gradient(var(--n15),var(--n10))}
+html body .studio-chain-wrap .rail-direct{position:absolute!important;inset:0;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;height:100%!important;padding:0 6px 1px 38px!important}
+html body .studio-chain-wrap .rail-role{align-self:auto;order:0;font-size:11.5px;font-weight:500;line-height:1.2;color:var(--n60)}.stomp-assigned .rail-role::before{content:none}.stomp-assigned .rail-role::after{content:" · footswitch"}
+html body .studio-chain-wrap .rail-name{display:-webkit-box;align-self:auto;width:100%;overflow:hidden;font-size:14px;font-weight:650;line-height:1.12;padding-bottom:2px;letter-spacing:-.02em;color:var(--ink);white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html body .studio-chain-wrap .stage-off{background:var(--n5)}html body .studio-chain-wrap .stage-off :is(.rail-role,.rail-name){color:var(--n45)!important}
 html body .studio-chain-wrap .stage-empty{border-style:dashed;background:var(--ground)}
-/* effects: small boxes, before and after */
-html body .studio-chain-wrap .fx-run:not(:empty){display:flex!important;flex:none;flex-flow:column nowrap!important;justify-content:center;gap:6px;width:141px;padding:0!important}
-html body .studio-chain-wrap .fx-tile{position:relative;flex:1 1 0;display:block!important;min-height:0;max-height:48px;box-sizing:border-box;border:1px solid var(--n25);border-radius:7px;background:var(--n8)}
-html body .studio-chain-wrap .fx-open{position:absolute!important;inset:0;display:flex!important;align-items:center;width:100%;height:100%!important;padding:0 4px 0 57px!important}html body .studio-chain-wrap .fx-open>svg{display:none!important}html body .fx-text b{font-size:12.5px!important;font-weight:550}html body .fx-tile .fx-text small{display:none!important}
-html body .studio-chain-wrap .fx-tile .fx-led{position:absolute!important;left:7px;top:50%;z-index:2;width:44px;height:26px!important;transform:translateY(-50%)}
-#fxPost{margin-left:auto}
-/* what can be added */
-html body .studio-chain-wrap .rail-add{position:relative;display:flex!important;flex:0 0 58px;flex-direction:column;align-items:center;align-self:center;justify-content:center;gap:4px;height:78px;padding:28px 2px 0!important;border:1px dashed var(--n35,var(--n30))!important;border-radius:7px;background:var(--ground)!important;font-size:11.5px;line-height:1.15;text-align:center;white-space:normal;color:var(--n65)!important}html body .rail-add::after{left:50%;top:7px;transform:translateX(-50%);width:20px;height:20px;border:0;background:none;font-size:20px;line-height:20px;color:var(--ink)}
-#railUtility{display:none}html body .header-actions #railConfig{display:grid!important;width:44px;height:44px;padding:0!important;color:var(--n70)!important}html body #railConfig::after{content:none}.header-actions #railConfig svg{width:20px;height:20px}
+/* the lamp is the switch */
+.rail-power-label,.fx-led::after{display:none!important}
+html body .studio-chain-wrap :is(.rail-stage,.fx-tile) :is(.rail-toggle,.fx-led),html body .studio-chain-wrap :is(.rail-stage:not(.stage-off),.fx-tile.on) :is(.rail-toggle,.fx-led){position:absolute!important;left:0;top:0;z-index:2;display:grid!important;place-items:center;width:37px;height:100%!important;border:0!important;background:none!important;transform:none}
+html body .studio-chain-wrap :is(.rail-led,.fx-led i){display:block;width:13px;height:13px;border:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,#d9ffe6,#4fd285 42%,#1f8a4c);box-shadow:0 0 0 2.5px #0a0a0a,0 0 0 3.5px var(--n35,var(--n30)),0 0 13px 2px #3fce7b8c}
+html body .studio-chain-wrap :is(.stage-off .rail-led,.fx-tile:not(.on) .fx-led i){background:radial-gradient(circle at 38% 32%,#5a5a5a,#2b2b2b 55%,#1c1c1c);box-shadow:0 0 0 2.5px #0a0a0a,0 0 0 3.5px var(--n30)}
+html body .studio-chain-wrap .stage-empty .rail-toggle{visibility:hidden}html body .studio-chain-wrap .stage-empty .rail-direct{padding-left:14px!important}
+/* what can be added, on the cable itself */
+html body .studio-chain-wrap .rail-add{display:flex!important;flex:none;flex-direction:column;align-items:center;justify-content:flex-end;width:48px;height:auto;margin:0 10px 0 0;padding:0 0 1px!important;border:0!important;background:none!important;font-size:11px;line-height:1.1;color:var(--n50)!important}html body .rail-add::after{left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border:1.5px solid var(--n45);border-radius:50%;background:var(--ground);font-size:16px;line-height:18px;color:var(--ink)}html body .rail-add:hover{color:var(--ink)!important}
+/* effects: a lamp and a name; those before at the left, those after at the right */
+#fxPre{grid-area:pre}#fxPost{grid-area:post;margin:0}html body .studio-chain-wrap :is(#fxPre,#fxPost){display:flex!important;flex-flow:row nowrap!important;align-items:center;gap:4px;padding:0 14px 6px!important;background:none!important}
+html body .studio-chain-wrap .fx-tile{position:relative;flex:none;display:block!important;height:42px;min-height:0;border:1px solid transparent;border-radius:7px}html body .studio-chain-wrap .fx-open{display:flex!important;width:auto;height:100%!important;padding:0 11px 0 36px!important}html body .studio-chain-wrap .fx-open>svg{display:none!important}
+html body .studio-chain-wrap .fx-tile .fx-led{width:36px}html body .studio-chain-wrap .fx-tile .fx-led i{width:9px;height:9px}html body .fx-text b{font-size:13.5px!important;font-weight:500;color:var(--n55)}html body .fx-tile.on .fx-text b{font-weight:600;color:var(--ink)}html body .fx-tile .fx-text small{display:none!important}
+html body .header-actions #railConfig{display:grid!important;width:44px;height:44px;padding:0!important;color:var(--n70)!important}html body #railConfig::after{content:none}.header-actions #railConfig svg{width:20px;height:20px}
+html body #bench #pieceName{grid-column:1/3!important;padding-right:80px}html body #pieceAll{z-index:1}html body #pieceTools .rail-remove{padding:0 8px;font-size:12.5px}
 /* you are here */
 html body .studio-chain-wrap :is(.rail-stage,.fx-tile).chosen{border-color:var(--ink);background:var(--n20);box-shadow:0 0 0 1px var(--ink)}
 /* the panel that hangs from a box */
-html body #bench{position:fixed!important;z-index:30;left:8px;top:auto!important;bottom:calc(100dvh - var(--deck-top,600px) + 2px);width:396px;max-width:calc(100vw - 16px);height:auto!important;max-height:calc(var(--deck-top,600px) - 16px);padding:14px 14px 12px!important;border:1px solid var(--n30);border-radius:9px;background:var(--ground);box-shadow:0 18px 50px #0000008c,0 2px 8px #00000066;overflow:visible}
+html body #bench{position:fixed!important;z-index:30;left:8px;top:auto!important;bottom:calc(100dvh - var(--at,600px) + 9px);width:396px;max-width:calc(100vw - 16px);height:auto!important;max-height:calc(var(--at,600px) - 18px);padding:14px 14px 12px!important;border:1px solid var(--n30);border-radius:9px;background:var(--ground);box-shadow:0 18px 50px #0000008c,0 2px 8px #00000066;overflow:visible}
 html body.bench-open #bench{display:flex}html body.bench-eq #bench{width:540px}
 #bench::after{content:"";position:absolute;left:var(--tip,50%);bottom:-7px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);border:solid var(--n30);border-width:0 1px 1px 0;background:var(--ground)}
 #pieceView{flex:1 1 auto;min-height:0}html body #bench dialog.fx-dialog[open]{flex:1 1 auto;padding:0 0 4px}
@@ -1646,15 +1654,15 @@ html body #pieceRole{display:flex;align-items:baseline;gap:9px;font-size:12.5px;
 html body #bench #pieceName{font-size:17px}html body #bench .fx-head{padding:3px 44px 0 0}
 html body #pieceList{grid-template-columns:minmax(0,1fr)!important;min-height:120px;padding-bottom:14px}
 @media(min-width:1001px){html body #captureDialog[open]{position:fixed;top:8px;bottom:auto;margin:0 auto;height:min(680px,calc(var(--deck-top,600px) - 16px));max-height:none}html body #captureDialog::backdrop{background:linear-gradient(#000000a6 0 var(--deck-top,600px),#0000 0)}}
-@media(min-width:1600px){html[data-skin=sutge] body{--deck:196px}html body .knob{--dial:78px!important}}
 @media(max-width:1180px){
- html[data-skin=sutge] body{--deck:352px;grid-template:"head head head head head head" 60px "stage stage stage stage stage stage" minmax(0,1fr) "way way way way way way" 178px "in gain gate . master out" 174px/46px 104px 104px minmax(0,1fr) 104px 46px!important}
- html body .studio-chain-wrap{padding:12px 16px!important}
+ html[data-skin=sutge] body{--deck:204px;grid-template:"head head head head head head" 60px "stage stage stage stage stage stage" minmax(0,1fr) "way way way way way way" 72px "pre pre pre post post post" 48px "in gain gate . master out" 84px/40px 124px 184px minmax(0,1fr) 184px 40px!important}
+ #fxPost{justify-content:flex-end}
 }
 @media(max-width:640px){
- html[data-skin=sutge] body{--deck:332px;grid-template:"head head head head head head" 96px "stage stage stage stage stage stage" minmax(0,1fr) "way way way way way way" 166px "in gain gate . master out" 166px/34px 84px 84px minmax(0,1fr) 84px 34px!important}
- body>main{padding-top:96px!important}html body #ampChain{padding:0 12px 22px}body>main::before{height:60px}body>main::after{bottom:60px;height:9px}html body .knob{--dial:56px!important}
- html body #bench{width:calc(100vw - 16px)}html body .studio-chain-wrap{gap:10px;padding:10px!important}
+ html[data-skin=sutge] body{--deck:268px;grid-template:"head head head head head head" 96px "stage stage stage stage stage stage" minmax(0,1fr) "way way way way way way" 68px "pre pre pre pre pre pre" 38px "post post post post post post" 40px "in gain gate . master out" 146px/30px 84px 84px minmax(0,1fr) 84px 30px!important}
+ body>main{padding-top:96px!important}html body #ampChain{padding:0 12px 26px}#fxPost{justify-content:flex-start}html body .studio-chain-wrap :is(#fxPre,#fxPost){padding:0 6px!important}html body .studio-chain-wrap #signalRail{padding:7px 10px 5px}
+ html body .knob{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0 0}.knob>span:has(.match-gain)>:not(.match-gain){align-self:center}.knob>span{align-self:center;order:2}.knob>.knob-readout{order:3;align-items:center}html body .knob input[type=text]{text-align:center}html body button.match-gain{order:4;margin-top:4px}
+ html body #bench{width:calc(100vw - 16px)}
 }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="logoLight" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 .04  0 1 0 0 .02  0 0 1 0 .02  1.5 0 0 0 -.18"/></filter><filter id="logoDark" color-interpolation-filters="sRGB"><feColorMatrix values="1.3 -1.3 0 0 .07  0 0 0 0 .07  0 0 0 0 .07  1.5 0 0 0 -.18"/></filter></svg><header><div class="studio-brand"><button id="aboutOpen" type="button" title="Settings, backup and version" aria-label="Settings, backup and version"><div class="brand" aria-label="SUTGE"><img class="brand-wordmark" src="/logo.png" alt="SUTGE" style="width:144px;height:40px;object-fit:contain;object-position:center"></div></button></div><div class="preset-bank" id="presetBank" aria-label="Preset slots"><div class="slots" id="slots"></div></div><div class="header-actions"><div class="header-telemetry" aria-label="Device status"><span>TEMP <strong id="headerTemp" data-health="unknown">—</strong></span></div><div class="toolbar-group device-group" role="group" aria-label="Device controls"><button id="tuner" type="button" aria-label="Toggle chromatic tuner" aria-pressed="false" title="Toggle tuner" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v6a5 5 0 0 0 10 0V3M12 14v7M10 21h4"/></svg></button><button id="metroOpen" type="button" title="Metronome" aria-label="Metronome" aria-controls="metroPanel" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l5 18H4L9 3Z M12 17l5-10 M10 17h4"/><circle cx="17" cy="7" r="1.5"/></svg></button><button id="libraryToggle" type="button" aria-label="Library" aria-haspopup="dialog" title="Library"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3Z"/></svg></button><button id="settingsOpen" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-.5 2.4-1.9.8-2.1-1.3-2 2 1.3 2.1-.8 1.9L2 10v4l2.4.5.8 1.9-1.3 2.1 2 2 2.1-1.3 1.9.8.1 2h4l.5-2.4 1.9-.8 2.1 1.3 2-2-1.3-2.1.8-1.9 2-.1v-4l-2.4-.5-.8-1.9 1.3-2.1-2-2-2.1 1.3-1.9-.8L14 2Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="toolbar-group device-group" role="group" aria-label="Audio"><button id="status" type="button" aria-pressed="false" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span id="statusText">Audio off</span></button></div><div class="toolbar-power"><button id="poweroff" type="button" title="Power options" aria-label="Power options" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button></div></div></header>
@@ -1726,7 +1734,7 @@ const TAPER=2.3;
 const peqDefault=()=>({enabled:false,low_cut:0,high_cut:0,bands:[[100,0,.707],[250,0,1],[750,0,1],[2200,0,1],[6000,0,.707]]});
 // ---- Colours: a ground, an ink and one accent; all the rest is a mixture ----
 el("libraryToggle").after(el("railConfig"));
-const tones={studio:["Studio","#161616","#f3f3f1","#474746","#f6f6f6","#5f5f5d","#3b3a39","#232221"],dark:["Dark","#161616","#f3f3f1","#222222","#f3f3f1","#343433","#1b1b1a","#0f0f0f"],light:["Light","#f6f6f4","#151515","#d4d4d0","#121212","#e6e6e2","#a9a8a3","#8b8a85"]};
+const tones={studio:["Studio","#161616","#f3f3f1","#343434","#f6f6f6","#4c4c4b","#2a2a2a","#1b1b1b"],dark:["Dark","#161616","#f3f3f1","#1f1f1f","#f3f3f1","#2f2f2f","#181818","#111111"],light:["Light","#f6f6f4","#151515","#cfcfcc","#121212","#e8e8e5","#c4c4c0","#dededb"]};
 let toneName="studio";try{toneName=localStorage.getItem("stg.tone")||"studio";}catch(e){}
 const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function shade(p){const [,g,i]=tones[toneName]||tones.studio,a=rgbOf(g),b=rgbOf(i);return "rgb("+a.map((v,k)=>Math.round(v+(b[k]-v)*p/100)).join(",")+")";}
@@ -2632,7 +2640,7 @@ function updateSignalRail(){
  const button=(title,name,off,kind,fn,identity=title)=>{
   const node=document.createElement("div");node.className="rail-stage "+kind;node.classList.toggle("stage-off",!!off);
   const label=document.createElement("span");label.className="rail-role";label.textContent=title.replace("CAB ","Cabinet ");
-  const value=document.createElement("span");value.className="rail-name";value.textContent=name?(smartEnabled?identifyCapture(name).title:smartName(name)):"Choose capture";const led=document.createElement("span");led.className="rail-led";led.setAttribute("aria-hidden","true");node.classList.toggle("stage-empty",!name);node.dataset.railKey=identity;
+  const value=document.createElement("span");value.className="rail-name";value.textContent=name?(smartEnabled?identifyCapture(name).title.replace(/\s*\([^)]*\)/g,""):smartName(name)):"Choose…";const led=document.createElement("span");led.className="rail-led";led.setAttribute("aria-hidden","true");node.classList.toggle("stage-empty",!name);node.dataset.railKey=identity;
   const direct=document.createElement("button");direct.type="button";direct.className="rail-direct";direct.append(label,value);direct.title=name?title+" · "+smartName(name):"Choose "+title;direct.setAttribute("aria-label",direct.title);direct.onclick=()=>name?selectPiece(identity):openStageCapture(identity);
   const toggle=document.createElement("button");toggle.type="button";toggle.className="rail-toggle";toggle.append(led);const power=document.createElement("span");power.className="rail-power-label";power.textContent=!name?"–":off?"OFF":"ON";toggle.append(power);toggle.setAttribute("aria-label",title+" bypass (lit means active)");toggle.setAttribute("aria-pressed",String(!off));toggle.title=name?(off?"Enable ":"Bypass ")+title:"No capture";toggle.disabled=!name;
   const control=identity==="nam1"?el("nam1Toggle"):identity==="nam2"?el("bypass_nam2"):identity==="CAB A"?el("bypass_ir_a"):identity==="CAB B"?el("bypass_ir_b"):(identity==="amp-b"?ampB:pedalRow(identity))?.querySelector(".stage-enable");
@@ -2646,9 +2654,9 @@ function updateSignalRail(){
   {const x=action("",title+" information",()=>info?.click());x.innerHTML=infoIcon;x.disabled=!name||!info;}
   if(kind!=="rail-ir"){const quality=identity==="nam1"?el("slim"):identity==="nam2"?el("slim2"):row?.querySelector(".stage-slim");if(quality){const q=action(quality.value==="0"?"L":"F",title+" quality · "+(quality.value==="0"?"Lite":"Full"),()=>{quality.value=quality.value==="0"?"1":"0";quality.dispatchEvent(new Event("change",{bubbles:true}));railSignature="";updateSignalRail();});q.className="rail-quality";q.textContent=quality.value==="0"?"Lite":"Full";q.hidden=!hasLite(name);}}
   if(kind==="rail-pedal"){const stomp=action("","Assign Stomp to "+title,()=>{if(busy)return;el("stompTarget").value=identity;el("stompTarget").dispatchEvent(new Event("change",{bubbles:true}));});stomp.className="rail-stomp";stomp.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><path d="M10 7h4"/></svg>';stomp.setAttribute("aria-pressed",String(stompTarget===identity));}
-  const thumb=document.createElement("span");thumb.className="rail-thumb";thumb.setAttribute("aria-hidden","true");if(name&&kind!=="rail-ir")putAmpArt(thumb,artworkChoice(name));else if(name){const img=new Image();img.src=cabOf(name).src;img.alt="";thumb.append(img);}direct.prepend(thumb);pieceTools.set(identity,actions);const away=document.createElement("button");away.type="button";away.className="rail-x";away.textContent="×";away.title="Remove "+(name?value.textContent:title);away.setAttribute("aria-label",away.title);away.onclick=()=>removeStage(identity);const about=document.createElement("button");about.type="button";about.className="rail-info";about.innerHTML=infoIcon;about.title="About "+(name?value.textContent:title);about.setAttribute("aria-label",about.title);about.disabled=!name;about.onclick=()=>/\.wav$/i.test(name)?openIRInfo(name):openNAMInfo(name,1);node.append(toggle,direct,about,away);return node;
+  pieceTools.set(identity,actions);{const x=action("Remove","Remove "+title,()=>removeStage(identity));x.className="rail-remove";x.disabled=!name;}node.append(toggle,direct);return node;
  };
- const plus=(title,fn)=>{const n=document.createElement("button");n.type="button";n.className="rail-add";n.textContent=title;n.title=title;n.setAttribute("aria-label",title);n.onclick=fn;return n;};
+ const plus=(title,fn)=>{const n=document.createElement("button");n.type="button";n.className="rail-add";n.append(make("span","",title.replace("Add ","")));n.title=title;n.setAttribute("aria-label",title);n.onclick=fn;return n;};
  const removeStage=id=>{
   if(busy)return;const row=id==="amp-b"?ampB:pedalRow(id);
   if(row)row.querySelector(".stage-top button:last-child")?.click();
@@ -2683,7 +2691,7 @@ function updateSignalRail(){
  if(!b)frag.append(plus("Add amplifier",()=>{if(busy)return;el("addAmp").click();if(el("extraAmp").firstElementChild)openStageCapture("amp-b");}));
  frag.append(arrow());
  const cabs=document.createElement("div");cabs.className="rail-cabs";for(const [id,file,off] of [["CAB A",cabinetA,bypassCabA],["CAB B",cabinetB,bypassCabB]])if(file)cabs.append(button(id,file,off,"rail-ir"));if(!cabinetA||!cabinetB)cabs.append(plus("Add cabinet",()=>openStageCapture(cabinetA?"CAB B":"CAB A")));const cabGroup=document.createElement("div");cabGroup.className="rail-ir-group";cabGroup.append(cabs);frag.append(cabGroup);
- rail.replaceChildren(frag);crispAll(rail);drawPiece();
+ rail.replaceChildren(frag);drawPiece();
 }
 
 for(const [proxy,source,label] of [["railAmpMix","amp_balance","railAmpMixValue"],["railCabMix","ir_mix","railCabMixValue"]]){
@@ -3871,18 +3879,18 @@ function showFx(id){pieceFx=id;pageBody.classList.toggle("bench-eq",id==="peq");
 function sayRole(role,more){el("pieceRole").replaceChildren(make("b","",role),make("span","",more));}
 // The panel hangs from the box it belongs to.
 function placeBench(){
- const deck=Math.round(wayBox.getBoundingClientRect().top);document.documentElement.style.setProperty("--deck-top",deck+"px");
+ const root=document.documentElement.style;root.setProperty("--deck-top",Math.round(el("signalRail").getBoundingClientRect().top)+"px");
  const at=wayBox.querySelector(".chosen");if(!benchOpen()||!at)return;
  const b=el("bench"),a=at.getBoundingClientRect(),w=b.offsetWidth,mid=Math.max(24,Math.min(innerWidth-24,a.left+a.width/2)),x=Math.max(8,Math.min(innerWidth-w-8,mid-w/2));
- b.style.left=Math.round(x)+"px";b.style.setProperty("--tip",Math.round(mid-x)+"px");
+ b.style.left=Math.round(x)+"px";b.style.setProperty("--tip",Math.round(mid-x)+"px");b.style.setProperty("--at",Math.round(a.top)+"px");
 }
-addEventListener("resize",()=>placeBench());wayBox.addEventListener("scroll",()=>placeBench(),{passive:true});
+addEventListener("resize",()=>placeBench());el("signalRail").addEventListener("scroll",()=>placeBench(),{passive:true});
 document.addEventListener("pointerdown",e=>{if(benchOpen()&&!e.target.closest("#bench,.studio-chain-wrap,dialog,.expanded-unit,.toast-stack"))closeBench();});
 function markPiece(){
  el("pieceView").hidden=!!pieceFx;
  for(const x of el("signalRail").querySelectorAll(".rail-stage"))x.classList.toggle("chosen",benchOpen()&&!pieceFx&&x.dataset.railKey===piece);
  for(const x of fxTiles)x.classList.toggle("chosen",x.dataset.fx===pieceFx);
- {const way=wayBox,at=way.querySelector(".chosen");if(at&&way.scrollWidth>way.clientWidth+2){const a=at.getBoundingClientRect(),b=way.getBoundingClientRect();if(a.left<b.left||a.right>b.right)way.scrollLeft+=a.left-b.left-(b.width-a.width)/2;}}
+ {const way=el("signalRail"),at=way.querySelector(".chosen");if(at&&way.scrollWidth>way.clientWidth+2){const a=at.getBoundingClientRect(),b=way.getBoundingClientRect();if(a.left<b.left||a.right>b.right)way.scrollLeft+=a.left-b.left-(b.width-a.width)/2;}}
  for(const x of el("expandedArtwork").querySelectorAll(".expanded-unit"))x.classList.toggle("chosen",benchOpen()&&!pieceFx&&x.dataset.stageId===piece);
  placeBench();
 }
