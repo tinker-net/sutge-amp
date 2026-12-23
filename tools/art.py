@@ -10,7 +10,7 @@ SRC=os.path.expanduser('~/referencias-amplis/nuevos/')
 # file, real front inches (w,h), y where the front begins, y where the case ends, cloth box, logo boxes, splice band, what to cut below
 C=dict
 A={
-'fender-bassman-blonde':C(f='amp_Fender_Bassman_Head',wh=(22.25,8.9),top=51,cloth=(48,174,1056,401),keep=[(100,195,345,384)],band=(374,399),flat=0,cut=1,feet=1),
+'fender-bassman-blonde':C(f='bassman.png',px=1092,clean=1,wh=(22.25,8.9),top=70,cloth=(41,199,1045,423),keep=[(105,226,335,397)],band=(397,421),flat=0,cut=1,feet=1),
 'fender-deluxe-tweed-1957':C(f='amp_Fender_Deluxe',wh=(20,16.75),top=33,cloth=(34,103,754,589),cut=1,feet=1),
 'fender-pano-verb':C(f='amp_Fender_Pano_Verb',wh=(26.6,25.6),top=92,cloth=(31,176,891,831),keep=[(55,185,255,340)],band=(350,820)),
 'fender-super-reverb-1965':C(f='amp_Fender_Super_Reverb',wh=(25.12,24.75),top=68,cloth=(25,147,716,747),keep=[(55,168,210,276)],band=(290,735)),
@@ -80,7 +80,9 @@ def splice(a,band,delta,free=None):
 def foot():
     """A rubber foot, from the drawing of the Imperial, with what it takes of the width (inches 22.5)."""
     a=np.asarray(Image.open(SRC+A['tone-king-imperial-mkii']['f']+'.webp').convert('RGBA'),float)/255;m=a[...,3]>.5;n=m.sum(1);y=np.where(n>n.max()*.9)[0][-1]+3;b=np.where(m[:,:].any(1))[0][-1]
-    cols=np.where(m[y+4,:a.shape[1]//2])[0];x0,x1=cols[0]-3,cols[-1]+4;q=a[y:b+2,x0:x1].copy();q[...,3]=np.where(q[...,3]>.5,q[...,3],0);return q,a.shape[1]/22.5
+    cols=np.where(m[y+4,:a.shape[1]//2])[0];x0,x1=cols[0]-3,cols[-1]+4;q=a[y:b+2,x0:x1].copy();
+    # a clean rounded edge; the dark of the rubber reaches it
+    al=G((np.pad(q[...,3],((12,12),(12,12)),mode='edge')>.5).astype(float),2.5)[12:-12,12:-12];al=np.clip((al-.56)/.2+.5,0,1);i=D(~(al>.95),return_distances=False,return_indices=True);q[...,:3]=q[i[0],i[1],:3];q[...,3]=al;return q,a.shape[1]/22.5
 def stand(a,inches):
     """Feet for a case drawn without them."""
     q,ppi=foot();s=a.shape[1]/inches/ppi;w,h=round(q.shape[1]*s),max(4,round(q.shape[0]*s*1.25))
@@ -89,7 +91,10 @@ def stand(a,inches):
     out[H-up:,x:x+w]=q;out[H-up:,W-x-w:W-x]=q[:,::-1]
     al=a[...,3:];top=out[:H];mix=al+top[...,3:]*(1-al);rgb=a[...,:3]*al+top[...,:3]*(1-al);out[:H]=np.dstack([rgb,mix]);t=np.maximum(out[...,3:],.004);out[...,:3]=np.clip(out[...,:3]/t,0,1);return out
 def make(k,out):
-    r=A[k];im=Image.open(SRC+r['f']+'.webp').convert('RGBA');a=np.asarray(im,float)/255;H0=a.shape[0]
+    r=A[k];im=Image.open(SRC+r['f']+('' if '.' in r['f'] else '.webp')).convert('RGBA')
+    if r.get('px'): # a large picture with room around it: to the case, at the size of the others
+        im=im.crop(im.getchannel('A').point(lambda v:255*(v>127)).getbbox());im=im.convert('RGBa').resize((r['px'],round(im.height*r['px']/im.width)),Image.LANCZOS).convert('RGBA')
+    a=np.asarray(im,float)/255;H0=a.shape[0]
     m=a[...,3]>.5;wide=m.sum(1);rows=np.where(wide>wide.max()*.93)[0];end=rows[-1]
     if r.get('cut'): a=a[:end-1]
     if r.get('cloth') and r.get('flat',1): a=even(a,r['cloth'],r.get('keep',[]))
@@ -98,10 +103,13 @@ def make(k,out):
     if r.get('black'):
         x0,y0,x1,y1=r['cloth'];t=np.ones(a.shape[:2]);t[y0:y1,x0:x1]=0;s=a[...,2]-a[...,0];g=a[...,:3].mean(2,keepdims=True);w=(np.clip(s*60,0,1)*t)[...,None];a[...,:3]=a[...,:3]*(1-w)+g*.92*w
     # colour under the outline comes from inside, so that no old background shows
-    core=D(a[...,3]>.6)>3.2;i=D(~core,return_distances=False,return_indices=True);edge=~core;al=outline(a[...,3]);near=(D(a[...,3]>.6)<=1.6);a[...,:3][near]=a[i[0],i[1],:3][near];a[...,3]=al
+    al=a[...,3]
+    if not r.get('clean'): core=D(a[...,3]>.6)>3.2;i=D(~core,return_distances=False,return_indices=True);edge=~core;al=outline(a[...,3]);near=(D(a[...,3]>.6)<=1.6);a[...,:3][near]=a[i[0],i[1],:3][near];a[...,3]=al
     solid=al>.5;c=solid.sum(0);xs=np.where(c>c.max()*.8)[0];w=xs[-1]-xs[0]+1;want=w*r['wh'][1]/r['wh'][0];have=end-r['top'];note='';left=want-have
     if r.get('band') and abs(left)>8:
-        a,left=splice(a,r['band'],int(round(left)),r.get('free'));a[...,3]=outline(a[...,3]);note+=f' pieza {want-have:+.0f}'
+        a,left=splice(a,r['band'],int(round(left)),r.get('free'))
+        if not r.get('clean'): a[...,3]=outline(a[...,3])
+        note+=f' pieza {want-have:+.0f}'
     f=1+(left/ (want-left) if want-left else 0)
     f=float(np.clip(f,.94,1.06));ys,xs=np.where(a[...,3]>.04);a=a[ys.min():ys.max()+1,xs.min():xs.max()+1]
     if abs(f-1)>.004:
