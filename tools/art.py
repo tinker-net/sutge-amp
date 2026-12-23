@@ -17,7 +17,7 @@ A={
 'marshall-jtm50-1967':C(f='amp_Marshall_JTM50',wh=(26,9.6),top=33,band=(200,282)),
 'marshall-super-bass-1968':C(f='amp_Marshall_Super_Bass',wh=(29.1,10.6),top=46,band=(240,300)),
 'matchless-phoenix-35':C(f='amp_Matchless_Phoenix_35',wh=(21.5,9.3),top=61,feet=1),
-'orange-gro-100':C(f='amp_Orange_GRO100',wh=(22,10.3),top=57),
+'orange-gro-100':C(f='gro100.png',px=1115,clean=1,wh=(21.65,9.58),top=50),
 'orange-rockerverb-100-mkii':C(f='amp_Orange_Rockerverb_100',wh=(21.65,9.9),top=19,feet=1),
 'tone-king-imperial-mkii':C(f='amp_Tone_King_Imperial_MKII',wh=(22.5,9.3),top=44),
 'two-rock-crs':C(f='amp_Two_Rock_Classic_Reverb',wh=(20.65,10.7),top=69,cut=1,feet=1),

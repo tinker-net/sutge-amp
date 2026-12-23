@@ -3581,7 +3581,7 @@ let expandedArtworkSignature="";
 const cabKinds={marshall:[1,30],orange:[1.038,30.7],"mesa-2":[1.594,30.1,"",.03],"mesa-4":[.98,29.5],matchless:[1.171,27,"",.068,"",1],bassman:[.962,23.5,"",.043,"",1],deluxe:[1.356,24.5],hiwatt:[.98,29.5],"black-4":[.995,30],"black-2":[1.39,28],
  super:[.988,25.1,"fender-super-reverb-1965"],twin:[1.163,26.2,"fender-twin-reverb-silverface",.022],tweed:[1.1,20,"fender-deluxe-tweed-1957",.047,"",1],pano:[.988,26.6,"fender-pano-verb",0,"super"],imperial:[1.156,21.2],vox:[1.214,27.8]};
 // Real widths of the amplifiers, in inches; 29.5 is a 4x12.
-const ampInches={"fender-bassman-blonde":22.3,"fender-deluxe-tweed-1957":20,"fender-super-reverb-1965":25.1,"fender-pano-verb":26.6,"fender-twin-reverb-silverface":26.2,"marshall-jtm50-1967":26,"marshall-super-bass-1968":29.1,"orange-gro-100":22,"orange-rockerverb-100-mkii":21.7,"tone-king-imperial-mkii":22.5,"two-rock-crs":20.7,"matchless-phoenix-35":21.5,"vox-ac30":27.8};
+const ampInches={"fender-bassman-blonde":22.3,"fender-deluxe-tweed-1957":20,"fender-super-reverb-1965":25.1,"fender-pano-verb":26.6,"fender-twin-reverb-silverface":26.2,"marshall-jtm50-1967":26,"marshall-super-bass-1968":29.1,"orange-gro-100":21.65,"orange-rockerverb-100-mkii":21.7,"tone-king-imperial-mkii":22.5,"two-rock-crs":20.7,"matchless-phoenix-35":21.5,"vox-ac30":27.8};
 const ampWidth=key=>(ampInches[key]||25.4)/29.5;
 function cabLook(name){
  const n=name.toLowerCase(),m=n.match(/(\d)\s*[×x]\s*\d+/),wide=m?Number(m[1])<4:/carr|mercury|dusk/.test(n);
