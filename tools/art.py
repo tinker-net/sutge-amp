@@ -12,8 +12,8 @@ C=dict
 A={
 'fender-bassman-blonde':C(f='bassman.png',px=1092,clean=1,wh=(22.25,8.9),top=70,cloth=(41,199,1045,423),keep=[(105,226,335,397)],band=(397,421),flat=0,cut=1,feet=1),
 'fender-deluxe-tweed-1957':C(f='amp_Fender_Deluxe',wh=(20,16.75),top=33,cloth=(34,103,754,589),cut=1,feet=1),
-'fender-pano-verb':C(f='amp_Fender_Pano_Verb',wh=(26.6,25.6),top=92,cloth=(31,176,891,831),keep=[(55,185,255,340)],band=(350,820)),
-'fender-super-reverb-1965':C(f='amp_Fender_Super_Reverb',wh=(25.12,24.75),top=68,cloth=(25,147,716,747),keep=[(55,168,210,276)],band=(290,735)),
+'fender-pano-verb':C(f='pano.jpeg',dark=0,px=1000,clean=1,wh=(26.6,25.6),top=58,cloth=(36,173,966,881),keep=[(62,188,270,344)],band=(350,870)),
+'fender-super-reverb-1965':C(f='super.jpeg',dark=14,px=1000,clean=1,wh=(25.12,24.75),top=68,cloth=(39,179,957,979),keep=[(88,212,277,340)],band=(345,965)),
 'marshall-jtm50-1967':C(f='amp_Marshall_JTM50',wh=(26,9.6),top=33,band=(200,282)),
 'marshall-super-bass-1968':C(f='amp_Marshall_Super_Bass',wh=(29.1,10.6),top=46,band=(240,300)),
 'matchless-phoenix-35':C(f='amp_Matchless_Phoenix_35',wh=(21.5,9.3),top=61,feet=1),
@@ -77,6 +77,26 @@ def splice(a,band,delta,free=None):
         w=np.clip((np.arange(n)[:,None]-s[None,:])/3+.5,0,1)[...,None];a=np.concatenate([a[:q-o],U*(1-w)+V*w,a[p+o:]],0);b1+=d;delta-=d
         if free: break
     return a,delta
+def cutout(im,dark):
+    """The amplifier out of a picture on a dark background. The background is what joins the border, or the hole under
+    the handle, without crossing the black line drawn around things (at most `dark`) or anything as light as the covering; 0: a pure black background."""
+    from scipy.ndimage import binary_closing,binary_erosion,binary_dilation
+    a=np.asarray(im.convert('RGB'),float);z=a.max(2)
+    if dark:
+        z=G(z,.7);light=z>dark;l,_=label(binary_erosion(light&(G(z,1)<34),iterations=3,border_value=1));ids=np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]);room=np.isin(l,ids[ids>0]);H,W=z.shape
+        w=(~room).sum(1);top=np.where(w>w.max()*.8)[0][0];n=np.bincount(l.ravel());n[0]=0
+        for k in np.where(n>2000)[0]:
+            ys,xs=np.where(l==k)
+            if k not in ids and ys.max()<top+4 and abs(np.median(z[ys,xs])-np.median(z[room]))<14: room|=l==k
+        room=binary_dilation(room,iterations=3);inside=light&~room;inside=binary_closing(np.pad(inside,20),iterations=4)[20:-20,20:-20]
+        m=~room&binary_dilation(inside,iterations=4);m=binary_opening(m,iterations=2)
+    else: m=G(z,1.2)>12
+    m=binary_closing(np.pad(m,20),iterations=6)[20:-20,20:-20] if not dark else m
+    l,_=label(m);n=np.bincount(l.ravel());n[0]=0;m=l==n.argmax();full=binary_fill_holes(m);w=full.sum(1);top=np.where(w>w.max()*.8)[0][0];l,k=label(full&~m)
+    for j in range(1,k+1):
+        ys=np.where(l==j)[0]
+        if len(ys)>2000 and ys.mean()<top: full[l==j]=False
+    al=np.clip((G(full.astype(float),3)-.5)*4+.5,0,1);return Image.fromarray(np.dstack([a,al*255]).round().astype('uint8'),'RGBA')
 def foot():
     """A rubber foot, from the drawing of the Imperial, with what it takes of the width (inches 22.5)."""
     a=np.asarray(Image.open(SRC+A['tone-king-imperial-mkii']['f']+'.webp').convert('RGBA'),float)/255;m=a[...,3]>.5;n=m.sum(1);y=np.where(n>n.max()*.9)[0][-1]+3;b=np.where(m[:,:].any(1))[0][-1]
@@ -92,6 +112,7 @@ def stand(a,inches):
     al=a[...,3:];top=out[:H];mix=al+top[...,3:]*(1-al);rgb=a[...,:3]*al+top[...,:3]*(1-al);out[:H]=np.dstack([rgb,mix]);t=np.maximum(out[...,3:],.004);out[...,:3]=np.clip(out[...,:3]/t,0,1);return out
 def make(k,out):
     r=A[k];im=Image.open(SRC+r['f']+('' if '.' in r['f'] else '.webp')).convert('RGBA')
+    if 'dark' in r: im=cutout(im,r['dark'])
     if r.get('px'): # a large picture with room around it: to the case, at the size of the others
         im=im.crop(im.getchannel('A').point(lambda v:255*(v>127)).getbbox());im=im.convert('RGBa').resize((r['px'],round(im.height*r['px']/im.width)),Image.LANCZOS).convert('RGBA')
     a=np.asarray(im,float)/255;H0=a.shape[0]
