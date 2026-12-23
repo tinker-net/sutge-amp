@@ -1,0 +1,104 @@
+"""Finishes the user's drawings (~/referencias-amplis/nuevos) for the page:
+   clean outline, even cloth and the proportions of the real thing.
+   Height is won or lost in cloth or tolex, never by stretching letters or knobs.
+   python3 -I tools/art.py OUTDIR [names]      (needs numpy, scipy, Pillow)"""
+import sys,os,numpy as np
+from multiprocessing import get_context
+from PIL import Image
+from scipy.ndimage import gaussian_filter as G,gaussian_filter1d as G1,median_filter,binary_fill_holes,binary_opening,label,distance_transform_edt as D
+SRC=os.path.expanduser('~/referencias-amplis/nuevos/')
+# file, real front inches (w,h), y where the front begins, y where the case ends, cloth box, logo boxes, splice band, what to cut below
+C=dict
+A={
+'fender-bassman-blonde':C(f='amp_Fender_Bassman_Head',wh=(22.25,8.9),top=51,cloth=(48,174,1056,401),keep=[(100,195,345,384)],band=(374,399),flat=0,cut=1),
+'fender-deluxe-tweed-1957':C(f='amp_Fender_Deluxe',wh=(20,16.75),top=33,cloth=(34,103,754,589),cut=1),
+'fender-pano-verb':C(f='amp_Fender_Pano_Verb',wh=(26.6,25.6),top=92,cloth=(31,176,891,831),keep=[(55,185,255,340)],band=(350,820)),
+'fender-super-reverb-1965':C(f='amp_Fender_Super_Reverb',wh=(25.12,24.75),top=68,cloth=(25,147,716,747),keep=[(55,168,210,276)],band=(290,735)),
+'marshall-jtm50-1967':C(f='amp_Marshall_JTM50',wh=(26,9.6),top=33,band=(200,282)),
+'marshall-super-bass-1968':C(f='amp_Marshall_Super_Bass',wh=(29.1,10.6),top=46,band=(240,300)),
+'matchless-phoenix-35':C(f='amp_Matchless_Phoenix_35',wh=(21.5,9.3),top=61),
+'orange-gro-100':C(f='amp_Orange_GRO100',wh=(22,10.3),top=57),
+'orange-rockerverb-100-mkii':C(f='amp_Orange_Rockerverb_100',wh=(21.65,9.9),top=19),
+'tone-king-imperial-mkii':C(f='amp_Tone_King_Imperial_MKII',wh=(22.5,9.3),top=44),
+'two-rock-crs':C(f='amp_Two_Rock_Classic_Reverb',wh=(20.65,10.7),top=69,cut=1),
+'vox-ac30':C(f='amp_Vox_AC30_Head',wh=(27.76,9.7),top=36),
+'cab/bassman':C(f='cab_Fender_Bassman_4x10',wh=(23.5,23),top=37,cloth=(32,96,758,725),band=(120,700),cut=1,soft=1.4),
+'cab/super':C(f='cab_Fender_Super_Reverb',wh=(25.12,24.75),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740)),
+'cab/deluxe':C(f='cab_Fender_Super_Reverb',wh=(24.5,17.5),top=7,cloth=(28,29,802,760),keep=[(45,45,205,168)],band=(185,740)),
+'cab/twin':C(f='cab_Fender_Twin_2x12',wh=(26.2,19.9),top=62,cloth=(27,68,1045,674),keep=[(50,82,240,224)],band=(240,660),black=1),
+'cab/kerry':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2),
+'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620)),
+'cab/mesa-2':C(f='cab_Mesa_2x12',wh=(30.125,17.5),top=40),
+'cab/orange':C(f='cab_Orange_PPC412',wh=(30.71,29.13),top=2,cloth=(77,75,846,772),keep=[(360,230,560,480)],band=(485,760)),
+'cab/vox':C(f='cab_Vox_AC30_2x12',wh=(27.76,22.48),top=5,cloth=(36,199,838,584),flat=0,band=(212,575),free=(30,150)),
+}
+def outline(m):
+    """The outline without the bites: along each side what most of its neighbours say."""
+    H,W=m.shape;m=m>.5;l,_=label(m);s=np.bincount(l.ravel());s[0]=0;m=l==s.argmax();full=binary_fill_holes(m)
+    def side(a,k):
+        ok=a.any(1);p=np.where(ok,a.argmax(1),0).astype(float);i=np.where(ok)[0];q=p[i[0]:i[-1]+1].copy();q=median_filter(q,k,mode='nearest');q=G1(q,3,mode='nearest');r=np.full(len(p),1e6);r[i[0]:i[-1]+1]=q;return r
+    x=np.arange(W);y=np.arange(H)[:,None];ss=lambda d:np.clip(d,0,1)
+    L=side(full,31);R=side(full[:,::-1],31);T=side(full.T,15);B=side(full[::-1].T,15)
+    e=1.6;a=ss(x-L[:,None]-e+.5)*ss((W-1-R[:,None])-x-e+.5)*ss(y-T[None,:]-e+.5)*ss((H-1-B[None,:])-y-e+.5)
+    soft=lambda b,s:np.clip((G(b.astype(float),s)-.5)*s*2.2+.5,0,1)
+    holes=full&~m;hl,n=label(holes);hs=np.bincount(hl.ravel());big=np.isin(hl,[i for i in range(1,n+1) if hs[i]>250])
+    return a*(1-soft(big,1.6))*soft(full,2.4)
+def even(a,box,keep):
+    """The cloth without its stains: the broad light stays, the blotches go. The logo only follows the light."""
+    x0,y0,x1,y1=box;c=a[y0:y1,x0:x1,:3];h,w=c.shape[:2];yy,xx=np.mgrid[:h,:w];d=np.minimum.reduce([xx,w-1-xx,yy,h-1-yy]);m=(d>=14).astype(float)
+    for u0,v0,u1,v1 in keep: m[max(0,v0-y0):v1-y0,max(0,u0-x0):u1-x0]=0
+    bl=lambda z,s:G(z*m,s,mode='constant')/np.maximum(G(m,s,mode='constant'),1e-4)
+    # far from any cloth (under the logo) the narrow average fades into the broad one
+    sure=np.clip(G(m,14,mode='constant')*3,0,1);lum=c.mean(2);low=bl(lum,14);sd=np.sqrt(np.maximum(bl(lum**2,14)-low**2,1e-5));k=1+(np.clip(bl(sd,160)/sd,.75,1.35)-1)*sure*np.clip(G(m,3)*2-1,0,1)
+    out=np.empty_like(c)
+    for i in range(3): lo=bl(c[...,i],14);hi=bl(c[...,i],160);out[...,i]=c[...,i]+(hi-lo)*sure+(c[...,i]-lo)*(k-1)
+    t=np.clip((d-3)/14,0,1)[...,None];a=a.copy();a[y0:y1,x0:x1,:3]=c*(1-t)+np.clip(out,0,1)*t;return a
+def splice(a,band,delta,free=None):
+    """delta rows more (or less) inside the band, joined where the weave agrees, along the seam of least difference."""
+    b0,b1=band;H=a.shape[0];o=12
+    while abs(delta)>=3:
+        room=b1-b0-2*o;step=int(np.clip(delta,-room*.75,room*.75));best=None;lum=a[...,:3].mean(2)*a[...,3]
+        tol=4 if abs(delta)>10 else 2
+        # rows[:q+o] and then rows[p-o:], where q-p is what is won
+        for d in range(*free) if free else range(step-tol*3,step+tol*3+1) if abs(step)<abs(delta) or abs(delta)>30 else range(step-tol,step+tol+1):
+            if d==0: continue
+            for q in range(b0+o+max(d,0),b1-o+min(d,0)+1,2):
+                p=q-d
+                if p-o<b0 or p+o>b1: continue
+                e=np.abs(lum[q-o:q+o]-lum[p-o:p+o]).mean()*(1+(.002 if free else .012)*abs(d-step))
+                if best is None or e<best[0]: best=(e,q,p,d)
+        if best is None: break
+        _,q,p,d=best;U=a[q-o:q+o];V=a[p-o:p+o];E=((U-V)**2).sum(2);n=2*o;cost=E.copy()
+        for x in range(1,E.shape[1]):
+            c=cost[:,x-1];cost[:,x]+=np.minimum(c,np.minimum(np.r_[c[1:],1e9],np.r_[1e9,c[:-1]]))
+        s=np.empty(E.shape[1],int);s[-1]=cost[4:n-4,-1].argmin()+4
+        for x in range(E.shape[1]-2,-1,-1):
+            lo=max(4,s[x+1]-1);hi=min(n-4,s[x+1]+2);s[x]=cost[lo:hi,x].argmin()+lo
+        w=np.clip((np.arange(n)[:,None]-s[None,:])/3+.5,0,1)[...,None];a=np.concatenate([a[:q-o],U*(1-w)+V*w,a[p+o:]],0);b1+=d;delta-=d
+        if free: break
+    return a,delta
+def make(k,out):
+    r=A[k];im=Image.open(SRC+r['f']+'.webp').convert('RGBA');a=np.asarray(im,float)/255;H0=a.shape[0]
+    m=a[...,3]>.5;wide=m.sum(1);rows=np.where(wide>wide.max()*.93)[0];end=rows[-1]
+    if r.get('cut'): a=a[:end-1]
+    if r.get('cloth') and r.get('flat',1): a=even(a,r['cloth'],r.get('keep',[]))
+    if r.get('soft'): # thin light lines on dark: a little softer, or they ripple when the page shows them small
+        x0,y0,x1,y1=r['cloth'];q=a[y0:y1,x0:x1,:3];a[y0:y1,x0:x1,:3]=G(q,(r['soft'],r['soft'],0))
+    if r.get('black'):
+        x0,y0,x1,y1=r['cloth'];t=np.ones(a.shape[:2]);t[y0:y1,x0:x1]=0;s=a[...,2]-a[...,0];g=a[...,:3].mean(2,keepdims=True);w=(np.clip(s*60,0,1)*t)[...,None];a[...,:3]=a[...,:3]*(1-w)+g*.92*w
+    # colour under the outline comes from inside, so that no old background shows
+    core=D(a[...,3]>.6)>3.2;i=D(~core,return_distances=False,return_indices=True);edge=~core;al=outline(a[...,3]);near=(D(a[...,3]>.6)<=1.6);a[...,:3][near]=a[i[0],i[1],:3][near];a[...,3]=al
+    solid=al>.5;c=solid.sum(0);xs=np.where(c>c.max()*.8)[0];w=xs[-1]-xs[0]+1;want=w*r['wh'][1]/r['wh'][0];have=end-r['top'];note='';left=want-have
+    if r.get('band') and abs(left)>8:
+        a,left=splice(a,r['band'],int(round(left)),r.get('free'));a[...,3]=outline(a[...,3]);note+=f' pieza {want-have:+.0f}'
+    f=1+(left/ (want-left) if want-left else 0)
+    f=float(np.clip(f,.94,1.06));ys,xs=np.where(a[...,3]>.04);a=a[ys.min():ys.max()+1,xs.min():xs.max()+1]
+    if abs(f-1)>.004:
+        pm=np.dstack([a[...,:3]*a[...,3:],a[...,3]]).astype('float32');h=round(a.shape[0]*f);q=np.dstack([np.asarray(Image.fromarray(pm[...,j]).resize((a.shape[1],h),Image.LANCZOS)) for j in range(4)]);al=np.clip(q[...,3],0,1);a=np.dstack([np.clip(q[...,:3]/np.maximum(al,.02)[...,None],0,1),al]);note+=f' escala {f:.3f}'
+    s=np.clip(a,0,1);img=Image.fromarray((s*255).round().astype('uint8'),'RGBA')
+    # how much of the picture is handle above the case, for what stands on it
+    t=(s[...,3]>.5).sum(1);lift=int(np.where(t>t.max()*.6)[0][0]);p=os.path.join(out,k+'.webp');os.makedirs(os.path.dirname(p),exist_ok=True);img.save(p,quality=90,method=5)
+    return f"{k:30s} {img.width}x{img.height} ratio {img.width/img.height:.3f} lift {lift/img.height:.3f} caja {w} de {img.width}{note} pide {want/have:.3f}"
+if __name__=='__main__':
+    out=sys.argv[1]
+    with get_context('fork').Pool(3) as p: print(*p.starmap(make,[(k,out) for k in (sys.argv[2:] or A)]),sep='\n')

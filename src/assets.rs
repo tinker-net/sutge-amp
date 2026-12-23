@@ -133,7 +133,6 @@ pub const CABS: &[(&str, &[u8])] = &[
         "/cab-orange.webp",
         include_bytes!("../assets/cabs/orange.webp"),
     ),
-    ("/cab-pano.webp", include_bytes!("../assets/cabs/pano.webp")),
     (
         "/cab-super.webp",
         include_bytes!("../assets/cabs/super.webp"),

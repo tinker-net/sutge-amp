@@ -29,7 +29,7 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
 - The page since 2026-12-23 (third version, asked for by the owner): two zones. On the left the equipment as in a studio
   photograph (`updateExpandedArtwork`), and it never changes size; on the right one surface with the knobs, all flat and alike,
   and below them the chain, whose place is taken by `#bench` when a piece is touched. Cabinets are pictures
-  (`assets/cabs`, made by `tools/cabs.py`), each the one that was recorded (`cabLook`): the cabinet of a combo is the combo
+  (`assets/cabs`; the amplifiers and most cabinets are the user's drawings finished by `tools/art.py`, the rest still from `tools/cabs.py`), each the one that was recorded (`cabLook`): the cabinet of a combo is the combo
   itself with its own amplifier, and with another one a cabinet without panel. Green frame is on, red is off. Neutral greys only: the colour is that of the
   equipment. What is off is darkened, never faded. Switches say ON or OFF. Corners of 5 to 7 px, no pills. The picture of a
   sound is changed only from the library window; its level, for a pedal, in `#bench`. `header` and `main` have their own ground and ink (the wall). No folds or drop-downs in the information of a sound.
