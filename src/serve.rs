@@ -15,10 +15,13 @@ use std::time::{Duration, Instant, SystemTime};
 
 const MAX_FILE: usize = 32 << 20;
 
+/// When a file changed, how much it breaks up and whether it has a Lite.
+type Known = (Option<SystemTime>, Option<f64>, bool);
+
 struct App {
     amp: Mutex<Amp>,
-    /// How much each capture breaks up, while its file does not change.
-    captures: Mutex<HashMap<PathBuf, (Option<SystemTime>, Option<f64>, bool)>>,
+    /// What is known of each capture, while its file does not change.
+    captures: Mutex<HashMap<PathBuf, Known>>,
 }
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     // A request that panicked must not take the controls away from the rest.
