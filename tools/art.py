@@ -26,7 +26,7 @@ A={
 'cab/super':C(f='cab_Fender_Super_Reverb',wh=(25.12,24.75),top=7,cloth=(28,29,802,760),keep=[(58,45,240,180)],band=(195,735),weave=1,feet=1),
 'cab/deluxe':C(f='cab_Fender_Super_Reverb',wh=(24.5,17.5),top=7,cloth=(28,29,802,760),keep=[(58,45,240,180)],band=(195,735),weave=1,feet=1),
 'cab/twin':C(f='twin2.jpeg',dark=0,px=1081,clean=1),
-'cab/kerry':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2,feet=1),
+'cab/black-4':C(f='cab_Kerry_Wright_4x12',wh=(30,29.5),top=2,feet=1),
 'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620),feet=1),
 'cab/mesa-2':C(f='mesa.jpeg',dark=0,px=1098,wh=(30.125,17.5),top=40,feet=1),
 'cab/marshall':C(f='Marshall 4x12.jpeg',white=1,px=960,clean=1,grey=1,wh=(30.3,29.7),top=3),

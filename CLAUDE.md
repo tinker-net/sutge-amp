@@ -32,8 +32,7 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
   the sounds of that piece (`drawPiece`) and, with the arrow back, the equipment (`drawGear`: search, recent, favorites,
   the cabinets of the amplifier). The library window only looks after the files and the pictures. `#rigPanel` is never
   shown: it holds the values of the chain. The EQ is switched on only by its own switch.
-- Cabinets are pictures (`assets/cabs`; the amplifiers and most cabinets are the user's drawings finished by
-  `tools/art.py`, the rest still from `tools/cabs.py`), each the one that was recorded (`cabLook`): the cabinet of a combo
+- Cabinets are pictures (`assets/cabs`; all the user's own drawings, finished by `tools/art.py`), each the one that was recorded (`cabLook`): the cabinet of a combo
   is the combo itself with its own amplifier, and with another one a cabinet without panel. Two microphones of one
   cabinet are drawn once with one amplifier. Their colours and proportions are not retouched; look at the edges enlarged
   on grey before showing them. One soft light behind the whole chosen rig, never a frame around a drawing.

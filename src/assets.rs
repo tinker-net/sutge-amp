@@ -87,7 +87,7 @@ pub const ARTWORK: &[(&str, &[u8])] = &[
     ),
 ];
 pub const FONT: &[u8] = include_bytes!("../assets/inter.woff2");
-/// Cabinets, drawn by `tools/cabs.py`.
+/// Cabinets, finished by `tools/art.py`.
 pub const CABS: &[(&str, &[u8])] = &[
     (
         "/cab-bassman.webp",
@@ -139,7 +139,8 @@ pub const CABS: &[(&str, &[u8])] = &[
     ),
     (
         "/cab-tweed.webp",
-        include_bytes!("../assets/cabs/tweed.webp"),
+        // This one is the combo itself: the same picture as its amplifier.
+        include_bytes!("../assets/artwork/fender-deluxe-tweed-1957.webp"),
     ),
     ("/cab-twin.webp", include_bytes!("../assets/cabs/twin.webp")),
     ("/cab-vox.webp", include_bytes!("../assets/cabs/vox.webp")),
