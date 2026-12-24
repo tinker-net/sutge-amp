@@ -1667,6 +1667,16 @@ html body #pieceRole{display:flex;align-items:baseline;gap:9px;font-size:12.5px;
 html body #bench #pieceName{font-size:17px}html body #bench .fx-head{padding:3px 44px 0 0}
 html body #pieceList{grid-template-columns:minmax(0,1fr)!important;min-height:120px;padding-bottom:14px}
 @media(min-width:1001px){html body #captureDialog[open]{position:fixed;top:8px;bottom:auto;margin:0 auto;height:min(680px,calc(var(--deck-top,600px) - 16px));max-height:none}html body #captureDialog::backdrop{background:linear-gradient(#000000a6 0 var(--deck-top,600px),#0000 0)}}
+/* the chosen equipment under one light, that falls behind all that stands together */
+.scene-rig::before,.is-pedal .expanded-unit-art::before{content:"";position:absolute;z-index:-2;inset:-16% -34%;background:radial-gradient(closest-side,#ffffff30,#ffffff14 55%,#ffffff00);opacity:0;transition:opacity .35s;pointer-events:none}.is-pedal .expanded-unit-art::before{inset:-30% -45%}
+:is(.scene-rig:has(.chosen),.is-pedal.chosen .expanded-unit-art)::before{opacity:1}html[data-wall-light] :is(.scene-rig,.is-pedal .expanded-unit-art)::before{background:radial-gradient(closest-side,#ffffffd0,#ffffff60 55%,#ffffff00)}
+html,html body,body>main,body>main .stage{overflow:clip!important}
+/* the buttons above: thin rings */
+html body header .header-actions,html body header .header-actions .toolbar-group{gap:8px}html body header .header-actions button:not(#status),html body header .header-actions .toolbar-group button#tuner{box-sizing:border-box;flex:none;width:36px!important;height:36px!important;border:1px solid var(--n25)!important;border-radius:50%!important;background:none!important;color:var(--n70)!important;transition:color .15s,border-color .15s}html body header .header-actions button:not(#status) svg{width:17px;height:17px}
+html body header .header-actions button:not(#status):hover:not(:disabled){border-color:var(--n50)!important;color:var(--ink)!important}html body header .header-actions button:not(#status)[aria-pressed=true]{border-color:var(--ink)!important;background:var(--ink)!important;color:var(--ground)!important}
+html body header .header-actions button#status{height:36px;min-width:0;margin:0 0 0 6px;padding:0 16px 0 12px;border:1px solid var(--n25)!important;border-radius:18px!important;font-size:13px}html body header .header-actions button#status:not(:is([aria-pressed=true],.running,.on)){background:none!important}html body header .header-actions button#status svg{width:17px;height:17px}
+html body header #slots{gap:6px}html body header #slots button{width:36px;height:36px;border:1px solid transparent!important;border-radius:50%!important;font-size:16px}html body header #slots button:hover{border-color:var(--n25)!important}html body header #slots button:is(.selected,.active,.current,[aria-pressed=true]){border-color:var(--ink)!important}html body header #slots button::after{content:none!important}
+@media(max-width:640px){html body header .header-actions,html body header .header-actions .toolbar-group{gap:6px}html body header .header-actions button#status{margin-left:2px;padding:0 12px 0 10px}}
 @media(max-width:1180px){
  html[data-skin=sutge] body{--deck:220px;grid-template:"head head head head head head" 60px "stage stage stage stage stage stage" minmax(0,1fr) "way way way way way way" 88px "pre pre pre post post post" 48px "in gain gate . master out" 84px/40px 124px 184px minmax(0,1fr) 184px 40px!important}
  #fxPost{justify-content:flex-end}
@@ -3710,8 +3720,8 @@ let expandedArtworkSignature="";
 // beside the others, and the drawing of the combo that it belongs to, if any.
 // width / height of the picture, width in inches, how far down what stands on it rests, another picture,
 // and whether the handle lies out of sight under what stands on it.
-const cabKinds={marshall:[1.028,30.3],orange:[1.031,30.7],"mesa-2":[1.581,30.1,.03],"mesa-4":[.996,29.9],matchless:[1.152,27,.072,"",1],bassman:[.95,23.5,.048,"",1],deluxe:[1.334,24.5],hiwatt:[.984,29.5],"black-4":[.995,30],"black-2":[1.443,28],
- super:[.981,25.1],twin:[1.406,26.2,.03],tweed:[1.092,20,.049,"",1],pano:[.981,26.6,0,"super"],imperial:[1.196,21.2,.051,"",1],vox:[1.202,27.8]};
+const cabKinds={marshall:[1.022,30.3],orange:[1.031,30.7],"mesa-2":[1.581,30.1,.03],"mesa-4":[0.974,29.9],matchless:[1.152,27,.072,"",1],bassman:[.95,23.5,.048,"",1],deluxe:[1.334,24.5],hiwatt:[0.985,29.5],"black-4":[.995,30],"black-2":[1.522,28],
+ super:[.981,25.1],twin:[1.406,26.2,.03],tweed:[1.092,20,.049,"",1],pano:[.981,26.6,0,"super"],imperial:[1.196,22.5,.051,"",1],vox:[1.202,27.8]};
 // These have their loudspeakers inside: the picture of the amplifier already is that of the cabinet.
 const combos=new Set(["fender-pano-verb","fender-super-reverb-1965","fender-deluxe-tweed-1957","fender-twin-reverb-silverface"]);
 // Real widths of the amplifiers, in inches; 29.5 is a 4x12.

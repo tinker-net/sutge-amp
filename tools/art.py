@@ -30,10 +30,10 @@ A={
 'cab/matchless':C(f='cab_Matchless_2x12',wh=(27,21),top=48,cloth=(34,249,791,630),band=(265,620),feet=1),
 'cab/mesa-2':C(f='mesa.jpeg',dark=0,px=1098,wh=(30.125,17.5),top=40,feet=1),
 'cab/marshall':C(f='Marshall 4x12.jpeg',white=1,px=960,clean=1,grey=1,wh=(30.3,29.7),top=3),
-'cab/hiwatt':C(f='hiwatt 4x12.jpeg',white=1,px=960,clean=1,wh=(29.5,29.5),top=0),
-'cab/mesa-4':C(f='mesa 4x12.jpeg',white=1,px=960,clean=1,grey=1,wh=(29.9,30.4),top=0),
-'cab/imperial':C(f='imperial 1x12.jpeg',white=1,px=960,clean=1),
-'cab/black-2':C(f='negra 2x12.jpeg',white=1,px=1000,grey=1,feet=1,wh=(28,18.2),top=4),
+'cab/hiwatt':C(f='hiwatt 4x12.jpeg',white=1,square=1,px=960,clean=1,wh=(29.5,29.5),top=0),
+'cab/mesa-4':C(f='mesa 4x12.jpeg',white=1,square=1,px=960,clean=1,grey=1,wh=(29.9,30.4),top=0),
+'cab/imperial':C(f='imperial 1x12.jpeg',white=1,square=1,px=960,clean=1),
+'cab/black-2':C(f='negra 2x12.jpeg',white=1,px=1000,clean=1,grey=1,floor=(1608,1632,(221,297),(1755,1831))),
 'cab/orange':C(f='cab_Orange_PPC412',wh=(30.71,29.13),top=2,cloth=(77,75,846,772),keep=[(360,230,560,480)],band=(485,760),feet=1,base=(.04,.11)),
 'cab/vox':C(f='cab_Vox_AC30_2x12',wh=(27.76,22.48),top=5,cloth=(36,199,838,584),flat=0,band=(212,575),free=(30,150),feet=1),
 }
@@ -124,16 +124,37 @@ def cutout(im,dark):
         ys=np.where(l==j)[0]
         if len(ys)>2000 and ys.mean()<top: full[l==j]=False
     al=np.clip((G(full.astype(float),3)-.5)*4+.5,0,1);return Image.fromarray(np.dstack([a,al*255]).round().astype('uint8'),'RGBA')
-def lift_off(im):
-    """The cabinet out of a picture on white: what joins the border goes, with the rim that the white has lightened."""
-    a=np.asarray(im.convert('RGB'),float);l,_=label(G(a.min(2),.8)>150);ids=np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]);m=~np.isin(l,ids[ids>0])
-    l,_=label(binary_opening(m,iterations=2));n=np.bincount(l.ravel());n[0]=0;m=l==n.argmax();q=np.hypot(*np.mgrid[-11:12,-11:12])<11;m=G(np.pad(m,30).astype(float),.1)>.5;m=~binary_opening(~m,q)[30:-30,30:-30];full=binary_fill_holes(m);w=full.sum(1);top=np.where(w>w.max()*.8)[0][0]
+def upright(im):
+    """A case drawn a little crooked or in perspective, squared by its own four sides."""
+    a=np.asarray(im.convert('RGB'),float).min(2);l,_=label(G(a,.8)>150);ids=np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]);m=~np.isin(l,ids[ids>0]);l,_=label(m);n=np.bincount(l.ravel());n[0]=0;m=binary_fill_holes(l==n.argmax())
+    H,W=m.shape;w=m.sum(1);ys=np.where(w>w.max()*.9)[0];y0,y1=ys[0],ys[-1];xs=np.where(m[(y0+y1)//2])[0];x0,x1=xs[0],xs[-1]
+    y=np.arange(int(y0+(y1-y0)*.15),int(y0+(y1-y0)*.85));x=np.arange(int(x0+(x1-x0)*.32),int(x0+(x1-x0)*.68));t=np.r_[np.arange(int(x0+(x1-x0)*.08),int(x0+(x1-x0)*.16)),np.arange(int(x0+(x1-x0)*.84),int(x0+(x1-x0)*.92))]
+    fit=lambda u,v:np.polyfit(u,v,1);L=fit(y,m[y].argmax(1));R=fit(y,W-1-m[y][:,::-1].argmax(1));T=fit(t,m[:,t].argmax(0));B=fit(x,H-1-m[::-1][:,x].argmax(0))
+    def meet(h,v): yy=(h[0]*v[1]+h[1])/(1-h[0]*v[0]);return v[0]*yy+v[1],yy
+    q=[meet(T,L),meet(T,R),meet(B,R),meet(B,L)];l,r=(q[0][0]+q[3][0])/2,(q[1][0]+q[2][0])/2;t,b=(q[0][1]+q[1][1])/2,(q[2][1]+q[3][1])/2
+    M=[];V=[]
+    for (u,v),(X,Y) in zip(q,((l,t),(r,t),(r,b),(l,b))): M+=[[X,Y,1,0,0,0,-u*X,-u*Y],[0,0,0,X,Y,1,-v*X,-v*Y]];V+=[u,v]
+    return im.convert('RGB').transform(im.size,Image.PERSPECTIVE,np.linalg.solve(np.array(M),np.array(V)),Image.BICUBIC,fillcolor=(255,255,255)),(l,r,b)
+def lift_off(im,floor=None,sides=None):
+    """The cabinet out of a picture on white, up to the thin dark line that is drawn around it and that has to stay."""
+    from scipy.ndimage import binary_closing
+    a=np.asarray(im.convert('RGB'),float);l,_=label(G(a.min(2),.6)>150);ids=np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]);m=~np.isin(l,ids[ids>0])
+    if floor: # it stands on a drawn shadow: the case ends here, and below there are only its own feet
+        y0,y1,*feet=floor;m[y0:]=False;yy,xx=np.mgrid[:m.shape[0],:m.shape[1]]
+        for u0,u1 in feet: c=9;m|=(yy>=y0-4)&(yy<y1)&(xx>=u0)&(xx<u1)&(np.hypot(np.maximum(np.maximum(u0+c-xx,xx-u1+c),0),np.maximum(yy-y1+c,0))<=c)
+    l,_=label(binary_opening(m,iterations=2));n=np.bincount(l.ravel());n[0]=0;m=l==n.argmax()
+    w=m.sum(1);ys=np.where(w>w.max()*.9)[0];q=binary_closing(np.pad(m,30),np.ones((1,25)))[30:-30,30:-30];m[ys[0]-8:ys[-1]+8]=q[ys[0]-8:ys[-1]+8] # white piping that reaches the edge
+    if floor: m[:ys[0]+3]=False
+    seen=m.copy()
+    if sides: # a straight edge below, but for the feet
+        x0,x1,b=sides;b=int(round(b))-1;x=np.arange(int(x0+(x1-x0)*.05),int(x1-(x1-x0)*.05));foot=m[b+7,x];foot=np.convolve(foot,np.ones(9),'same')>0;x=x[~foot];m[b+1:b+7,x]=False;m[b-8:b+1,x]=True
+    full=binary_fill_holes(m);w=full.sum(1);top=np.where(w>w.max()*.8)[0][0]
     # the white seen under the handle
-    l,k=label(full&~m|full&(G(a.min(2),.8)>200)&(np.arange(len(w))[:,None]<top))
+    l,k=label(full&(G(a.min(2),.8)>200)&(np.arange(len(w))[:,None]<top))
     for j in range(1,k+1):
-        ys=np.where(l==j)[0]
-        if len(ys)>1500 and ys.mean()<top: full[l==j]=False
-    d=D(full);i=D(~(d>6),return_distances=False,return_indices=True);a=a[i[0],i[1]];al=np.clip((G((d>2.5).astype(float),2)-.5)*3+.5,0,1);return Image.fromarray(np.dstack([a,al*255]).round().astype('uint8'),'RGBA')
+        if (l==j).sum()>1500: full[binary_opening(np.pad(l==j,2),iterations=1)[2:-2,2:-2]]=False
+    # the outline has mixed with the white: its colour comes from a step further in
+    d=D(full);i=D(~((d>2.6)&(D(binary_fill_holes(seen))>3.2)),return_distances=False,return_indices=True);a=a[i[0],i[1]];al=np.clip((G((d>1.2).astype(float),1.6)-.5)*2.4+.5,0,1);return Image.fromarray(np.dstack([a,al*255]).round().astype('uint8'),'RGBA')
 def plain(a,box,keep,hue=(1.01,1.0,.985)):
     """One colour of thread: the green and purple blotches of the drawing go, its light and its weave stay."""
     x0,y0,x1,y1=box;c=a[y0:y1,x0:x1,:3];l=c.mean(2,keepdims=True);m=np.ones(c.shape[:2],bool)
@@ -166,7 +187,7 @@ def stand(a,inches):
 def make(k,out):
     r=A[k];im=Image.open(SRC+r['f']+('' if '.' in r['f'] else '.webp')).convert('RGBA')
     if 'dark' in r: im=cutout(im,r['dark'])
-    if r.get('white'): im=lift_off(im)
+    if r.get('white'): im,sides=upright(im) if r.get('square') else (im,None);im=lift_off(im,r.get('floor'),sides)
     if r.get('px'): # a large picture with room around it: to the case, at the size of the others
         im=im.crop(im.getchannel('A').point(lambda v:255*(v>127)).getbbox());im=im.convert('RGBa').resize((r['px'],round(im.height*r['px']/im.width)),Image.LANCZOS).convert('RGBA')
     a=np.asarray(im,float)/255;H0=a.shape[0]
