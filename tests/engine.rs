@@ -460,6 +460,16 @@ fn captures_get_the_level_they_were_made_with() {
     let again = Preset::parse(&serde_json::to_value(&once).unwrap()).unwrap();
     assert_eq!(once, again);
 
+    // A pedal that does not say its level leaves the amplifier alone, too.
+    let mut v = json!({"model": "pedal.nam", "nam1_enabled": false,
+        "second": "amalgam amp.nam", "level_match": true});
+    assert!(far(&render(v.clone()), &maker) < 1e-4);
+    // It hears the guitar as it comes.
+    v["nam1_enabled"] = true.into();
+    let by_hand = render(json!({"model": "pedal.nam", "second": "amp.nam",
+        "nam1_out_db": 1.14 - 15.0}));
+    assert!(far(&render(v), &by_hand) < 1e-4);
+
     let mut v = json!({"model": "said pedal.nam", "nam1_enabled": false,
         "second": "amalgam amp.nam", "level_match": true});
     assert!(far(&render(v.clone()), &maker) < 1e-4);

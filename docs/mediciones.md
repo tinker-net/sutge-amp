@@ -349,3 +349,15 @@ los niveles se busca otra vez medio segundo después, sin parar el sonido.
 siempre el mismo momento del bloque. Con el mismo sonido (pedal y ampli A1, dos IR) daba entre
 0,9 y 21,6 %; el tiempo trabajado de `/proc/schedstat`, entre 6,0 y 8,8 %. Se usa este. Los
 porcentajes de SUTGE 0.8 tenían el mismo defecto y no sirven para comparar.
+
+## Pedal que no dice su nivel, 28-12-2026
+Una sola captura sin nivel desactivaba la corrección de toda la cadena: el ampli recibía la guitarra
+como sale de la Pisound, también con el pedal apagado. Ampli de prueba a +12 dBu, en un emulador:
+
+| Delante del ampli | Antes | Ahora |
+|---|---|---|
+| Nada, o un pedal que dice su nivel, apagado | 0 dB | 0 dB |
+| Un pedal que no lo dice, apagado | +10,9 dB | 0 dB |
+
+Con un ampli a +15 dBu eran 13,9 dB. El pedal sin nivel sigue oyendo la guitarra igual que antes. Los
+presets con uno así suenan ahora más limpios; lo de antes se recupera subiendo GAIN. Falta oírlo.
