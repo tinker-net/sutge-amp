@@ -14,3 +14,6 @@
     botón de la Pisound.
 11. Un pedal que no dice su nivel ya no cambia el ampli (28-12-2026): oírlo. La ayuda de GAIN
     no avisa de que ese pedal se queda sin ajustar.
+12. Ajustar la entrada, como «Set the input» de HyperRig: plan por fases en `docs/entrada.md`.
+    Hoy el nivel automático supone el GAIN de la Pisound al mínimo; empezar por la fase A
+    (medir con la guitarra).
