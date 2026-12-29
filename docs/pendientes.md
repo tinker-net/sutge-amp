@@ -10,9 +10,7 @@
 8. ToneX: rama experimental, más adelante.
 9. Con otro programa moviendo cientos de MB por segundo, un cambio entre sonidos pesados
    aún puede cortar (2 de 5 pasadas de tortura; 0 de 8 en uso normal).
-10. Escenas (29-12-2026): oírlas con guitarra e instalarlas; decidir cómo se cambian con el
+10. Escenas (instaladas el 29-12-2026): oírlas con guitarra; decidir cómo se cambian con el
     botón de la Pisound.
 11. Un pedal que no dice su nivel ya no cambia el ampli (28-12-2026): oírlo. La ayuda de GAIN
     no avisa de que ese pedal se queda sin ajustar.
-12. Repetir `cargo test` y `cargo clippy` en la tarjeta nueva: la pasada del 29-12 se cortó
-    al fallar la SD.
