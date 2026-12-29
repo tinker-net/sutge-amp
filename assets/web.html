@@ -3003,14 +3003,16 @@ function scheduleArtworkFit(){
    return {size,w,h,over,drop};});
   // The pedals go one under another at the side, the first on top, and start another
   // column when there is no height left. The amplifiers step aside.
-  const units=[...host.querySelectorAll(".is-pedal")],W=host.clientWidth,H=host.clientHeight,n=units.length,between=14,best=Math.min(252,W*.29);
+  const units=[...host.querySelectorAll(".is-pedal")],W=host.clientWidth,H=host.clientHeight,n=units.length,between=14,best=Math.min(Math.max(252,H*.36),W*.29);
   const lines=Math.max(1,Math.min(n,Math.floor((H+between)/(best*.86+between)))),tall=Math.min(best,(H-6-between*(lines-1))/lines),pedals=units.map(p=>{const w=Math.min(tall*ratio(p),tall*.92);return [p,w,w/ratio(p)];});
   let aside=0;for(let i=0;i<n;i+=lines)aside+=Math.max(...pedals.slice(i,i+lines).map(p=>p[1]))+between+4;if(n)aside+=14;
   host.style.setProperty("--lines",lines);
   const wide=Math.max(.01,rigs.reduce((a,r)=>a+r.w,0)+gap*(rigs.length-1)),high=Math.max(.01,...rigs.map(r=>r.h));
   const unit=Math.min((W-8-aside)/wide,(H-8)/high,620),free=Math.max(0,W-8-wide*unit);
-  // Away from the pedals, so that the room does not lean to their side.
-  host.style.paddingLeft=Math.round(Math.max(0,Math.min(free,Math.max(2*aside-free,.8*aside))))+"px";
+  // Pedals and amplifiers are one group in the middle of the room, the pedals
+  // at a short distance from the amplifiers and never stuck to the edge.
+  const rw=wide*unit,left=Math.max(0,(W-aside-rw)/2),pg=host.querySelector(".scene-pedals");
+  host.style.paddingLeft=Math.round(Math.max(0,2*(left+aside)-W+rw))+"px";if(pg)pg.style.left=Math.round(left)+"px";
   host.style.setProperty("--gap",Math.round(gap*unit)+"px");
   host.style.setProperty("--inch",(unit/29.5).toFixed(2)+"px");
   for(const r of rigs)r.over?.style.setProperty("--drop",Math.round(r.drop*unit)+"px");
