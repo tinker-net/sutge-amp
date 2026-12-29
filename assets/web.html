@@ -1129,7 +1129,10 @@ html[data-skin=sutge] body{background:url("data:image/svg+xml,%3Csvg xmlns='http
 html body>main{background:none!important;border-bottom:2px solid var(--n30)}
 html body>main::after{display:none}
 html body .studio-chain-wrap #signalRail{justify-content:safe center}
-html body .studio-chain-wrap .rail-stage{flex:0 1 300px}
+html body .studio-chain-wrap .rail-stage{flex:0 1 300px;width:300px}
+/* The cable runs only from the first box to the last. */
+html body .studio-chain-wrap #signalRail{justify-self:center;width:max-content;max-width:100%;padding-left:0;padding-right:0}
+html body .studio-chain-wrap #signalRail>:last-child{margin-right:0}
 /* Audio is green when it is on and under the finger; the power button, red under the finger. */
 html body header .header-actions button#status:hover:not(:disabled){border-color:var(--live)!important;background:color-mix(in srgb,var(--live) 16%,transparent)!important;color:var(--live)!important}
 html body header .header-actions button#status:is([aria-pressed=true],.running,.on){border-color:var(--live)!important;background:var(--live)!important;color:#fff!important}
@@ -3000,13 +3003,14 @@ function scheduleArtworkFit(){
    return {size,w,h,over,drop};});
   // The pedals go one under another at the side, the first on top, and start another
   // column when there is no height left. The amplifiers step aside.
-  const units=[...host.querySelectorAll(".is-pedal")],W=host.clientWidth,H=host.clientHeight,n=units.length,between=14,best=Math.min(210,W*.24);
+  const units=[...host.querySelectorAll(".is-pedal")],W=host.clientWidth,H=host.clientHeight,n=units.length,between=14,best=Math.min(252,W*.29);
   const lines=Math.max(1,Math.min(n,Math.floor((H+between)/(best*.86+between)))),tall=Math.min(best,(H-6-between*(lines-1))/lines),pedals=units.map(p=>{const w=Math.min(tall*ratio(p),tall*.92);return [p,w,w/ratio(p)];});
   let aside=0;for(let i=0;i<n;i+=lines)aside+=Math.max(...pedals.slice(i,i+lines).map(p=>p[1]))+between+4;if(n)aside+=14;
   host.style.setProperty("--lines",lines);
   const wide=Math.max(.01,rigs.reduce((a,r)=>a+r.w,0)+gap*(rigs.length-1)),high=Math.max(.01,...rigs.map(r=>r.h));
   const unit=Math.min((W-8-aside)/wide,(H-8)/high,620),free=Math.max(0,W-8-wide*unit);
-  host.style.paddingLeft=Math.round(Math.max(0,Math.min(free,2*aside-free)))+"px";
+  // Away from the pedals, so that the room does not lean to their side.
+  host.style.paddingLeft=Math.round(Math.max(0,Math.min(free,Math.max(2*aside-free,.8*aside))))+"px";
   host.style.setProperty("--gap",Math.round(gap*unit)+"px");
   host.style.setProperty("--inch",(unit/29.5).toFixed(2)+"px");
   for(const r of rigs)r.over?.style.setProperty("--drop",Math.round(r.drop*unit)+"px");
