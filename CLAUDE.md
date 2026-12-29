@@ -22,6 +22,8 @@ Measurements go in `docs/mediciones.md`, open work in `docs/pendientes.md`.
   in the repository) is drawn as the front of the amplifier: knobs from 0 to 10 like GAIN and
   MASTER, technical data folded. Any new level or amount on the page uses that scale.
 - Audio always starts off.
+- A preset may have up to four scenes (`Scenes` in `src/amp.rs`, `/api/scene`): each a whole sound, saved inside
+  its preset in `presets.json`, called after its amplifier. `presets` always holds the one in use, and every edit is its own.
 - `cargo test`, `cargo clippy`, `tools/compare.py`, `tools/parity.sh LIBRARY NAM_CORE_DIR`.
 - Captures and IRs are commercial: never commit them or audio made from them.
 - NAM Core is only a test reference. As few dependencies as possible.

@@ -42,6 +42,15 @@ sort();ok("clean to heavy",sorted(val(),1),val().slice(0,4));sort();ok("heavy to
 stage("CAB A").click();gear();const york=cards().find(b=>/Vox AC30 2×12/.test(b.textContent));york.click();await sleep(1100);
 {const sw=()=>[...el("pieceFilters").querySelector(".take-switch").children],m=items().length;ok("single takes put away",m>0&&items().every(b=>!/singles/i.test(b.dataset.path)),m);sw()[1].click();ok("and one press away",items().length>m&&items().every(b=>!/Mixes\//.test(b.dataset.path))&&sw()[1].getAttribute("aria-pressed")==="true",m+" · "+items().length);ok("cabinets with their sheet",items().every(b=>b.parentNode.querySelector(".sound-star")&&b.parentNode.querySelector(".sound-info")));}
 T.closeBench();}
+{// Scenes of a preset.
+const all=()=>[...el("scenes").querySelectorAll("button")],names=()=>all().filter(b=>b.getAttribute("aria-pressed")!==null&&b.getAttribute("aria-pressed")!==undefined).map(b=>b.textContent),press=async t=>{all().find(b=>b.textContent===t).click();await sleep(1100);},now=()=>T.state.scenes[T.slot],was=(await srv()).second,quiet=A.find(f=>/Clean/.test(f)&&f!==was),loud=A.find(f=>/Lead/.test(f));
+set(el("second"),quiet);await sleep(1000);ok("no scenes at first",names().length===0&&all().length===1);
+await press("+ Scene");ok("a second scene, in use",now().list.length===2&&now().at===1&&names().join()==="Clean,Clean 2",names().join());
+set(el("second"),loud);await sleep(1000);ok("named after its amp",/^Clean,Lead/.test(names().join()),names().join());
+await press("Clean");p=await srv();ok("back to the first",p.second===quiet&&el("second").value===quiet&&now().at===0);
+await press(names()[1]);p=await srv();ok("the second as it was left",p.second===loud&&now().at===1);
+all().find(b=>b.textContent==="×").click();await sleep(100);el("editForm").onsubmit(new Ev("submit"));await sleep(1000);p=await srv();ok("removed: back to one sound",now().list.length===0&&p.second===quiet&&names().length===0,names().join());
+set(el("second"),was);await sleep(1000);}
 {// Looking after the files.
 const w=el("libraryWindow"),rows=()=>[...el("libFiles").querySelectorAll(".lib-row")].filter(x=>x.dataset.path),files=()=>T.state.files,wait=()=>sleep(700),tick=x=>{const b=x.querySelector("input");b.checked=!b.checked;b.onclick({});},dir="IRs/York Audio/FTWN 212 D120/Mixes";
 ok("library beside the metronome",el("libraryToggle").parentNode===el("tuner").parentNode&&!el("railConfig").textContent.trim());el("libraryToggle").click();ok("library opens",w.open&&el("libFiles").querySelectorAll(".lib-sub").length>=3,el("libCount").textContent);

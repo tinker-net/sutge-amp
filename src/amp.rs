@@ -15,6 +15,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const SLOTS: usize = 4;
+/// Scenes that one preset may have.
+pub const SCENES: usize = 4;
 pub const MAX_PICTURE: usize = 2 << 20;
 /// Drawings that the page makes by itself, without a picture.
 const DRAWN: &[&str] = &[
@@ -45,6 +47,35 @@ const DRAWN: &[&str] = &[
     "morningglory",
     "distortionplus",
 ];
+
+/// Other versions of one preset: a clean, a crunch, a solo. Each is a whole
+/// sound. None at all, or two or more; the one in use is also in `presets`.
+#[derive(Clone, Default)]
+struct Scenes {
+    list: Vec<Preset>,
+    at: usize,
+}
+impl Scenes {
+    /// From what is saved beside the preset. A damaged scene is left out, and
+    /// the one in use is always what the preset says.
+    fn load(v: &Value, now: &Preset) -> Self {
+        let saved = v["scenes"].as_array().map_or(&[][..], Vec::as_slice);
+        let at = v["scene"].as_u64().unwrap_or(0) as usize;
+        let mut s = Self::default();
+        for (i, v) in saved.iter().enumerate().take(SCENES) {
+            if i == at {
+                s.at = s.list.len();
+                s.list.push(now.clone());
+            } else if let Ok(p) = Preset::parse(v) {
+                s.list.push(p);
+            }
+        }
+        if at >= saved.len().min(SCENES) || s.list.len() < 2 {
+            s = Self::default();
+        }
+        s
+    }
+}
 
 /// What has to be written to disk after a quiet second.
 #[derive(Default)]
@@ -79,6 +110,7 @@ pub struct Amp {
     pub controls: Arc<Controls>,
     pub device: Arc<Device>,
     presets: Vec<Preset>,
+    scenes: Vec<Scenes>,
     config: Config,
     /// Slot in use, or the one that will sound when the audio is turned on.
     last: usize,
@@ -140,6 +172,7 @@ const RECENT: usize = 60;
 /// Memory of the amplifier, as it was saved.
 struct Memory {
     presets: Vec<Preset>,
+    scenes: Vec<Scenes>,
     last: usize,
     block: usize,
     periods: usize,
@@ -155,8 +188,19 @@ impl Memory {
             v.as_object()?;
             Some(
                 (0..SLOTS)
-                    .map(|i| Preset::parse(&v[slot_name(i)]).unwrap_or_default())
-                    .collect(),
+                    .map(|i| {
+                        let v = &v[slot_name(i)];
+                        let p = Preset::parse(v).unwrap_or_default();
+                        let s = Scenes::load(v, &p);
+                        (p, s)
+                    })
+                    .unzip(),
+            )
+        });
+        let (presets, scenes) = presets.unwrap_or_else(|| {
+            (
+                vec![Preset::default(); SLOTS],
+                vec![Scenes::default(); SLOTS],
             )
         });
         let s = disk::load(&data.join("settings.json"), |v| {
@@ -166,7 +210,8 @@ impl Memory {
         let size = |key: &str| s[key].as_u64().unwrap_or(0) as usize;
         let or = |v: usize, good: bool, other: usize| if good { v } else { other };
         Self {
-            presets: presets.unwrap_or_else(|| vec![Preset::default(); SLOTS]),
+            presets,
+            scenes,
             last: slot(&s["last"]).unwrap_or(0),
             block: or(size("buffer"), BLOCKS.contains(&size("buffer")), 64),
             periods: or(size("periods"), (2..=4).contains(&size("periods")), 3),
@@ -216,6 +261,7 @@ impl Amp {
             controls,
             device,
             presets: m.presets,
+            scenes: m.scenes,
             config,
             last: m.last,
             favorites: m.favorites,
@@ -316,11 +362,42 @@ impl Amp {
             self.presets[i] = p;
             self.unsaved.presets = true;
         }
+        self.keep_scene(i);
         if self.last != i {
             self.last = i;
             self.unsaved.settings = true;
         }
         self.unsaved.since = Some(Instant::now());
+    }
+    /// The scene in use is always the preset as it is now.
+    fn keep_scene(&mut self, i: usize) {
+        let s = &mut self.scenes[i];
+        if let Some(p) = s.list.get_mut(s.at) {
+            p.clone_from(&self.presets[i]);
+        }
+    }
+    /// Play another scene of a preset. If it cannot be loaded nothing changes.
+    fn scene(&mut self, i: usize, to: usize) -> Result<(), String> {
+        let from = self.scenes[i].at;
+        let p = self.scenes[i].list.get(to).ok_or("Invalid scene")?.clone();
+        // Left while its MASTER was still to be found: it is found on return.
+        if to != from && self.turned[i].take().is_some() {
+            self.scenes[i].list[from].masters = None;
+        }
+        self.scenes[i].at = to;
+        let done = if p.master_auto == Some(true) && p.masters.is_none() {
+            self.edit(i, p)
+        } else {
+            self.set(i, p)
+        };
+        match done {
+            Ok(()) => {
+                self.unsaved.presets = true;
+                self.button_revision += 1;
+            }
+            Err(_) => self.scenes[i].at = from,
+        }
+        done
     }
     /// With an automatic MASTER, finds it when the sound is another one. When
     /// only knobs have turned it is found again a moment later: see `retune`.
@@ -369,6 +446,14 @@ impl Amp {
     }
     /// Use what was found, unless the sound is no longer that one.
     pub fn retuned(&mut self, r: &Retune, m: [f64; 2]) {
+        // The scene may have been left meanwhile: it is still the one it was.
+        for p in &mut self.scenes[r.slot].list {
+            if p.masters.is_some() && p.loudness() == r.preset.loudness() {
+                p.set_masters(m);
+                self.unsaved.presets = true;
+                self.unsaved.since = Some(Instant::now());
+            }
+        }
         let mut p = self.presets[r.slot].clone();
         if p.masters.is_none() || p.loudness() != r.preset.loudness() || p.masters == Some(m) {
             return;
@@ -380,6 +465,7 @@ impl Amp {
             }
         }
         self.presets[r.slot] = p;
+        self.keep_scene(r.slot);
         self.unsaved.presets = true;
         self.unsaved.since = Some(Instant::now());
         self.button_revision += 1;
@@ -477,6 +563,45 @@ impl Amp {
                     now["master_auto"] = false.into();
                 }
                 self.edit(i, Preset::parse(&now)?)?;
+            }
+            // Another scene, a new one like the one in use, or one less.
+            "scene" => {
+                let i = slot(&v["slot"])?;
+                let at = v["at"].as_u64().map(|n| n as usize);
+                let count = self.scenes[i].list.len();
+                match v["do"].as_str() {
+                    Some("add") => {
+                        if count == SCENES {
+                            return Err(format!("A preset has up to {SCENES} scenes"));
+                        }
+                        let p = self.presets[i].clone();
+                        let list = &mut self.scenes[i].list;
+                        if count == 0 {
+                            list.push(p.clone());
+                        }
+                        list.push(p);
+                        self.scenes[i].at = self.scenes[i].list.len() - 1;
+                        self.unsaved.presets = true;
+                        self.unsaved.since = Some(Instant::now());
+                        self.button_revision += 1;
+                    }
+                    Some("remove") => {
+                        let at = at.filter(|a| *a < count).ok_or("Invalid scene")?;
+                        if at == self.scenes[i].at {
+                            self.scene(i, if at == 0 { 1 } else { at - 1 })?;
+                        }
+                        let s = &mut self.scenes[i];
+                        s.list.remove(at);
+                        s.at -= (s.at > at) as usize;
+                        if s.list.len() < 2 {
+                            *s = Scenes::default();
+                        }
+                        self.unsaved.presets = true;
+                        self.unsaved.since = Some(Instant::now());
+                        self.button_revision += 1;
+                    }
+                    _ => self.scene(i, at.ok_or("Invalid scene")?)?,
+                }
             }
             "stop" => self.stop(),
             "tuner" => match self.tuner {
@@ -602,7 +727,10 @@ impl Amp {
                 let (path, kind) = (string(v, "path")?, string(v, "kind")?);
                 let inside = |f: &str| renamed(f, path, "").is_some();
                 let used: Vec<String> = (0..SLOTS)
-                    .filter(|&i| self.presets[i].files().iter().any(|f| inside(f)))
+                    .filter(|&i| {
+                        let mut all = self.scenes[i].list.iter().chain([&self.presets[i]]);
+                        all.any(|p| p.files().iter().any(|f| inside(f)))
+                    })
                     .map(slot_name)
                     .collect();
                 if !used.is_empty() {
@@ -627,7 +755,8 @@ impl Amp {
     fn follow(&mut self, old: &str, new: &str) -> Result<(), String> {
         let to = |f: &String| renamed(f, old, new).unwrap_or_else(|| f.clone());
         let before = self.presets[self.last].structure();
-        for p in &mut self.presets {
+        let scenes = self.scenes.iter_mut().flat_map(|s| &mut s.list);
+        for p in self.presets.iter_mut().chain(scenes) {
             p.files_mut().for_each(|f| *f = to(f));
         }
         if let Some((s, _)) = self.loaded.as_mut().filter(|(s, _)| *s == before) {
@@ -701,14 +830,19 @@ impl Amp {
     }
     /// Write what is pending. The files are small: it takes milliseconds.
     pub fn save_now(&mut self) -> Result<(), String> {
-        let all = |p: &Vec<Preset>| -> serde_json::Map<String, Value> {
-            p.iter()
-                .enumerate()
-                .map(|(i, p)| (slot_name(i), json!(p)))
-                .collect()
-        };
         if self.unsaved.presets {
-            self.save_file("presets.json", all(&self.presets).into())?;
+            // Scenes go inside their preset: one file, written at once.
+            let all = self.presets.iter().zip(&self.scenes).enumerate();
+            let all = all.map(|(i, (p, s))| {
+                let mut v = json!(p);
+                if !s.list.is_empty() {
+                    v["scenes"] = json!(s.list);
+                    v["scene"] = s.at.into();
+                }
+                (slot_name(i), v)
+            });
+            let all: serde_json::Map<_, _> = all.collect();
+            self.save_file("presets.json", all.into())?;
             self.unsaved.presets = false;
         }
         if self.unsaved.settings {
@@ -782,7 +916,23 @@ impl Amp {
                 .collect();
             m.into()
         };
+        // Enough to name them and to know which files are in use.
+        let of = |s: &Scenes| {
+            let list = s.list.iter();
+            let list = list.map(|p| {
+                let sound = if p.second.is_empty() {
+                    &p.model
+                } else {
+                    &p.second
+                };
+                json!({"sound": sound, "files": p.files()})
+            });
+            json!({"at": s.at, "list": list.collect::<Vec<_>>()})
+        };
+        let scenes = self.scenes.iter().enumerate();
+        let scenes = scenes.map(|(i, s)| (slot_name(i), of(s)));
         json!({
+            "scenes": scenes.collect::<serde_json::Map<_, _>>(),
             "revisions": slots(&|p| revision(p).into()),
             "presets": slots(&|p| json!(p)),
             "active": self.active().map(slot_name),
