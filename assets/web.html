@@ -1130,9 +1130,9 @@ html body>main{background:none!important;border-bottom:2px solid var(--n30)}
 html body>main::after{display:none}
 html body .studio-chain-wrap #signalRail{justify-content:safe center}
 html body .studio-chain-wrap .rail-stage{flex:0 1 300px;width:300px}
-/* The cable runs only from the first box to the last. */
+/* The cable runs only from the first box to the last: the last one leaves 10 px of margin that it must not cross. */
 html body .studio-chain-wrap #signalRail{justify-self:center;width:max-content;max-width:100%;padding-left:0;padding-right:0}
-html body .studio-chain-wrap #signalRail>:last-child{margin-right:0}
+html body .studio-chain-wrap #signalRail{background-size:calc(100% - 10px) 3px!important}
 /* Audio is green when it is on and under the finger; the power button, red under the finger. */
 html body header .header-actions button#status:hover:not(:disabled){border-color:var(--live)!important;background:color-mix(in srgb,var(--live) 16%,transparent)!important;color:var(--live)!important}
 html body header .header-actions button#status:is([aria-pressed=true],.running,.on){border-color:var(--live)!important;background:var(--live)!important;color:#fff!important}
