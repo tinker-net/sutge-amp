@@ -14,7 +14,5 @@
     botón de la Pisound.
 11. Un pedal que no dice su nivel ya no cambia el ampli (28-12-2026): oírlo. La ayuda de GAIN
     no avisa de que ese pedal se queda sin ajustar.
-12. Vista del ampli: el Orange Rockerverb aún vibraba para el dueño el 29-12, y el Vox se
-    ve con suelo.
-13. Repetir `cargo test` y `cargo clippy` en la tarjeta nueva: la pasada del 29-12 se cortó
+12. Repetir `cargo test` y `cargo clippy` en la tarjeta nueva: la pasada del 29-12 se cortó
     al fallar la SD.
